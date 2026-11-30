@@ -32,6 +32,7 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { Modal } from '../../components/common/Modal';
 import { useAuth } from '../../context/AuthContext';
 
 export type RegulationsTab = 'policies' | 'credit-load' | 'tracks';
@@ -988,119 +989,114 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
       )}
 
       {/* Policy Create / Edit Modal */}
-      {policyModal && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => !savingPolicy && setPolicyModal(null)}>
-          <div className="modal card card-pad" style={{ maxWidth: '720px' }} onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold">
-                {policyModal === 'create' ? 'Create Policy Version' : 'Edit Policy Version'}
-              </h3>
-              <button type="button" className="icon-btn" onClick={() => !savingPolicy && setPolicyModal(null)}>
-                <Icon name="x" size="sm" />
-              </button>
-            </div>
-            {policyFormError && (
-              <div className="alert alert-danger mb-3 text-sm">
-                <Icon name="alert" size="sm" />
-                <span>{policyFormError}</span>
-              </div>
-            )}
-            <form onSubmit={handleSavePolicy} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="label">Policy Name</label>
-                  <input className="input" value={pName} onChange={e => setPName(e.target.value)} required />
-                </div>
-                <div>
-                  <label className="label">Decision Reference</label>
-                  <input className="input" value={pDecisionRef} onChange={e => setPDecisionRef(e.target.value)} placeholder="Ministerial Decree #..." />
-                </div>
-                <div>
-                  <label className="label">Effective Cohort From</label>
-                  <input type="number" className="input" value={pCohortFrom} onChange={e => setPCohortFrom(e.target.value)} required />
-                </div>
-                <div>
-                  <label className="label">Effective Cohort To (optional)</label>
-                  <input type="number" className="input" value={pCohortTo} onChange={e => setPCohortTo(e.target.value)} />
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-semibold text-sm">Policy Parameters</span>
-                  {policyModal === 'create' && selectedPolicy && (
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-xs"
-                      onClick={() => setPParams({ ...selectedPolicy.parameters })}
-                    >
-                      Copy Parameters From &ldquo;{selectedPolicy.name}&rdquo;
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {PARAM_FIELDS.map(f => (
-                    <div key={f.key}>
-                      <label className="label text-xs">{f.label}</label>
-                      <input
-                        type="number"
-                        step={f.step || '1'}
-                        className="input"
-                        value={pParams[f.key] ?? ''}
-                        onChange={e => {
-                          const raw = e.target.value;
-                          setPParams(prev => ({
-                            ...prev,
-                            [f.key]: f.nullable && raw === '' ? null : Number(raw),
-                          }));
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" className="btn btn-outline" onClick={() => setPolicyModal(null)} disabled={savingPolicy}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={savingPolicy}>
-                  {savingPolicy ? 'Saving...' : 'Save Policy'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        open={policyModal !== null}
+        onClose={() => setPolicyModal(null)}
+        title={policyModal === 'create' ? 'Create Policy Version (إضافة لائحة)' : 'Edit Policy Version'}
+        subtitle="Configure cohort range, ministerial decision reference, and academic bylaw parameters."
+        icon="gavel"
+        size="lg"
+        busy={savingPolicy}
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setPolicyModal(null)} disabled={savingPolicy}>
+              Cancel
+            </button>
+            <button type="submit" form="policy-version-form" className="btn btn-primary" disabled={savingPolicy}>
+              {savingPolicy ? 'Saving...' : 'Save Policy'}
+            </button>
+          </>
+        }
+      >
+        {policyFormError && (
+          <div className="alert alert-danger mb-4 text-sm">
+            <Icon name="alert" size="sm" />
+            <span>{policyFormError}</span>
           </div>
-        </div>
-      )}
-
-      {/* Track Inspect Modal */}
-      {inspectTrack && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setInspectTrack(null)}>
-          <div className="modal card card-pad" style={{ maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-bold">{inspectTrack.trackName || inspectTrack.track}</h3>
-              <button type="button" className="icon-btn" onClick={() => setInspectTrack(null)}>
-                <Icon name="x" size="sm" />
-              </button>
+        )}
+        <form id="policy-version-form" onSubmit={handleSavePolicy} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="label">Policy Name</label>
+              <input className="input" value={pName} onChange={e => setPName(e.target.value)} required />
             </div>
-            <div className="space-y-2 text-sm">
-              {(inspectTrack.courses ?? []).length === 0 ? (
-                <p className="muted">No required courses configured for this track.</p>
-              ) : (
-                (inspectTrack.courses ?? []).map(c => (
-                  <div key={c.courseId} className="flex justify-between p-2 rounded-lg border border-slate-200 dark:border-slate-800">
-                    <span><b>{c.code}</b> · {c.name}</span>
-                    <span className="muted">{c.creditHours} cr</span>
-                  </div>
-                ))
+            <div>
+              <label className="label">Decision Reference</label>
+              <input className="input" value={pDecisionRef} onChange={e => setPDecisionRef(e.target.value)} placeholder="Ministerial Decree #..." />
+            </div>
+            <div>
+              <label className="label">Effective Cohort From</label>
+              <input type="number" className="input" value={pCohortFrom} onChange={e => setPCohortFrom(e.target.value)} required />
+            </div>
+            <div>
+              <label className="label">Effective Cohort To (optional)</label>
+              <input type="number" className="input" value={pCohortTo} onChange={e => setPCohortTo(e.target.value)} />
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-semibold text-sm">Policy Parameters</span>
+              {policyModal === 'create' && selectedPolicy && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-xs"
+                  onClick={() => setPParams({ ...selectedPolicy.parameters })}
+                >
+                  Copy Parameters From &ldquo;{selectedPolicy.name}&rdquo;
+                </button>
               )}
             </div>
-            <div className="flex justify-end mt-4">
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => setInspectTrack(null)}>Close</button>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {PARAM_FIELDS.map(f => (
+                <div key={f.key}>
+                  <label className="label text-xs">{f.label}</label>
+                  <input
+                    type="number"
+                    step={f.step || '1'}
+                    className="input"
+                    value={pParams[f.key] ?? ''}
+                    onChange={e => {
+                      const raw = e.target.value;
+                      setPParams(prev => ({
+                        ...prev,
+                        [f.key]: f.nullable && raw === '' ? null : Number(raw),
+                      }));
+                    }}
+                  />
+                </div>
+              ))}
             </div>
           </div>
+        </form>
+      </Modal>
+
+      {/* Track Inspect Modal */}
+      <Modal
+        open={inspectTrack !== null}
+        onClose={() => setInspectTrack(null)}
+        title={inspectTrack ? inspectTrack.trackName || inspectTrack.track : 'Secondary Track'}
+        icon="book"
+        size="sm"
+        footer={
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setInspectTrack(null)}>
+            Close
+          </button>
+        }
+      >
+        <div className="space-y-2 text-sm">
+          {(inspectTrack?.courses ?? []).length === 0 ? (
+            <p className="muted">No required courses configured for this track.</p>
+          ) : (
+            (inspectTrack?.courses ?? []).map(c => (
+              <div key={c.courseId} className="flex justify-between p-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                <span><b>{c.code}</b> · {c.name}</span>
+                <span className="muted">{c.creditHours} cr</span>
+              </div>
+            ))
+          )}
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

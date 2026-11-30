@@ -25,6 +25,7 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 export const AdminDepartments: React.FC = () => {
   const { showToast } = useAuth();
@@ -115,6 +116,21 @@ export const AdminDepartments: React.FC = () => {
     setPageIndex(nextPage);
     void loadDepartments(nextPage, nextSearch, nextType, nextActive);
   };
+
+  const { filteredItems, triggerImmediateSearch } = useSmartSearch({
+    items,
+    query: searchTerm,
+    clientFilter: (dept, q) =>
+      (dept.code ?? '').toLowerCase().includes(q) ||
+      (dept.nameEn ?? '').toLowerCase().includes(q) ||
+      (dept.nameAr ?? '').toLowerCase().includes(q) ||
+      (dept.type ?? '').toLowerCase().includes(q) ||
+      (dept.headDoctorName ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPageIndex(1);
+      void loadDepartments(1, q, typeFilter, activeFilter);
+    },
+  });
 
   const openCreateModal = () => {
     setModalMode('create');
@@ -262,7 +278,7 @@ export const AdminDepartments: React.FC = () => {
         <form
           onSubmit={e => {
             e.preventDefault();
-            applyFilters(1);
+            triggerImmediateSearch(searchTerm);
           }}
           className="grid grid-cols-1 md:grid-cols-4 gap-3"
         >
@@ -327,7 +343,7 @@ export const AdminDepartments: React.FC = () => {
             Retry
           </button>
         </div>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="card card-pad state">
           <div className="state-art"><Icon name="building" size="lg" /></div>
           <h3>No Departments Found</h3>
@@ -347,7 +363,7 @@ export const AdminDepartments: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map(dept => (
+              {filteredItems.map(dept => (
                 <tr key={dept.id}>
                   <td className="font-mono font-bold">{dept.code || '—'}</td>
                   <td>

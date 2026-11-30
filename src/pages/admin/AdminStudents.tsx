@@ -22,7 +22,6 @@ import type {
   PaginationMetadata,
   SecondaryTrack,
   SemesterDto,
-  StudentAcademicStandingDto,
   StudentListItemDto,
   StudentProfileResponseDto,
   StudentTransferCreditsResponseDto,
@@ -31,6 +30,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 export const AdminStudents: React.FC = () => {
   const { showToast } = useAuth();
@@ -50,10 +50,6 @@ export const AdminStudents: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [pageIndex, setPageIndex] = useState(1);
   const [busyId, setBusyId] = useState<number | null>(null);
-
-  // Detail + Academic Standing Modal
-  const [detail, setDetail] = useState<StudentProfileResponseDto | null>(null);
-  const [standing, setStanding] = useState<StudentAcademicStandingDto | null>(null);
 
   // Edit Modal
   const [editStudent, setEditStudent] = useState<StudentProfileResponseDto | null>(null);
@@ -156,21 +152,22 @@ export const AdminStudents: React.FC = () => {
     };
   }, []);
 
-  const openDetail = async (id: number) => {
-    setBusyId(id);
-    try {
-      const [profile, lvl] = await Promise.all([
-        api.people.students.getById(id),
-        api.people.students.getLevel(id).catch(() => null),
-      ]);
-      setDetail(profile);
-      setStanding(lvl);
-    } catch (err: unknown) {
-      showToast('Load Failed', err instanceof Error ? err.message : 'Failed to load student.', 'error');
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const { filteredItems, triggerImmediateSearch } = useSmartSearch({
+    items,
+    query: searchTerm,
+    clientFilter: (s, q) =>
+      (s.studentCode ?? '').toLowerCase().includes(q) ||
+      (s.nationalId ?? '').toLowerCase().includes(q) ||
+      (s.fullNameEn ?? '').toLowerCase().includes(q) ||
+      (s.fullNameAr ?? '').toLowerCase().includes(q) ||
+      (s.email ?? '').toLowerCase().includes(q) ||
+      (s.phone ?? '').toLowerCase().includes(q) ||
+      (s.departmentName ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPageIndex(1);
+      void loadStudents(1, q, deptFilter, statusFilter);
+    },
+  });
 
   const openEdit = async (id: number) => {
     setBusyId(id);
@@ -238,25 +235,6 @@ export const AdminStudents: React.FC = () => {
       await loadStudents(pageIndex);
     } catch (err: unknown) {
       showToast('Delete Failed', err instanceof Error ? err.message : 'Delete failed.', 'error');
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const handleActivateDeactivate = async (id: number, active: boolean) => {
-    setBusyId(id);
-    try {
-      const msg = active
-        ? await api.people.students.activate(id)
-        : await api.people.students.deactivate(id);
-      showToast(active ? 'Student Activated' : 'Student Deactivated', msg, 'success');
-      if (detail && detail.id === id) {
-        const refreshed = await api.people.students.getById(id);
-        setDetail(refreshed);
-      }
-      await loadStudents(pageIndex);
-    } catch (err: unknown) {
-      showToast('Action Failed', err instanceof Error ? err.message : 'Status update failed.', 'error');
     } finally {
       setBusyId(null);
     }
@@ -402,8 +380,7 @@ export const AdminStudents: React.FC = () => {
         <form
           onSubmit={e => {
             e.preventDefault();
-            setPageIndex(1);
-            void loadStudents(1, searchTerm, deptFilter, statusFilter);
+            triggerImmediateSearch(searchTerm);
           }}
           className="grid grid-cols-1 md:grid-cols-4 gap-3"
         >
@@ -448,7 +425,7 @@ export const AdminStudents: React.FC = () => {
           <h3>Failed to load students</h3>
           <p className="text-sm muted">{loadError}</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="card card-pad state">
           <div className="state-art"><Icon name="graduation" size="lg" /></div>
           <h3>No Students Found</h3>
@@ -466,7 +443,7 @@ export const AdminStudents: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map(s => (
+              {filteredItems.map(s => (
                 <tr key={s.id}>
                   <td className="font-mono font-bold text-xs">
                     <div>{s.studentCode}</div>
@@ -483,7 +460,8 @@ export const AdminStudents: React.FC = () => {
                   </td>
                   <td className="text-right">
                     <div className="flex items-center justify-end gap-1 flex-wrap">
-                      <button type="button" className="btn btn-outline btn-xs" disabled={busyId === s.id} onClick={() => void openDetail(s.id)}>Profile/Level</button>
+                      <a href={`#/admin/students/${s.id}/profile`} className="btn btn-outline btn-xs">Profile</a>
+                      <a href={`#/admin/students/${s.id}/level`} className="btn btn-outline btn-xs">Level</a>
                       <button type="button" className="btn btn-outline btn-xs" disabled={busyId === s.id} onClick={() => void openEdit(s.id)}>Edit</button>
                       <button
                         type="button"
@@ -518,62 +496,6 @@ export const AdminStudents: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Detail & Academic Standing Modal */}
-      {detail && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal card card-pad" style={{ maxWidth: '620px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="text-lg font-bold">{detail.fullNameEn} ({detail.studentCode})</h3>
-                <p className="text-xs muted">{detail.departmentName} · {detail.academicStatus}</p>
-              </div>
-              <button type="button" className="icon-btn" onClick={() => { setDetail(null); setStanding(null); }}><Icon name="x" size="sm" /></button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs mb-4">
-              <div>Email: <b>{detail.email}</b></div>
-              <div>Phone: <b>{detail.phone || '—'}</b></div>
-              <div>National ID: <b className="font-mono">{detail.nationalId}</b></div>
-              <div>Admission Year: <b>{detail.admissionYear}</b></div>
-              <div>CGPA: <b>{detail.cgpa.toFixed(2)}</b></div>
-              <div>Passed Credits: <b>{detail.passedCredits}</b></div>
-              <div>Account Status: <span className={detail.isActive ? 'chip chip-primary' : 'chip chip-danger'}>{detail.isActive ? 'Active' : 'Inactive'}</span></div>
-              <div>Track: <b>{detail.secondaryTrack}</b></div>
-            </div>
-
-            {standing && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2 text-xs mb-4">
-                <div className="font-bold">Academic Level &amp; Standing</div>
-                <div>
-                  Level <b>{standing.level}</b> ({standing.levelName}) · Progress: <b>{standing.earnedHours}/{standing.totalRequiredCredits} cr ({standing.percentage.toFixed(1)}%)</b>
-                </div>
-                {standing.curriculumName && <div>Curriculum: <b>{standing.curriculumName}</b></div>}
-                {(standing.groups ?? []).length > 0 && (
-                  <div className="grid grid-cols-2 gap-1.5 pt-1">
-                    {(standing.groups ?? []).map((g, idx) => (
-                      <div key={idx} className="p-2 rounded border border-slate-200 dark:border-slate-700">
-                        <b>{g.groupCode}</b>: {g.earnedHours}/{g.requiredHours} cr
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                className={detail.isActive ? 'btn btn-danger btn-xs' : 'btn btn-primary btn-xs'}
-                onClick={() => void handleActivateDeactivate(detail.id, !detail.isActive)}
-              >
-                {detail.isActive ? 'Deactivate Account' : 'Activate Account'}
-              </button>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => { setDetail(null); setStanding(null); }}>Close</button>
-            </div>
-          </div>
         </div>
       )}
 

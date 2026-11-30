@@ -18,6 +18,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 export const UserAccountManagement: React.FC = () => {
   const { showToast } = useAuth();
@@ -92,6 +93,21 @@ export const UserAccountManagement: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  const { filteredItems, triggerImmediateSearch } = useSmartSearch({
+    items,
+    query: searchTerm,
+    clientFilter: (a, q) =>
+      (a.fullNameEn ?? '').toLowerCase().includes(q) ||
+      (a.fullNameAr ?? '').toLowerCase().includes(q) ||
+      (a.username ?? '').toLowerCase().includes(q) ||
+      (a.email ?? '').toLowerCase().includes(q) ||
+      (a.phoneNumber ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPageIndex(1);
+      void loadAdmins(1, q, activeFilter);
+    },
+  });
 
   const openCreate = () => {
     setModalMode('create');
@@ -215,8 +231,7 @@ export const UserAccountManagement: React.FC = () => {
         <form
           onSubmit={e => {
             e.preventDefault();
-            setPageIndex(1);
-            void loadAdmins(1, searchTerm, activeFilter);
+            triggerImmediateSearch(searchTerm);
           }}
           className="flex flex-wrap gap-3 items-center"
         >
@@ -253,7 +268,7 @@ export const UserAccountManagement: React.FC = () => {
           <h3>Failed to load admins</h3>
           <p className="text-sm muted">{loadError}</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="card card-pad state">
           <div className="state-art"><Icon name="shield" size="lg" /></div>
           <h3>No Administrator Accounts Found</h3>
@@ -272,7 +287,7 @@ export const UserAccountManagement: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map(a => (
+              {filteredItems.map(a => (
                 <tr key={a.id}>
                   <td>
                     <div className="font-semibold">{a.fullNameEn || '—'}</div>

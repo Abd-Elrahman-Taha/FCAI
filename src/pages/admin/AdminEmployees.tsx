@@ -25,6 +25,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 export const AdminEmployees: React.FC = () => {
   const { showToast } = useAuth();
@@ -109,6 +110,22 @@ export const AdminEmployees: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  const { filteredItems, triggerImmediateSearch } = useSmartSearch({
+    items,
+    query: searchTerm,
+    clientFilter: (emp, q) =>
+      (emp.fullNameEn ?? '').toLowerCase().includes(q) ||
+      (emp.fullNameAr ?? '').toLowerCase().includes(q) ||
+      (emp.email ?? '').toLowerCase().includes(q) ||
+      (emp.phoneNumber ?? '').toLowerCase().includes(q) ||
+      (emp.departmentName ?? '').toLowerCase().includes(q) ||
+      (emp.jobTitle ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPageIndex(1);
+      void loadEmployees(1, q, deptFilter, activeFilter);
+    },
+  });
 
   const openCreate = () => {
     setModalMode('create');
@@ -264,8 +281,7 @@ export const AdminEmployees: React.FC = () => {
         <form
           onSubmit={e => {
             e.preventDefault();
-            setPageIndex(1);
-            void loadEmployees(1, searchTerm, deptFilter, activeFilter);
+            triggerImmediateSearch(searchTerm);
           }}
           className="grid grid-cols-1 md:grid-cols-4 gap-3"
         >
@@ -307,7 +323,7 @@ export const AdminEmployees: React.FC = () => {
           <h3>Failed to load employees</h3>
           <p className="text-sm muted">{loadError}</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="card card-pad state">
           <div className="state-art"><Icon name="idCard" size="lg" /></div>
           <h3>No Employees Found</h3>
@@ -326,7 +342,7 @@ export const AdminEmployees: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map(emp => (
+              {filteredItems.map(emp => (
                 <tr key={emp.id}>
                   <td>
                     <div className="font-semibold">{emp.fullNameEn}</div>

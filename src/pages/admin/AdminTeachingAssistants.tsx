@@ -25,6 +25,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 export const AdminTeachingAssistants: React.FC = () => {
   const { showToast } = useAuth();
@@ -110,6 +111,22 @@ export const AdminTeachingAssistants: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  const { filteredItems, triggerImmediateSearch } = useSmartSearch({
+    items,
+    query: searchTerm,
+    clientFilter: (t, q) =>
+      (t.fullNameEn ?? '').toLowerCase().includes(q) ||
+      (t.fullNameAr ?? '').toLowerCase().includes(q) ||
+      (t.email ?? '').toLowerCase().includes(q) ||
+      (t.phoneNumber ?? '').toLowerCase().includes(q) ||
+      (t.departmentName ?? '').toLowerCase().includes(q) ||
+      (t.academicDegree ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPageIndex(1);
+      void loadTAs(1, q, deptFilter, activeFilter);
+    },
+  });
 
   const openCreate = () => {
     setModalMode('create');
@@ -271,8 +288,7 @@ export const AdminTeachingAssistants: React.FC = () => {
         <form
           onSubmit={e => {
             e.preventDefault();
-            setPageIndex(1);
-            void loadTAs(1, searchTerm, deptFilter, activeFilter);
+            triggerImmediateSearch(searchTerm);
           }}
           className="grid grid-cols-1 md:grid-cols-4 gap-3"
         >
@@ -314,7 +330,7 @@ export const AdminTeachingAssistants: React.FC = () => {
           <h3>Failed to load teaching assistants</h3>
           <p className="text-sm muted">{loadError}</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="card card-pad state">
           <div className="state-art"><Icon name="users" size="lg" /></div>
           <h3>No Teaching Assistants Found</h3>
@@ -333,7 +349,7 @@ export const AdminTeachingAssistants: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map(t => (
+              {filteredItems.map(t => (
                 <tr key={t.id}>
                   <td>
                     <div className="font-semibold">{t.fullNameEn}</div>

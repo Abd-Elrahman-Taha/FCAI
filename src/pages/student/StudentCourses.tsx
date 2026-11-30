@@ -19,6 +19,7 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 export const StudentCourses: React.FC = () => {
   const [viewMode, setViewMode] = useState<'search' | 'catalog'>('search');
@@ -94,6 +95,21 @@ export const StudentCourses: React.FC = () => {
     };
   }, []);
 
+  const { filteredItems: filteredCourses, triggerImmediateSearch } = useSmartSearch({
+    items: courses,
+    query: search,
+    clientFilter: (c, q) =>
+      (c.code ?? '').toLowerCase().includes(q) ||
+      (c.name ?? '').toLowerCase().includes(q) ||
+      (c.nameAr ?? '').toLowerCase().includes(q) ||
+      (c.departmentName ?? '').toLowerCase().includes(q) ||
+      (c.groupCode ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPage(1);
+      void loadSearch(1, q, deptId, level);
+    },
+  });
+
   const handleSwitchMode = (next: 'search' | 'catalog') => {
     setViewMode(next);
     if (next === 'catalog' && catalog.length === 0) {
@@ -146,8 +162,7 @@ export const StudentCourses: React.FC = () => {
           <form
             onSubmit={e => {
               e.preventDefault();
-              setPage(1);
-              void loadSearch(1, search, deptId, level);
+              triggerImmediateSearch(search);
             }}
             className="grid grid-cols-1 md:grid-cols-4 gap-3"
           >
@@ -194,14 +209,14 @@ export const StudentCourses: React.FC = () => {
         </div>
       ) : viewMode === 'search' ? (
         <>
-          {courses.length === 0 ? (
+          {filteredCourses.length === 0 ? (
             <div className="card card-pad state">
               <div className="state-art"><Icon name="book" size="lg" /></div>
               <h3>No Courses Found</h3>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {courses.map(c => (
+              {filteredCourses.map(c => (
                 <div key={c.id} className="card card-pad flex flex-col justify-between gap-3">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">

@@ -85,6 +85,8 @@ import { TaDiscussionsSchedule } from './pages/ta/TaDiscussionsSchedule';
 // College Admin Portal (73-101)
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminStudents } from './pages/admin/AdminStudents';
+import { AdminStudentProfile } from './pages/admin/AdminStudentProfile';
+import { AdminStudentLevel } from './pages/admin/AdminStudentLevel';
 import { AdminDoctors } from './pages/admin/AdminDoctors';
 import { AdminTeachingAssistants } from './pages/admin/AdminTeachingAssistants';
 import { AdminEmployees } from './pages/admin/AdminEmployees';
@@ -476,6 +478,10 @@ const RouterView: React.FC = () => {
 
     // 73-101: College Admin Portal
     if (cleanPath === 'screen/73' || cleanPath === 'admin' || cleanPath === 'admin/dashboard') return <AdminDashboard />;
+    const adminStudentProfileMatch = cleanPath.match(/^admin\/students\/(\d+)\/profile$/);
+    if (adminStudentProfileMatch) return <AdminStudentProfile studentId={Number(adminStudentProfileMatch[1])} />;
+    const adminStudentLevelMatch = cleanPath.match(/^admin\/students\/(\d+)\/level$/);
+    if (adminStudentLevelMatch) return <AdminStudentLevel studentId={Number(adminStudentLevelMatch[1])} />;
     if (cleanPath === 'screen/74' || cleanPath === 'admin/students') return <AdminStudents />;
     if (cleanPath === 'screen/75' || cleanPath === 'admin/doctors' || cleanPath === 'admin/faculty') return <AdminDoctors />;
     if (cleanPath === 'screen/76' || cleanPath === 'admin/tas' || cleanPath === 'admin/teaching-assistants') return <AdminTeachingAssistants />;

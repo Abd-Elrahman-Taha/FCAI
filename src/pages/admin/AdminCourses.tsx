@@ -35,6 +35,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 
 type CoursesTab = 'courses' | 'curricula' | 'groups';
 
@@ -204,6 +205,21 @@ export const AdminCourses: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  const { filteredItems: filteredCourses, triggerImmediateSearch: triggerCourseSearch } = useSmartSearch({
+    items: courses,
+    query: search,
+    clientFilter: (c, q) =>
+      (c.code ?? '').toLowerCase().includes(q) ||
+      (c.name ?? '').toLowerCase().includes(q) ||
+      (c.nameAr ?? '').toLowerCase().includes(q) ||
+      (c.departmentName ?? '').toLowerCase().includes(q) ||
+      (c.groupCode ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPage(1);
+      void loadCourses(1, q, deptFilter, groupFilter);
+    },
+  });
 
   // ---- Course CRUD & Prerequisites ----
   const openCreateCourse = () => {
@@ -519,8 +535,7 @@ export const AdminCourses: React.FC = () => {
             <form
               onSubmit={e => {
                 e.preventDefault();
-                setPage(1);
-                void loadCourses(1, search, deptFilter, groupFilter);
+                triggerCourseSearch(search);
               }}
               className="flex flex-wrap items-center gap-2 flex-1"
             >
@@ -576,7 +591,7 @@ export const AdminCourses: React.FC = () => {
               <h3>Failed to load courses</h3>
               <p className="text-sm muted">{coursesError}</p>
             </div>
-          ) : courses.length === 0 ? (
+          ) : filteredCourses.length === 0 ? (
             <div className="card card-pad state">
               <div className="state-art"><Icon name="book" size="lg" /></div>
               <h3>No Courses Found</h3>
@@ -595,7 +610,7 @@ export const AdminCourses: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {courses.map(c => (
+                  {filteredCourses.map(c => (
                     <tr key={c.id}>
                       <td className="font-mono font-bold">{c.code}</td>
                       <td>
