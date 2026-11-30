@@ -21,7 +21,7 @@ export interface LoginProps {
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => {
-  const { login, theme, toggleTheme } = useAuth();
+  const { login, theme, toggleTheme, language, toggleLanguage } = useAuth();
 
   const detectModeFromHash = (): 'signin' | 'signup' => {
     if (initialMode) return initialMode;
@@ -266,6 +266,16 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
           </a>
 
           <div className="row gap-2">
+            <button
+              type="button"
+              className="lang-toggle-btn"
+              onClick={toggleLanguage}
+              data-no-translate="true"
+              aria-label={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
+              title={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
+            >
+              {language === 'ar' ? 'EN' : 'عربي'}
+            </button>
             <button
               type="button"
               className="icon-btn theme-toggle-btn shadow-xs bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-700 dark:text-amber-400 cursor-pointer"

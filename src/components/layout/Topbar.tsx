@@ -17,7 +17,9 @@ export const Topbar: React.FC = () => {
     isSidebarCollapsed,
     isMobileMenuOpen,
     theme,
-    toggleTheme
+    toggleTheme,
+    language,
+    toggleLanguage
   } = useAuth();
 
 
@@ -106,6 +108,18 @@ export const Topbar: React.FC = () => {
           <Icon name="home" size="sm" className="text-black dark:text-white" />
           <span className="text-black dark:text-white">Home</span>
         </a>
+
+        {/* Language Switcher (English / العربية) */}
+        <button
+          type="button"
+          className="lang-toggle-btn"
+          onClick={toggleLanguage}
+          data-no-translate="true"
+          aria-label={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
+          title={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
+        >
+          {language === 'ar' ? 'EN' : 'عربي'}
+        </button>
 
         {/* Theme Mode Toggle (Light / Dark) */}
         <button

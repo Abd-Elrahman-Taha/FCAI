@@ -10,7 +10,7 @@ interface PublicHeaderProps {
 }
 
 export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }) => {
-  const { role, isAuthenticated, logout, theme, toggleTheme, toggleMobileMenu } = useAuth();
+  const { role, isAuthenticated, logout, theme, toggleTheme, language, toggleLanguage } = useAuth();
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (activeNav === 'home') {
@@ -131,6 +131,18 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
 
         {/* Right Action Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Language Switcher (English / العربية) */}
+          <button
+            type="button"
+            className="lang-toggle-btn"
+            onClick={toggleLanguage}
+            data-no-translate="true"
+            aria-label={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
+            title={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
+          >
+            {language === 'ar' ? 'EN' : 'عربي'}
+          </button>
+
           {/* Theme Toggle Button (Light / Dark) */}
           <button
             type="button"

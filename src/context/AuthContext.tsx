@@ -22,9 +22,9 @@ import type {
 } from '../types/api/auth.types';
 import { mapBackendRoleToRouteRole } from '../types/api/auth.types';
 import { api, ApiError, authSession } from '../services/api';
-import { useUI, type ThemeMode, type ToastItem } from './UIContext';
+import { useUI, type Language, type ThemeMode, type ToastItem } from './UIContext';
 
-export type { ThemeMode, ToastItem };
+export type { Language, ThemeMode, ToastItem };
 
 export interface LoginResult {
   user: User;
@@ -71,6 +71,10 @@ export interface AuthContextType {
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
   toggleTheme: () => void;
+  language: Language;
+  isRtl: boolean;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -316,6 +320,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         theme: ui.theme,
         setTheme: ui.setTheme,
         toggleTheme: ui.toggleTheme,
+        language: ui.language,
+        isRtl: ui.isRtl,
+        setLanguage: ui.setLanguage,
+        toggleLanguage: ui.toggleLanguage,
       }}
     >
       {children}

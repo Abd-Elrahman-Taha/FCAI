@@ -27,6 +27,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
     unreadNotificationsCount,
     theme,
     toggleTheme,
+    language,
+    toggleLanguage,
     showToast
   } = useAuth();
 
@@ -364,6 +366,21 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
             onClick={toggleTheme}
             aria-label="Toggle dark mode"
           />
+        </div>
+
+        {/* Language Toggle Row */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+          <span className="text-xs font-bold text-slate-700 dark:text-slate-200" data-no-translate="true">
+            {language === 'ar' ? 'اللغة (العربية)' : 'Language (English)'}
+          </span>
+          <button
+            type="button"
+            className="lang-toggle-btn"
+            onClick={toggleLanguage}
+            data-no-translate="true"
+          >
+            {language === 'ar' ? 'English' : 'العربية'}
+          </button>
         </div>
 
         {/* Main Navigation Sections */}

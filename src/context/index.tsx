@@ -15,6 +15,7 @@ import { UIProvider, useUI } from './UIContext';
 import { AuthProvider, useAuth } from './AuthContext';
 import { NotificationProvider, useNotifications } from './NotificationContext';
 import { AcademicProvider, useAcademic } from './AcademicContext';
+import { AutoArabicTranslator } from '../i18n/AutoArabicTranslator';
 
 export * from './UIContext';
 export { AuthProvider, useAuth } from './AuthContext';
@@ -30,6 +31,7 @@ export * from './AcademicContext';
 export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <UIProvider>
+      <AutoArabicTranslator />
       <AuthProvider>
         <NotificationProvider>
           <AcademicProvider>

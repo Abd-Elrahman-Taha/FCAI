@@ -16,12 +16,14 @@ import type { ApiResponse, QueryParamValue, RequestOptions } from '../types/api/
 import type { RefreshTokenResponse } from '../types/api/auth.types';
 import { AUTH_ENDPOINTS } from './endpoints';
 import { authSession } from './authSession';
+import { humanizeErrorMessage, humanizeValidationMessage } from '../i18n/errorHumanizer';
 
 export class ApiError extends Error {
   public readonly status: number;
   public readonly errors: Record<string, string[]> | null;
   public readonly data: unknown;
   public readonly isNetworkError: boolean;
+  public readonly rawMessage: string;
 
   constructor(
     message: string,
@@ -30,8 +32,10 @@ export class ApiError extends Error {
     data: unknown = null,
     isNetworkError: boolean = false
   ) {
-    super(message);
+    const friendly = humanizeErrorMessage(message, status, isNetworkError);
+    super(friendly);
     this.name = 'ApiError';
+    this.rawMessage = message;
     this.status = status;
     this.errors = errors;
     this.data = data;
@@ -40,7 +44,7 @@ export class ApiError extends Error {
   }
 
   /**
-   * Case-insensitively retrieves backend validation errors for a field name or nested path
+   * Case-insensitively retrieves user-friendly localized validation errors for a field name or nested path
    * (e.g. "name", "StartDate", "levels[0].toCredits").
    */
   public getFieldErrors(fieldName: string): string[] {
@@ -55,16 +59,22 @@ export class ApiError extends Error {
         normalizedKey.endsWith(`.${target}`) ||
         normalizedKey.replace(/^\$\./, '') === target
       ) {
-        collected.push(...messages);
+        collected.push(...messages.map(m => humanizeValidationMessage(m, key)));
       }
     }
     return collected;
   }
 
-  /** Returns all validation error messages flattened for banner summaries */
+  /** Returns all validation error messages flattened and humanized for banner summaries */
   public getAllValidationMessages(): string[] {
     if (!this.errors) return [];
-    return Object.values(this.errors).flat();
+    const out: string[] = [];
+    for (const [key, messages] of Object.entries(this.errors)) {
+      for (const m of messages) {
+        out.push(humanizeValidationMessage(m, key));
+      }
+    }
+    return out;
   }
 }
 
@@ -92,34 +102,17 @@ function extractValidationErrors(payload: unknown): Record<string, string[]> | n
 function extractErrorMessage(payload: unknown, status: number): string {
   if (isRecord(payload)) {
     if (typeof payload.message === 'string' && payload.message.trim()) {
-      return payload.message;
+      return humanizeErrorMessage(payload.message, status, false);
     }
     if (typeof payload.title === 'string' && payload.title.trim()) {
-      return payload.title;
+      return humanizeErrorMessage(payload.title, status, false);
     }
     if (typeof payload.detail === 'string' && payload.detail.trim()) {
-      return payload.detail;
+      return humanizeErrorMessage(payload.detail, status, false);
     }
   }
 
-  switch (status) {
-    case 400:
-      return 'Invalid request. Please check your input and try again.';
-    case 401:
-      return 'Authentication required. Please sign in again.';
-    case 403:
-      return 'You do not have permission to perform this action.';
-    case 404:
-      return 'The requested resource was not found.';
-    case 409:
-      return 'A conflict occurred with existing records.';
-    case 422:
-      return 'The request could not be processed due to business rules.';
-    case 500:
-      return 'An unexpected server error occurred. Please try again later.';
-    default:
-      return `Request failed with status ${status}.`;
-  }
+  return humanizeErrorMessage(undefined, status, false);
 }
 
 function isApiEnvelope<T>(payload: unknown): payload is ApiResponse<T> {
@@ -405,21 +398,13 @@ export class ApiClient {
       }
 
       if (err instanceof Error && err.name === 'AbortError') {
-        throw new ApiError(
-          `Request timed out after ${timeoutMs}ms. Please try again.`,
-          408,
-          null,
-          null,
-          true
-        );
+        throw new ApiError('Request timed out', 408, null, null, true);
       }
 
-      const fallbackMsg =
-        err instanceof Error && err.message
-          ? `Network error: ${err.message}`
-          : 'Unable to reach the backend server. Please check your connection.';
+      const rawNetworkMsg =
+        err instanceof Error && err.message ? err.message : 'Unable to connect to server';
 
-      throw new ApiError(fallbackMsg, 0, null, null, true);
+      throw new ApiError(rawNetworkMsg, 0, null, null, true);
     }
   }
 

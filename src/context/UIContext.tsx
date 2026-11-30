@@ -8,9 +8,13 @@
  * - Global toast notification queue
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { languageStore, type Language } from '../i18n/languageStore';
+import { humanizeErrorMessage } from '../i18n/errorHumanizer';
+import { translateTextToArabic } from '../i18n/arDictionary';
 
 export type ThemeMode = 'light' | 'dark';
+export type { Language };
 
 export interface ToastItem {
   id: string;
@@ -23,6 +27,10 @@ export interface UIContextType {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  language: Language;
+  isRtl: boolean;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
   isSidebarCollapsed: boolean;
   toggleSidebar: () => void;
   isMobileDrawerOpen: boolean;
@@ -70,6 +78,28 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
 
   const setTheme = useCallback((t: ThemeMode) => {
     setThemeState(t);
+  }, []);
+
+  // Bilingual Language State ('en' | 'ar') synced with languageStore & document direction
+  const language = useSyncExternalStore(languageStore.subscribe, languageStore.getLanguage);
+  const isRtl = language === 'ar';
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.setAttribute('data-lang', language);
+    document.title =
+      language === 'ar'
+        ? 'منصة كلية الحاسبات والذكاء الاصطناعي · جامعة بني سويف'
+        : 'FCAI BSU Platform · Faculty of Computers & Artificial Intelligence · Beni Suef University';
+  }, [language]);
+
+  const setLanguage = useCallback((lang: Language) => {
+    languageStore.setLanguage(lang);
+  }, []);
+
+  const toggleLanguage = useCallback(() => {
+    languageStore.toggleLanguage();
   }, []);
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
@@ -122,6 +152,17 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         type = arg3;
       }
 
+      const activeLang = languageStore.getLanguage();
+      if (type === 'error' && message) {
+        message = humanizeErrorMessage(message, 0, false, activeLang);
+      }
+      if (activeLang === 'ar') {
+        title = translateTextToArabic(title);
+        if (message) {
+          message = translateTextToArabic(message);
+        }
+      }
+
       const id = `t_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       const newToast: ToastItem = { id, title, message, type };
       setToasts(prev => [...prev, newToast]);
@@ -136,6 +177,10 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         theme,
         setTheme,
         toggleTheme,
+        language,
+        isRtl,
+        setLanguage,
+        toggleLanguage,
         isSidebarCollapsed,
         toggleSidebar,
         isMobileDrawerOpen,

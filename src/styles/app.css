@@ -4260,6 +4260,116 @@ select optgroup {
   border-color: rgba(239, 68, 68, 0.4) !important;
 }
 
+/* =========================================================
+   Bilingual Language Toggle Pill & Full Arabic RTL Layout
+   ========================================================= */
+.lang-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: rgba(5, 38, 89, 0.08);
+  color: #052659;
+  border: 1px solid rgba(5, 38, 89, 0.22);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lang-toggle-btn:hover {
+  background: #052659;
+  color: #ffffff;
+  border-color: #052659;
+}
+[data-theme="dark"] .lang-toggle-btn,
+.dark .lang-toggle-btn {
+  background: rgba(56, 189, 248, 0.14);
+  color: #e0f2fe;
+  border-color: rgba(56, 189, 248, 0.38);
+}
+[data-theme="dark"] .lang-toggle-btn:hover,
+.dark .lang-toggle-btn:hover {
+  background: #052659;
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+/* Arabic RTL Typography & Direction Rules */
+html[dir="rtl"],
+html[lang="ar"] {
+  font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+}
+html[dir="rtl"] body,
+html[lang="ar"] body {
+  font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+  direction: rtl;
+  text-align: right;
+}
+html[dir="rtl"] .topbar-right {
+  margin-left: 0;
+  margin-right: auto;
+}
+html[dir="rtl"] .table th,
+html[dir="rtl"] .table td {
+  text-align: right;
+}
+html[dir="rtl"] .table th.text-right,
+html[dir="rtl"] .table td.text-right {
+  text-align: left;
+}
+html[dir="rtl"] .popover {
+  right: auto;
+  left: 0;
+}
+html[dir="rtl"] .menu a,
+html[dir="rtl"] .menu button {
+  text-align: right;
+}
+html[dir="rtl"] .input-with-icon .icon {
+  left: auto;
+  right: 12px;
+}
+html[dir="rtl"] .input-with-icon input {
+  padding-left: 12px;
+  padding-right: 38px;
+}
+html[dir="rtl"] .input-group .input {
+  padding-left: 12px;
+  padding-right: 40px;
+}
+html[dir="rtl"] .input-group .lead {
+  left: auto;
+  right: 12px;
+}
+html[dir="rtl"] .input-group .trail {
+  right: auto;
+  left: 6px;
+}
+html[dir="rtl"] .select {
+  background-position: left 12px center;
+  padding-right: 12px;
+  padding-left: 36px;
+}
+html[dir="rtl"] .modal-foot-bar,
+html[dir="rtl"] .modal-foot {
+  justify-content: flex-start;
+}
+html[dir="rtl"] .drawer {
+  border-left: none;
+  border-right: 1px solid var(--border);
+}
+html[dir="rtl"] .toasts {
+  right: auto;
+  left: 20px;
+}
+
+
 
 
 
