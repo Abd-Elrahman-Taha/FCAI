@@ -13,9 +13,10 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
 import { useAuth } from '../../context/AuthContext';
+import { pickLocalized } from '../../i18n/localize';
 
 export const TaDashboard: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, profile: authProfile, language } = useAuth();
   const [profile, setProfile] = useState<TeachingAssistantProfileResponseDto | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,6 +40,11 @@ export const TaDashboard: React.FC = () => {
 
   if (loading) return <CardSkeleton count={3} />;
 
+  const taDisplayName =
+    pickLocalized(profile?.fullNameEn || authProfile?.fullNameEn || currentUser?.name, profile?.fullNameAr || authProfile?.fullNameAr, language) ||
+    (language === 'ar' ? 'معيد' : 'Teaching Assistant');
+  const departmentDisplay = pickLocalized(profile?.departmentName, profile?.departmentNameAr, language);
+
   return (
     <div className="space-y-6">
       <div className="hero">
@@ -48,10 +54,10 @@ export const TaDashboard: React.FC = () => {
               <Icon name="users" size="sm" /> Teaching Assistant Portal · FCAI BSU
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 750 }}>
-              Welcome, {profile?.fullNameEn || currentUser?.name || 'Teaching Assistant'}
+              {language === 'ar' ? `مرحباً، ${taDisplayName}` : `Welcome, ${taDisplayName}`}
             </h1>
             <p className="sub mt-2" style={{ fontSize: '14px' }}>
-              {profile?.academicDegree || 'Teaching Assistant'} · {profile?.departmentName || 'FCAI BSU'}
+              {profile?.academicDegree || 'Teaching Assistant'} · {departmentDisplay || 'FCAI BSU'}
             </p>
           </div>
           <div className="row gap-2 mt-2 wrap">
@@ -74,7 +80,7 @@ export const TaDashboard: React.FC = () => {
               <span className="kpi-label">Department</span>
               <span className="kpi-ico info"><Icon name="building" /></span>
             </div>
-            <div className="kpi-value" style={{ fontSize: '20px' }}>{profile.departmentName || '—'}</div>
+            <div className="kpi-value" style={{ fontSize: '20px' }}>{departmentDisplay || '—'}</div>
             <div className="kpi-meta">{profile.academicDegree || '—'}</div>
           </div>
 

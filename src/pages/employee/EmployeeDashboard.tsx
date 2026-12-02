@@ -13,9 +13,10 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
 import { useAuth } from '../../context/AuthContext';
+import { pickLocalized } from '../../i18n/localize';
 
 export const EmployeeDashboard: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, profile: authProfile, language } = useAuth();
   const [profile, setProfile] = useState<EmployeeProfileResponseDto | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,6 +40,11 @@ export const EmployeeDashboard: React.FC = () => {
 
   if (loading) return <CardSkeleton count={3} />;
 
+  const empDisplayName =
+    pickLocalized(profile?.fullNameEn || authProfile?.fullNameEn || currentUser?.name, profile?.fullNameAr || authProfile?.fullNameAr, language) ||
+    (language === 'ar' ? 'موظف' : 'Staff Member');
+  const departmentDisplay = pickLocalized(profile?.departmentName, profile?.departmentNameAr, language);
+
   return (
     <div className="space-y-6">
       <div className="hero">
@@ -48,10 +54,10 @@ export const EmployeeDashboard: React.FC = () => {
               <Icon name="idCard" size="sm" /> Staff Portal · FCAI BSU
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 750 }}>
-              Welcome, {profile?.fullNameEn || currentUser?.name || 'Staff Member'}
+              {language === 'ar' ? `مرحباً، ${empDisplayName}` : `Welcome, ${empDisplayName}`}
             </h1>
             <p className="sub mt-2" style={{ fontSize: '14px' }}>
-              {profile?.jobTitle || 'Administrative Staff'} · {profile?.departmentName || 'FCAI BSU'}
+              {profile?.jobTitle || 'Administrative Staff'} · {departmentDisplay || 'FCAI BSU'}
             </p>
           </div>
           <div className="row gap-2 mt-2 wrap">
@@ -74,7 +80,7 @@ export const EmployeeDashboard: React.FC = () => {
               <span className="kpi-label">Department</span>
               <span className="kpi-ico info"><Icon name="building" /></span>
             </div>
-            <div className="kpi-value" style={{ fontSize: '20px' }}>{profile.departmentName || '—'}</div>
+            <div className="kpi-value" style={{ fontSize: '20px' }}>{departmentDisplay || '—'}</div>
             <div className="kpi-meta">{profile.jobTitle || '—'}</div>
           </div>
 

@@ -2,12 +2,15 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
 import { LanguageDropdown } from '../common/LanguageDropdown';
+import { pickLocalized } from '../../i18n/localize';
 
 export const Topbar: React.FC = () => {
   const {
     currentUser,
+    profile,
     isAuthenticated,
     role,
+    language,
     logout,
     logoutAll,
     notifications,
@@ -42,6 +45,8 @@ export const Topbar: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const displayName = pickLocalized(profile?.fullNameEn || currentUser?.name, profile?.fullNameAr, language);
 
   return (
     <header className="topbar">
@@ -206,7 +211,7 @@ export const Topbar: React.FC = () => {
               >
                 <div className="avatar">{currentUser?.short || 'U'}</div>
                 <div className="hide-m">
-                  <b>{currentUser?.name || 'Authenticated User'}</b>
+                  <b>{displayName || 'Authenticated User'}</b>
                   <span>{currentUser?.roleLabel}</span>
                 </div>
                 <Icon name="chevronDown" size="sm" className="hide-m muted" />
@@ -215,7 +220,7 @@ export const Topbar: React.FC = () => {
               {isUserMenuOpen && (
                 <div className="popover menu user-menu-popover">
                   <div style={{ padding: '10px 12px 12px', borderBottom: '1px solid var(--border)', marginBottom: '6px' }}>
-                    <b style={{ fontSize: '13.5px', display: 'block' }}>{currentUser?.name}</b>
+                    <b style={{ fontSize: '13.5px', display: 'block' }}>{displayName}</b>
                     <span className="text-xs muted" style={{ display: 'block' }}>{currentUser?.meta}</span>
                     <span className="badge b-info no-dot mt-1" style={{ fontSize: '11px', height: '20px' }}>
                       {currentUser?.roleLabel}

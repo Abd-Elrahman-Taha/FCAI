@@ -19,6 +19,7 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
 import { useAuth } from '../../context/AuthContext';
+import { pickLocalized } from '../../i18n/localize';
 
 interface LiveAdminStats {
   students: number | null;
@@ -32,7 +33,8 @@ interface LiveAdminStats {
 }
 
 export const AdminDashboard: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, profile: authProfile, language } = useAuth();
+  const displayName = pickLocalized(authProfile?.fullNameEn || currentUser?.name, authProfile?.fullNameAr, language);
   const [stats, setStats] = useState<LiveAdminStats>({
     students: null,
     doctors: null,
@@ -89,7 +91,13 @@ export const AdminDashboard: React.FC = () => {
               <Icon name="shield" size="sm" /> Faculty Executive Administration · Beni Suef University
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 750 }}>
-              {currentUser?.name ? `Welcome, ${currentUser.name}` : 'College Administration Overview'}
+              {displayName
+                ? language === 'ar'
+                  ? `مرحباً، ${displayName}`
+                  : `Welcome, ${displayName}`
+                : language === 'ar'
+                ? 'لوحة إدارة الكلية'
+                : 'College Administration Overview'}
             </h1>
             <p className="sub mt-2" style={{ fontSize: '14px' }}>
               Live institutional overview synchronized directly with FCAI BSU backend services.

@@ -19,9 +19,10 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
 import { useAuth } from '../../context/AuthContext';
+import { pickLocalized } from '../../i18n/localize';
 
 export const StudentDashboard: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, profile: authProfile, language } = useAuth();
   const [profile, setProfile] = useState<StudentProfileResponseDto | null>(null);
   const [standing, setStanding] = useState<StudentAcademicStandingDto | null>(null);
   const [creditLoad, setCreditLoad] = useState<ResolvedCreditLoadDto | null>(null);
@@ -57,6 +58,13 @@ export const StudentDashboard: React.FC = () => {
     );
   }
 
+  const studentDisplayName =
+    pickLocalized(profile?.fullNameEn || authProfile?.fullNameEn || currentUser?.name, profile?.fullNameAr || authProfile?.fullNameAr, language) ||
+    (language === 'ar' ? 'الطالب' : 'Student');
+  const departmentDisplay = pickLocalized(profile?.departmentName, profile?.departmentNameAr, language);
+  const levelNameDisplay = standing ? pickLocalized(standing.levelName, standing.levelNameAr, language) : '';
+  const advisorDisplay = pickLocalized(profile?.academicAdvisorName, profile?.academicAdvisorNameAr, language);
+
   return (
     <div className="space-y-6">
       <div className="hero">
@@ -66,22 +74,22 @@ export const StudentDashboard: React.FC = () => {
               <Icon name="graduation" size="sm" /> FCAI BSU Student Portal
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 750, color: '#fff' }}>
-              Welcome back, {profile?.fullNameEn || currentUser?.name || 'Student'}
+              {language === 'ar' ? `مرحباً بعودتك، ${studentDisplayName}` : `Welcome back, ${studentDisplayName}`}
             </h1>
             <div className="sub mt-2 row gap-2 wrap align-center" style={{ fontSize: '13px', color: '#c4dbf3' }}>
               {profile?.studentCode && (
                 <span>Student Code: <b className="mono" style={{ color: '#fff' }}>{profile.studentCode}</b></span>
               )}
-              {profile?.departmentName && (
+              {departmentDisplay && (
                 <>
                   <span>•</span>
-                  <span>{profile.departmentName}</span>
+                  <span>{departmentDisplay}</span>
                 </>
               )}
               {standing && (
                 <>
                   <span>•</span>
-                  <span>Level {standing.level} ({standing.levelName})</span>
+                  <span>{language === 'ar' ? `المستوى ${standing.level} (${levelNameDisplay})` : `Level ${standing.level} (${levelNameDisplay})`}</span>
                 </>
               )}
               {profile?.academicStatus && (
@@ -149,7 +157,7 @@ export const StudentDashboard: React.FC = () => {
             <span className="kpi-ico primary"><Icon name="user" /></span>
           </div>
           <div className="kpi-value" style={{ fontSize: '18px' }}>
-            {profile?.academicAdvisorName || 'Unassigned'}
+            {advisorDisplay || (language === 'ar' ? 'غير محدد' : 'Unassigned')}
           </div>
           <div className="kpi-meta">
             Warnings: {profile ? `${profile.totalWarningsCount} total` : '—'}
@@ -169,7 +177,7 @@ export const StudentDashboard: React.FC = () => {
               return (
                 <div key={idx} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                   <div className="flex justify-between text-xs">
-                    <b>{g.groupCode} · {g.groupName}</b>
+                    <b>{g.groupCode} · {pickLocalized(g.groupName, g.groupNameAr, language)}</b>
                     <span className="font-mono">{g.earnedHours} / {g.requiredHours} cr</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">

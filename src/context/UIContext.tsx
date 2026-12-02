@@ -87,6 +87,9 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = 'ltr';
+    if (document.body) {
+      document.body.dir = 'ltr';
+    }
     document.documentElement.setAttribute('data-lang', language);
     document.title =
       language === 'ar'

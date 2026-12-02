@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Icon } from '../icons/Icon';
 import { useAuth } from '../../context/AuthContext';
+import { translateTextToArabic } from '../../i18n/arDictionary';
 import type { Role } from '../../types';
 
 export type Crumb = {
@@ -19,22 +20,29 @@ interface PageHeadProps {
 }
 
 /** Visual identity per portal role (icon + label shown in the header chip) */
-const ROLE_META: Record<Role, { label: string; icon: string }> = {
-  student: { label: 'Student Portal', icon: 'graduation' },
-  doctor: { label: 'Faculty Portal', icon: 'briefcase' },
-  ta: { label: 'Teaching Assistant Portal', icon: 'users' },
-  admin: { label: 'Administration Portal', icon: 'shield' },
-  employee: { label: 'Staff Portal', icon: 'idCard' },
+const ROLE_META: Record<Role, { label: string; labelAr: string; icon: string }> = {
+  student: { label: 'Student Portal', labelAr: 'بوابة الطالب', icon: 'graduation' },
+  doctor: { label: 'Faculty Portal', labelAr: 'بوابة أعضاء هيئة التدريس', icon: 'briefcase' },
+  ta: { label: 'Teaching Assistant Portal', labelAr: 'بوابة الهيئة المعاونة', icon: 'users' },
+  admin: { label: 'Administration Portal', labelAr: 'بوابة الإدارة', icon: 'shield' },
+  employee: { label: 'Staff Portal', labelAr: 'بوابة الموظفين', icon: 'idCard' },
 };
 
-const formatToday = () =>
-  new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const formatToday = (lang: 'en' | 'ar') =>
+  new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
 export const PageHead: React.FC<PageHeadProps> = ({ title, desc, subtitle, crumbs, breadcrumbs, actions }) => {
-  const { role } = useAuth();
+  const { role, language } = useAuth();
+  const isAr = language === 'ar';
   const rawCrumbs = breadcrumbs || crumbs;
   const effectiveDesc = subtitle || desc;
   const meta = ROLE_META[role] || ROLE_META.student;
+
+  const tr = (text: string) => (isAr ? translateTextToArabic(text) : text);
 
   const normalizedCrumbs = rawCrumbs?.map(c => (Array.isArray(c) ? { label: c[0], href: c[1] } : c));
 
@@ -52,25 +60,26 @@ export const PageHead: React.FC<PageHeadProps> = ({ title, desc, subtitle, crumb
       <div className="portal-hero-top">
         <span className="portal-hero-chip">
           <Icon name={meta.icon} size="sm" />
-          {meta.label}
+          {isAr ? meta.labelAr : meta.label}
         </span>
         <span className="portal-hero-date">
           <span className="portal-hero-pulse" aria-hidden="true" />
-          {formatToday()}
+          {formatToday(language)}
         </span>
       </div>
 
       {normalizedCrumbs && normalizedCrumbs.length > 0 && (
-        <nav className="crumbs portal-hero-crumbs" aria-label="Breadcrumb">
+        <nav className="crumbs portal-hero-crumbs" aria-label={isAr ? 'مسار التنقل' : 'Breadcrumb'}>
           {normalizedCrumbs.map((crumb, idx) => {
             const isLast = idx === normalizedCrumbs.length - 1;
+            const label = tr(crumb.label);
             return (
               <React.Fragment key={crumb.label + idx}>
                 {idx > 0 && <Icon name="chevronRight" size="sm" className="sep" />}
                 {crumb.href && !isLast ? (
-                  <a href={crumb.href}>{crumb.label}</a>
+                  <a href={crumb.href}>{label}</a>
                 ) : (
-                  <span className={isLast ? 'cur' : ''}>{crumb.label}</span>
+                  <span className={isLast ? 'cur' : ''}>{label}</span>
                 )}
               </React.Fragment>
             );
@@ -80,8 +89,8 @@ export const PageHead: React.FC<PageHeadProps> = ({ title, desc, subtitle, crumb
 
       <div className="page-head portal-hero-body">
         <div>
-          <h1 className="portal-hero-title">{title}</h1>
-          {effectiveDesc && <p>{effectiveDesc}</p>}
+          <h1 className="portal-hero-title">{tr(title)}</h1>
+          {effectiveDesc && <p>{tr(effectiveDesc)}</p>}
         </div>
         {actions && <div className="page-actions">{actions}</div>}
       </div>

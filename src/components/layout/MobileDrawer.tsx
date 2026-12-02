@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
 import { LanguageDropdown } from '../common/LanguageDropdown';
+import { pickLocalized } from '../../i18n/localize';
 import type { Role } from '../../types';
 
 interface NavItem {
@@ -21,6 +22,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
     isMobileMenuOpen,
     closeMobileMenu,
     currentUser,
+    profile,
     isAuthenticated,
     role,
     logout,
@@ -253,7 +255,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                   style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700, display: 'block', lineHeight: 1.25 }}
                   className="truncate"
                 >
-                  {currentUser?.name || 'Authenticated User'}
+                  {pickLocalized(profile?.fullNameEn || currentUser?.name, profile?.fullNameAr, language) || 'Authenticated User'}
                 </strong>
                 <div className="row align-center gap-2 mt-1" style={{ flexWrap: 'wrap' }}>
                   <span

@@ -17,9 +17,10 @@ import { MobileDrawer } from '../../components/layout/MobileDrawer';
 import { ScrollToTop } from '../../components/common/ScrollToTop';
 import { Icon } from '../../components/icons/Icon';
 import { useAuth } from '../../context/AuthContext';
+import { pickLocalized } from '../../i18n/localize';
 
 export const DepartmentsPage: React.FC = () => {
-  const { isAuthenticated, role } = useAuth();
+  const { isAuthenticated, role, language } = useAuth();
   const [departments, setDepartments] = useState<DepartmentLookupDto[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<DepartmentDetailDto | null>(null);
@@ -132,7 +133,7 @@ export const DepartmentsPage: React.FC = () => {
                     }`}
                   >
                     <Icon name="building" size="sm" />
-                    <span>{d.code || `#${d.id}`} · {d.nameEn || d.nameAr}</span>
+                    <span>{d.code || `#${d.id}`} · {pickLocalized(d.nameEn, d.nameAr, language)}</span>
                   </button>
                 );
               })}
@@ -159,9 +160,9 @@ export const DepartmentsPage: React.FC = () => {
                   <div>
                     <div className="flex flex-wrap items-center gap-3">
                       <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {selectedDetail?.nameEn || activeLookup.nameEn}
+                        {pickLocalized(selectedDetail?.nameEn || activeLookup.nameEn, selectedDetail?.nameAr || activeLookup.nameAr, language)}
                       </h2>
-                      {(selectedDetail?.nameAr || activeLookup.nameAr) && (
+                      {language === 'en' && (selectedDetail?.nameAr || activeLookup.nameAr) && (
                         <span className="text-base text-slate-400 dark:text-cyan-300/80 font-bold">
                           ({selectedDetail?.nameAr || activeLookup.nameAr})
                         </span>
@@ -189,9 +190,9 @@ export const DepartmentsPage: React.FC = () => {
                       Head of Department
                     </span>
                     <div className="text-base font-bold text-slate-900 dark:text-white">
-                      {selectedDetail?.headDoctorNameEn || 'Not assigned yet'}
+                      {pickLocalized(selectedDetail?.headDoctorNameEn, selectedDetail?.headDoctorNameAr, language) || 'Not assigned yet'}
                     </div>
-                    {selectedDetail?.headDoctorNameAr && (
+                    {language === 'en' && selectedDetail?.headDoctorNameAr && (
                       <div className="text-sm text-slate-500 dark:text-slate-300 mt-1" dir="rtl">
                         {selectedDetail.headDoctorNameAr}
                       </div>

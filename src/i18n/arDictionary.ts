@@ -921,10 +921,52 @@ function translateStatusWord(raw: string): string {
   return STATUS_AR[k] ?? translateTextToArabic(raw);
 }
 
+function translateRoleWord(raw: string): string {
+  const k = raw.trim().toLowerCase();
+  const map: Record<string, string> = {
+    student: 'الطالب',
+    doctor: 'الدكتور',
+    ta: 'المعيد',
+    teachingassistant: 'المعيد',
+    admin: 'الإدارة',
+    employee: 'الموظف',
+  };
+  return map[k] ?? translateStatusWord(raw);
+}
+
+function translateCountdownUnits(raw: string): string {
+  return raw
+    .replace(/(\d+)d\b/g, '$1ي')
+    .replace(/(\d+)h\b/g, '$1س')
+    .replace(/(\d+)m\b/g, '$1د')
+    .replace(/(\d+)s\b/g, '$1ث');
+}
+
 /** Dynamic pattern translations for parameterized UI labels */
 const DYNAMIC_PATTERNS: { regex: RegExp; replace: (...args: string[]) => string }[] = [
   { regex: /^Welcome back,\s*(.+)$/i, replace: (_, name) => `مرحباً بعودتك، ${name}` },
   { regex: /^Welcome,\s*(.+)$/i, replace: (_, name) => `مرحباً، ${name}` },
+  { regex: /^Launch\s+(STUDENT|DOCTOR|TA|ADMIN|EMPLOYEE)\s+Portal$/i, replace: (_, r) => `دخول بوابة ${translateRoleWord(r)}` },
+  { regex: /^Enter Portal as\s+(STUDENT|DOCTOR|TA|ADMIN|EMPLOYEE)$/i, replace: (_, r) => `الدخول للبوابة بصفتك ${translateRoleWord(r)}` },
+  { regex: /^(\d[\d,]*)\s+Students\s*·\s*(\d+)\s+Credit Hours$/i, replace: (_, s, c) => `${s} طالب · ${c} ساعة معتمدة` },
+  { regex: /^(\d[\d,]*)\s+Students\s*\((\d+)%\)$/i, replace: (_, s, p) => `${s} طالب (${p}%)` },
+  { regex: /^([\d.]+)%\s+Cited$/i, replace: (_, p) => `توثيق ${p}%` },
+  { regex: /^Top\s+(\d+)%$/i, replace: (_, p) => `أفضل ${p}%` },
+  { regex: /^Hall\s+([A-Za-z0-9-]+)\s*·\s*Bldg\s+([A-Za-z0-9]+)$/i, replace: (_, h, b) => `قاعة ${h} · مبنى ${b}` },
+  { regex: /^(\d[\d,]*)\s+Slides Indexed$/i, replace: (_, n) => `${n} شريحة مفهرسة` },
+  { regex: /^Query\s+0?(\d+)$/i, replace: (_, n) => `استفسار 0${n}` },
+  { regex: /^Closes in\s+(.+)$/i, replace: (_, t) => `يُغلق خلال ${translateCountdownUnits(t)}` },
+  { regex: /^Opens in\s+(.+)$/i, replace: (_, t) => `يُفتح خلال ${translateCountdownUnits(t)}` },
+  { regex: /^(Fall|Spring|Summer)\s+Semester$/i, replace: (_, t) => `فصل ${translateStatusWord(t)}` },
+  { regex: /^Sign-In Failed\s*\(HTTP\s*(\d+)\)$/i, replace: (_, c) => `فشل تسجيل الدخول (HTTP ${c})` },
+  { regex: /^Warnings:\s*(\d+)\s*total$/i, replace: (_, n) => `الإنذارات: ${n} إجمالي` },
+  { regex: /^Verified against:\s*(.+)$/i, replace: (_, f) => `موثّق من المرجع: ${f}` },
+  { regex: /^Hello\s*(.*?)!\s*👋\s*I am your FCAI Academic Copilot.*$/i, replace: (_, n) => `مرحباً${n ? ' ' + n : ''}! 👋 أنا مساعدك الأكاديمي الذكي في كلية الحاسبات والذكاء الاصطناعي. اسألني عن ملخصات المحاضرات، مواعيد التكليفات، أو حساب المعدل التراكمي والدرجات المطلوبة.` },
+  { regex: /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*CH$/i, replace: (_, a, b) => `${a} / ${b} س.م` },
+  { regex: /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*cr\s*\(([\d.]+)%\)$/i, replace: (_, a, b, p) => `${a} / ${b} ساعة (${p}%)` },
+  { regex: /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*cr$/i, replace: (_, a, b) => `${a} / ${b} ساعة` },
+  { regex: /^(\d+(?:\.\d+)?)[–-](\d+(?:\.\d+)?)\s*cr$/i, replace: (_, a, b) => `${a}–${b} ساعة` },
+  { regex: /^Level\s+(\d+)\s*\((.+)\)$/i, replace: (_, n, lbl) => `المستوى ${n} (${translateTextToArabic(lbl)})` },
   { regex: /^Page\s+(\d+)\s*(?:of|\/)\s*(\d+)\s*\((\d+)(?:\s+([\w\s]+))?\)$/i, replace: (_, p, t, c) => `صفحة ${p} من ${t} (${c})` },
   { regex: /^Page\s+(\d+)\s*(?:of|\/)\s*(\d+)$/i, replace: (_, p, t) => `صفحة ${p} من ${t}` },
   { regex: /^All Academic Years\s*\((\d+)\)$/i, replace: (_, n) => `كل الأعوام الدراسية (${n})` },
@@ -1012,11 +1054,17 @@ const DYNAMIC_PATTERNS: { regex: RegExp; replace: (...args: string[]) => string 
   { regex: /^Capacity\s+(\d+)$/i, replace: (_, c) => `السعة ${c}` },
   { regex: /^Hire Date:\s*(.+)$/i, replace: (_, d) => `تاريخ التعيين: ${d}` },
   { regex: /^Lead Doctor:\s*(.+)$/i, replace: (_, d) => `الدكتور المسؤول: ${d}` },
+  { regex: /^Instructor:\s*(.+)$/i, replace: (_, d) => `المحاضر: ${translateTextToArabic(d)}` },
 ];
 
 function lookupWord(word: string): string | null {
   const lw = word.toLowerCase();
   if (lw in WORD_LEXICON) return WORD_LEXICON[lw];
+  // Possessive "'s"
+  if (lw.endsWith("'s") && lw.length > 3) {
+    const base = lw.slice(0, -2);
+    if (base in WORD_LEXICON) return WORD_LEXICON[base];
+  }
   // Simple plural/suffix stem fallback
   if (lw.endsWith('ies') && lw.length > 4) {
     const base = lw.slice(0, -3) + 'y';
@@ -1041,11 +1089,27 @@ function translateByLexicon(text: string): string {
     out = out.replace(regex, ar);
   }
 
-  // Replace remaining individual English words (preserve emails, URLs, and course codes like CS101)
+  // Replace remaining individual English words (preserve emails, URLs, codes like CS101 / A-101 / FWY-9821)
   out = out.replace(/\b[A-Za-z][A-Za-z0-9'-]*\b/g, token => {
     if (/^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(token)) return token; // course code e.g. CS101
+    if (/^[A-Z]{1,4}-\d{2,}/.test(token) || /^BSU-/i.test(token)) return token; // hall/token code e.g. A-101, BSU-2026-FCAI
     const found = lookupWord(token);
     if (found !== null) return found;
+    // Split hyphenated compound words if not found as a single key
+    if (token.includes('-')) {
+      const parts = token.split('-');
+      let anyTranslated = false;
+      const mapped = parts.map(part => {
+        if (!part || /^\d+$/.test(part)) return part;
+        const pFound = lookupWord(part);
+        if (pFound !== null) {
+          anyTranslated = true;
+          return pFound;
+        }
+        return part;
+      });
+      if (anyTranslated) return mapped.filter(Boolean).join(' ');
+    }
     return token;
   });
 
@@ -1056,13 +1120,15 @@ function translateByLexicon(text: string): string {
 function translateCore(core: string, depth: number): string {
   if (!core) return core;
 
-  // Skip if zero Latin letters, purely numeric/punctuation, email, URL, or course code (e.g. CS101)
+  // Skip if zero Latin letters, purely numeric/punctuation, hex color, email, URL, or course/token code
   if (
     !/[A-Za-z]/.test(core) ||
     /^[0-9.,:%/+\-–→·•()#$@!?\s]+$/.test(core) ||
+    /^#[0-9a-fA-F]{3,8}$/.test(core) ||
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(core) ||
     /^https?:\/\//i.test(core) ||
-    /^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(core)
+    /^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(core) ||
+    /^BSU-\d{4}-[A-Z0-9-]+$/i.test(core)
   ) {
     return core;
   }
@@ -1074,10 +1140,10 @@ function translateCore(core: string, depth: number): string {
     return exact;
   }
 
-  // Also check exact match without trailing asterisk or punctuation (e.g. "Course *", "Department:")
-  const strippedTrail = normalizedKey.replace(/\s*([*:!?]+)$/, '');
+  // Also check exact match without trailing asterisk, arrow, or punctuation (e.g. "Course *", "Department:", "Courses →")
+  const strippedTrail = normalizedKey.replace(/\s*([*:!?→]+)$/, '');
   if (strippedTrail !== normalizedKey && EXACT_AR[strippedTrail]) {
-    const suffixMatch = core.match(/(\s*[*:!?]+)$/);
+    const suffixMatch = core.match(/(\s*[*:!?→]+)$/);
     return `${EXACT_AR[strippedTrail]}${suffixMatch ? suffixMatch[1] : ''}`;
   }
 
