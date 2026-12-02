@@ -29,6 +29,7 @@ import { ADMIN_ENDPOINTS, DOCTOR_ME_ENDPOINTS, STUDENT_OFFERING_ENDPOINTS } from
 import type {
   AssignDoctorRequest,
   CourseOfferingDto,
+  CourseOfferingListItemDto,
   CourseOfferingListItemDtoPagedResult,
   CreateCourseOfferingRequest,
   DoctorOfferingDto,

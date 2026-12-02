@@ -16,8 +16,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
+import type { SemesterOptionItem } from '../../services/semesterService';
 import type {
-  AcademicYear,
   CourseOfferingListItemDto,
   CreateSectionResultDto,
   OfferingStudentDto,
@@ -25,7 +25,6 @@ import type {
   SectionDto,
   SectionListItemDto,
   SectionStudentDto,
-  SemesterSummary,
   TeachingAssistantListItemDto,
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
@@ -40,9 +39,11 @@ export const AdminSections: React.FC = () => {
   const { showToast, language } = useAuth();
 
   // Lookups
-  const [semesters, setSemesters] = useState<(SemesterSummary & { academicYearName: string })[]>([]);
+  const [semesters, setSemesters] = useState<SemesterOptionItem[]>([]);
   const [offerings, setOfferings] = useState<CourseOfferingListItemDto[]>([]);
   const [tas, setTas] = useState<TeachingAssistantListItemDto[]>([]);
+  const [loadingLookups, setLoadingLookups] = useState(false);
+  const [offeringsLookupError, setOfferingsLookupError] = useState<string | null>(null);
 
   // Filters
   const [filterSemesterId, setFilterSemesterId] = useState('');
@@ -134,36 +135,56 @@ export const AdminSections: React.FC = () => {
     [page, search, filterSemesterId, filterOfferingId, filterTaId]
   );
 
+  const loadLookups = useCallback(async () => {
+    setLoadingLookups(true);
+    setOfferingsLookupError(null);
+    try {
+      const [semBundle, offRes, taRes] = await Promise.allSettled([
+        api.semesters.getAllAcrossYears(),
+        api.courseOfferings.admin.listAllOptions(),
+        api.people.teachingAssistants.list({ PageIndex: 1, PageSize: 50 }),
+      ]);
+      if (semBundle.status === 'fulfilled') setSemesters(semBundle.value.semesters);
+      if (taRes.status === 'fulfilled') setTas(taRes.value.items ?? []);
+
+      let loadedOfferings: CourseOfferingListItemDto[] = [];
+      if (offRes.status === 'fulfilled') {
+        loadedOfferings = offRes.value;
+        setOfferings(loadedOfferings);
+      } else {
+        setOfferingsLookupError(
+          offRes.reason instanceof Error ? offRes.reason.message : 'Could not load course offerings.'
+        );
+      }
+      return { offerings: loadedOfferings };
+    } finally {
+      setLoadingLookups(false);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    Promise.allSettled([
-      api.academicYears.getAll(),
-      api.courseOfferings.admin.list({ Page: 1, PageSize: 50 }),
-      api.people.teachingAssistants.list({ PageIndex: 1, PageSize: 50 }),
-      api.sections.admin.list({ Page: 1, PageSize: 15 }),
-    ]).then(([yrsRes, offRes, taRes, secRes]) => {
-      if (cancelled) return;
-      if (yrsRes.status === 'fulfilled') {
-        const flatSems = (yrsRes.value as AcademicYear[]).flatMap(y =>
-          (y.semesters ?? []).map(s => ({ ...s, academicYearName: y.name }))
-        );
-        setSemesters(flatSems);
-      }
-      if (offRes.status === 'fulfilled') setOfferings(offRes.value.items ?? []);
-      if (taRes.status === 'fulfilled') setTas(taRes.value.items ?? []);
-      if (secRes.status === 'fulfilled') {
-        setSections(secRes.value.items ?? []);
-        setMeta(secRes.value.meta ?? null);
-        setLoadError(null);
-      } else {
-        setLoadError(secRes.reason instanceof Error ? secRes.reason.message : 'Failed to load sections.');
-      }
-      setLoading(false);
+    Promise.all([
+      loadLookups(),
+      api.sections.admin
+        .list({ Page: 1, PageSize: 15 })
+        .then(res => {
+          if (cancelled) return;
+          setSections(res.items ?? []);
+          setMeta(res.meta ?? null);
+          setLoadError(null);
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          setLoadError(err instanceof Error ? err.message : 'Failed to load sections.');
+        }),
+    ]).finally(() => {
+      if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadLookups]);
 
   const { filteredItems: visibleSections, triggerImmediateSearch } = useSmartSearch({
     items: sections,
@@ -181,16 +202,22 @@ export const AdminSections: React.FC = () => {
     },
   });
 
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setFormMode('create');
     setEditingId(null);
-    setFormOfferingId(filterOfferingId || (offerings[0] ? String(offerings[0].id) : ''));
     setFormName('');
     setFormMaxCapacity('25');
     setFormTaId('');
     setFormError(null);
     setFormApiError(null);
     setCreateResult(null);
+
+    let list = offerings;
+    if (list.length === 0) {
+      const fresh = await loadLookups();
+      list = fresh.offerings;
+    }
+    setFormOfferingId(filterOfferingId || (list[0] ? String(list[0].id) : ''));
   };
 
   const openEditModal = (sec: SectionListItemDto) => {
@@ -794,7 +821,7 @@ export const AdminSections: React.FC = () => {
                   onChange={e => setFormOfferingId(e.target.value)}
                   required
                 >
-                  <option value="">Select offering…</option>
+                  <option value="">{loadingLookups ? 'Loading…' : 'Select offering…'}</option>
                   {offerings.map(o => (
                     <option key={o.id} value={o.id}>
                       {o.courseCode} · {pickLocalized(o.courseName, o.courseNameAr, language)} ({o.semesterName} ·{' '}
@@ -802,6 +829,18 @@ export const AdminSections: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                {offeringsLookupError && (
+                  <p className="text-xs text-red-600 dark:text-red-400 mt-1">{offeringsLookupError}</p>
+                )}
+                {!loadingLookups && !offeringsLookupError && offerings.length === 0 && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                    No course offerings exist yet.{' '}
+                    <a href="#/admin/offerings" className="underline font-semibold">
+                      Open a course offering first
+                    </a>
+                    .
+                  </p>
+                )}
               </div>
             )}
 

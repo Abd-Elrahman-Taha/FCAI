@@ -13,6 +13,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
+import type { SemesterOptionItem } from '../../services/semesterService';
 import type {
   AcademicYear,
   CourseListItemDto,
@@ -24,7 +25,6 @@ import type {
   OfferingStudentDto,
   PaginationMetadata,
   SectionListItemDto,
-  SemesterSummary,
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
@@ -44,10 +44,11 @@ export const AdminCourseOfferings: React.FC = () => {
 
   // Lookups
   const [years, setYears] = useState<AcademicYear[]>([]);
-  const [semesters, setSemesters] = useState<(SemesterSummary & { academicYearName: string })[]>([]);
+  const [semesters, setSemesters] = useState<SemesterOptionItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentLookupDto[]>([]);
   const [doctors, setDoctors] = useState<DoctorListItemDto[]>([]);
   const [courses, setCourses] = useState<CourseListItemDto[]>([]);
+  const [loadingLookups, setLoadingLookups] = useState(false);
 
   // Filters
   const [filterYearId, setFilterYearId] = useState('');
@@ -138,40 +139,56 @@ export const AdminCourseOfferings: React.FC = () => {
     [page, search, filterYearId, filterSemesterId, filterDeptId, filterDoctorId, filterTargetDeptId, filterTargetLevel]
   );
 
-  // Initial lookups + offerings load
-  useEffect(() => {
-    let cancelled = false;
-    Promise.allSettled([
-      api.academicYears.getAll(),
-      api.departments.getLookup(),
-      api.people.doctors.list({ PageIndex: 1, PageSize: 50 }),
-      api.courses.adminSearch({ Page: 1, PageSize: 50 }),
-      api.courseOfferings.admin.list({ Page: 1, PageSize: 15 }),
-    ]).then(([yrsRes, deptsRes, docsRes, crsRes, offRes]) => {
-      if (cancelled) return;
-      if (yrsRes.status === 'fulfilled') {
-        setYears(yrsRes.value);
-        const flatSems = yrsRes.value.flatMap(y =>
-          (y.semesters ?? []).map(s => ({ ...s, academicYearName: y.name }))
-        );
-        setSemesters(flatSems);
+  const loadLookups = useCallback(async () => {
+    setLoadingLookups(true);
+    try {
+      const [semBundle, deptsRes, docsRes, crsRes] = await Promise.allSettled([
+        api.semesters.getAllAcrossYears(),
+        api.departments.getLookup(),
+        api.people.doctors.list({ PageIndex: 1, PageSize: 50 }),
+        api.courses.adminSearch({ Page: 1, PageSize: 50 }),
+      ]);
+      if (semBundle.status === 'fulfilled') {
+        setYears(semBundle.value.years);
+        setSemesters(semBundle.value.semesters);
       }
       if (deptsRes.status === 'fulfilled') setDepartments(deptsRes.value);
       if (docsRes.status === 'fulfilled') setDoctors(docsRes.value.items ?? []);
       if (crsRes.status === 'fulfilled') setCourses(crsRes.value.items ?? []);
-      if (offRes.status === 'fulfilled') {
-        setOfferings(offRes.value.items ?? []);
-        setMeta(offRes.value.meta ?? null);
-        setLoadError(null);
-      } else {
-        setLoadError(offRes.reason instanceof Error ? offRes.reason.message : 'Failed to load course offerings.');
-      }
-      setLoading(false);
+      return {
+        semesters: semBundle.status === 'fulfilled' ? semBundle.value.semesters : [],
+        doctors: docsRes.status === 'fulfilled' ? docsRes.value.items ?? [] : [],
+        courses: crsRes.status === 'fulfilled' ? crsRes.value.items ?? [] : [],
+      };
+    } finally {
+      setLoadingLookups(false);
+    }
+  }, []);
+
+  // Initial lookups + offerings load
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      loadLookups(),
+      api.courseOfferings.admin
+        .list({ Page: 1, PageSize: 15 })
+        .then(res => {
+          if (cancelled) return;
+          setOfferings(res.items ?? []);
+          setMeta(res.meta ?? null);
+          setLoadError(null);
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          setLoadError(err instanceof Error ? err.message : 'Failed to load course offerings.');
+        }),
+    ]).finally(() => {
+      if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadLookups]);
 
   const { filteredItems: visibleOfferings, triggerImmediateSearch } = useSmartSearch({
     items: offerings,
@@ -189,16 +206,28 @@ export const AdminCourseOfferings: React.FC = () => {
     },
   });
 
-  const openCreateModal = () => {
-    const activeSem = semesters.find(s => s.isActive);
+  const openCreateModal = async () => {
     setFormMode('create');
     setEditingId(null);
-    setFormCourseId(courses[0] ? String(courses[0].id) : '');
-    setFormSemesterId(activeSem ? String(activeSem.id) : semesters[0] ? String(semesters[0].id) : '');
-    setFormDoctorId(doctors[0] ? String(doctors[0].id) : '');
     setFormTargets([]);
     setFormError(null);
     setFormApiError(null);
+
+    let semsList = semesters;
+    let crsList = courses;
+    let docsList = doctors;
+
+    if (semsList.length === 0 || crsList.length === 0 || docsList.length === 0) {
+      const fresh = await loadLookups();
+      if (fresh.semesters.length > 0) semsList = fresh.semesters;
+      if (fresh.courses.length > 0) crsList = fresh.courses;
+      if (fresh.doctors.length > 0) docsList = fresh.doctors;
+    }
+
+    const activeSem = semsList.find(s => s.isActive);
+    setFormCourseId(crsList[0] ? String(crsList[0].id) : '');
+    setFormSemesterId(activeSem ? String(activeSem.id) : semsList[0] ? String(semsList[0].id) : '');
+    setFormDoctorId(docsList[0] ? String(docsList[0].id) : '');
   };
 
   const openEditModal = async (item: CourseOfferingListItemDto) => {
@@ -788,13 +817,22 @@ export const AdminCourseOfferings: React.FC = () => {
                 onChange={e => setFormSemesterId(e.target.value)}
                 required
               >
-                <option value="">Select semester…</option>
+                <option value="">{loadingLookups ? 'Loading…' : 'Select semester…'}</option>
                 {semesters.map(s => (
                   <option key={s.id} value={s.id}>
                     {s.name} — {s.academicYearName} {s.isActive ? '(Active)' : ''}
                   </option>
                 ))}
               </select>
+              {!loadingLookups && semesters.length === 0 && (
+                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                  No semesters found.{' '}
+                  <a href="#/admin/semesters" className="underline font-semibold">
+                    Create a semester first
+                  </a>
+                  .
+                </p>
+              )}
             </div>
           </div>
 

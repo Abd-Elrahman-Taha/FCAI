@@ -11,14 +11,13 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
+import type { SemesterOptionItem } from '../../services/semesterService';
 import type {
-  AcademicYear,
   AdminEnrollmentListItemDto,
   CourseOfferingListItemDto,
   DepartmentLookupDto,
   PaginationMetadata,
   SectionListItemDto,
-  SemesterSummary,
   StudentListItemDto,
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
@@ -33,7 +32,7 @@ export const AdminEnrollments: React.FC = () => {
   const { showToast, language } = useAuth();
 
   // Lookups
-  const [semesters, setSemesters] = useState<(SemesterSummary & { academicYearName: string })[]>([]);
+  const [semesters, setSemesters] = useState<SemesterOptionItem[]>([]);
   const [offerings, setOfferings] = useState<CourseOfferingListItemDto[]>([]);
   const [departments, setDepartments] = useState<DepartmentLookupDto[]>([]);
   const [students, setStudents] = useState<StudentListItemDto[]>([]);
@@ -108,20 +107,15 @@ export const AdminEnrollments: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     Promise.allSettled([
-      api.academicYears.getAll(),
-      api.courseOfferings.admin.list({ Page: 1, PageSize: 50 }),
+      api.semesters.getAllAcrossYears(),
+      api.courseOfferings.admin.listAllOptions(),
       api.departments.getLookup(),
       api.people.students.list({ PageIndex: 1, PageSize: 50 }),
       api.enrollments.admin.list({ Page: 1, PageSize: 15 }),
-    ]).then(([yrsRes, offRes, deptsRes, stuRes, enrRes]) => {
+    ]).then(([semBundle, offRes, deptsRes, stuRes, enrRes]) => {
       if (cancelled) return;
-      if (yrsRes.status === 'fulfilled') {
-        const flatSems = (yrsRes.value as AcademicYear[]).flatMap(y =>
-          (y.semesters ?? []).map(s => ({ ...s, academicYearName: y.name }))
-        );
-        setSemesters(flatSems);
-      }
-      if (offRes.status === 'fulfilled') setOfferings(offRes.value.items ?? []);
+      if (semBundle.status === 'fulfilled') setSemesters(semBundle.value.semesters);
+      if (offRes.status === 'fulfilled') setOfferings(offRes.value);
       if (deptsRes.status === 'fulfilled') setDepartments(deptsRes.value);
       if (stuRes.status === 'fulfilled') setStudents(stuRes.value.items ?? []);
       if (enrRes.status === 'fulfilled') {
