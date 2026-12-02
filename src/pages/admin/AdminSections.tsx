@@ -17,6 +17,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
 import type {
+  AcademicYear,
   CourseOfferingListItemDto,
   CreateSectionResultDto,
   OfferingStudentDto,
@@ -24,7 +25,7 @@ import type {
   SectionDto,
   SectionListItemDto,
   SectionStudentDto,
-  SemesterDto,
+  SemesterSummary,
   TeachingAssistantListItemDto,
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
@@ -39,7 +40,7 @@ export const AdminSections: React.FC = () => {
   const { showToast, language } = useAuth();
 
   // Lookups
-  const [semesters, setSemesters] = useState<SemesterDto[]>([]);
+  const [semesters, setSemesters] = useState<(SemesterSummary & { academicYearName: string })[]>([]);
   const [offerings, setOfferings] = useState<CourseOfferingListItemDto[]>([]);
   const [tas, setTas] = useState<TeachingAssistantListItemDto[]>([]);
 
@@ -136,13 +137,18 @@ export const AdminSections: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     Promise.allSettled([
-      api.semesters.getAll(),
-      api.courseOfferings.admin.list({ Page: 1, PageSize: 200 }),
-      api.people.teachingAssistants.list({ PageIndex: 1, PageSize: 200 }),
+      api.academicYears.getAll(),
+      api.courseOfferings.admin.list({ Page: 1, PageSize: 50 }),
+      api.people.teachingAssistants.list({ PageIndex: 1, PageSize: 50 }),
       api.sections.admin.list({ Page: 1, PageSize: 15 }),
-    ]).then(([semsRes, offRes, taRes, secRes]) => {
+    ]).then(([yrsRes, offRes, taRes, secRes]) => {
       if (cancelled) return;
-      if (semsRes.status === 'fulfilled') setSemesters(semsRes.value);
+      if (yrsRes.status === 'fulfilled') {
+        const flatSems = (yrsRes.value as AcademicYear[]).flatMap(y =>
+          (y.semesters ?? []).map(s => ({ ...s, academicYearName: y.name }))
+        );
+        setSemesters(flatSems);
+      }
       if (offRes.status === 'fulfilled') setOfferings(offRes.value.items ?? []);
       if (taRes.status === 'fulfilled') setTas(taRes.value.items ?? []);
       if (secRes.status === 'fulfilled') {
@@ -312,7 +318,7 @@ export const AdminSections: React.FC = () => {
 
   const fetchOfferingCandidates = useCallback(async (offeringId: number) => {
     try {
-      const res = await api.courseOfferings.admin.getStudents(offeringId, { Page: 1, PageSize: 200 });
+      const res = await api.courseOfferings.admin.getStudents(offeringId, { Page: 1, PageSize: 50 });
       setCandidateStudents(res.items ?? []);
     } catch {
       setCandidateStudents([]);
@@ -384,7 +390,7 @@ export const AdminSections: React.FC = () => {
   const loadSwapCandidates = async (offeringId: number) => {
     setSwapLoadingCandidates(true);
     try {
-      const res = await api.courseOfferings.admin.getStudents(offeringId, { Page: 1, PageSize: 200 });
+      const res = await api.courseOfferings.admin.getStudents(offeringId, { Page: 1, PageSize: 50 });
       setSwapCandidates((res.items ?? []).filter(s => s.sectionId !== null));
     } catch {
       setSwapCandidates([]);

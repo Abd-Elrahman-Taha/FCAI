@@ -4,6 +4,7 @@
  */
 
 import { humanizeErrorMessage } from './errorHumanizer';
+import { EXTENDED_EXACT_AR, PHRASE_REPLACEMENTS, WORD_LEXICON } from './arLexicon';
 
 const EXACT_AR: Record<string, string> = {
   // Brand & Topbar / Public Header
@@ -895,13 +896,37 @@ const EXACT_AR: Record<string, string> = {
   'professor / lecturer': 'أستاذ / مدرس',
   'ministerial decree #...': 'قرار وزاري رقم...',
   'graduating senior approval...': 'موافقة طالب خريج...',
+  ...EXTENDED_EXACT_AR,
 };
+
+const STATUS_AR: Record<string, string> = {
+  open: 'مفتوح',
+  closed: 'مغلق',
+  upcoming: 'قادم',
+  notconfigured: 'غير مُعد',
+  active: 'نشط',
+  inactive: 'غير نشط',
+  passed: 'ناجح',
+  registered: 'مسجل',
+  override: 'استثناء',
+  summer: 'الصيف',
+  firstregularsemester: 'أول فصل منتظم',
+  cgpaband: 'شريحة المعدل التراكمي',
+  fall: 'الخريف',
+  spring: 'الربيع',
+};
+
+function translateStatusWord(raw: string): string {
+  const k = raw.trim().toLowerCase().replace(/\s+/g, '');
+  return STATUS_AR[k] ?? translateTextToArabic(raw);
+}
 
 /** Dynamic pattern translations for parameterized UI labels */
 const DYNAMIC_PATTERNS: { regex: RegExp; replace: (...args: string[]) => string }[] = [
   { regex: /^Welcome back,\s*(.+)$/i, replace: (_, name) => `مرحباً بعودتك، ${name}` },
   { regex: /^Welcome,\s*(.+)$/i, replace: (_, name) => `مرحباً، ${name}` },
-  { regex: /^Page\s+(\d+)\s*(?:of|\/)\s*(\d+)\s*\((\d+)(?:\s+(\w+))?\)$/i, replace: (_, p, t, c) => `صفحة ${p} من ${t} (${c})` },
+  { regex: /^Page\s+(\d+)\s*(?:of|\/)\s*(\d+)\s*\((\d+)(?:\s+([\w\s]+))?\)$/i, replace: (_, p, t, c) => `صفحة ${p} من ${t} (${c})` },
+  { regex: /^Page\s+(\d+)\s*(?:of|\/)\s*(\d+)$/i, replace: (_, p, t) => `صفحة ${p} من ${t}` },
   { regex: /^All Academic Years\s*\((\d+)\)$/i, replace: (_, n) => `كل الأعوام الدراسية (${n})` },
   { regex: /^Courses\s*\((\d+)\)$/i, replace: (_, n) => `المقررات (${n})` },
   { regex: /^Curriculum Versions\s*\((\d+)\)$/i, replace: (_, n) => `الخطط الدراسية (${n})` },
@@ -909,9 +934,50 @@ const DYNAMIC_PATTERNS: { regex: RegExp; replace: (...args: string[]) => string 
   { regex: /^Policy Versions\s*\((\d+)\)$/i, replace: (_, n) => `إصدارات اللوائح (${n})` },
   { regex: /^Versions\s*\((\d+)\)$/i, replace: (_, n) => `الإصدارات (${n})` },
   { regex: /^Course Placements\s*\((\d+)\)$/i, replace: (_, n) => `توزيع المقررات (${n})` },
+  { regex: /^Roster\s*\((\d+)\)$/i, replace: (_, n) => `قائمة الطلاب (${n})` },
+  { regex: /^View Roster\s*\((\d+)\)$/i, replace: (_, n) => `عرض القائمة (${n})` },
+  { regex: /^Manage Section Roster\s*\((\d+)\)$/i, replace: (_, n) => `إدارة قائمة السكشن (${n})` },
+  { regex: /^Students\s*\((\d+)\)$/i, replace: (_, n) => `الطلاب (${n})` },
+  { regex: /^My Enrollments\s*\((\d+)\)$/i, replace: (_, n) => `مقرراتي المسجلة (${n})` },
+  { regex: /^Notifications\s*\((\d+)\)$/i, replace: (_, n) => `الإشعارات (${n})` },
+  { regex: /^(\d+)\s*unread$/i, replace: (_, n) => `${n} غير مقروء` },
+  { regex: /^(\d+)\s*Enrolled$/i, replace: (_, n) => `${n} مسجل` },
+  { regex: /^(\d+)\s*Sections$/i, replace: (_, n) => `${n} سكاشن` },
+  { regex: /^(\d+)\s*Unassigned$/i, replace: (_, n) => `${n} غير موزع` },
+  { regex: /^(\d+)\s*free$/i, replace: (_, n) => `${n} متاح` },
+  { regex: /^\((\d+)\s*free\)$/i, replace: (_, n) => `(${n} متاح)` },
+  { regex: /^\((\d+)\s*total\)$/i, replace: (_, n) => `(${n} إجمالي)` },
+  { regex: /^\((\d+)\s*records\)$/i, replace: (_, n) => `(${n} سجل)` },
+  { regex: /^\((\d+)\s*students\)$/i, replace: (_, n) => `(${n} طالب)` },
+  { regex: /^\((\d+)\s*offerings\)$/i, replace: (_, n) => `(${n} مقرر)` },
+  { regex: /^\((\d+)\s*sections\)$/i, replace: (_, n) => `(${n} سكشن)` },
+  { regex: /^Registration:\s*(.+)$/i, replace: (_, s) => `التسجيل: ${translateStatusWord(s)}` },
+  { regex: /^Drop:\s*(.+)$/i, replace: (_, s) => `الحذف: ${translateStatusWord(s)}` },
+  { regex: /^Withdrawal:\s*(.+)$/i, replace: (_, s) => `الانسحاب: ${translateStatusWord(s)}` },
+  { regex: /^Preference:\s*(.+)$/i, replace: (_, s) => `الرغبات: ${translateStatusWord(s)}` },
+  { regex: /^Semester Credit Load:\s*([\d.]+)\s*\/\s*([\d.]+)\s*Credit Hours$/i, replace: (_, c, m) => `العبء الدراسي للفصل: ${c} / ${m} ساعة معتمدة` },
+  { regex: /^Edit Course Offering #(\d+)$/i, replace: (_, id) => `تعديل طرح المقرر #${id}` },
+  { regex: /^Edit Section #(\d+)$/i, replace: (_, id) => `تعديل السكشن #${id}` },
+  { regex: /^Registration Summary\s*·\s*(.+)$/i, replace: (_, s) => `ملخص التسجيل · ${translateTextToArabic(s)}` },
+  { regex: /^Enrolled Roster\s*·\s*(.+)$/i, replace: (_, s) => `قائمة المسجلين · ${s}` },
+  { regex: /^Enrolled Students\s*·\s*(.+)$/i, replace: (_, s) => `الطلاب المسجلون · ${s}` },
+  { regex: /^Eligibility Check\s*·\s*(.+)$/i, replace: (_, s) => `فحص الأهلية · ${s}` },
+  { regex: /^Section Roster\s*·\s*(.+)$/i, replace: (_, s) => `قائمة السكشن · ${translateTextToArabic(s)}` },
+  { regex: /^Students\s*·\s*(.+)$/i, replace: (_, s) => `الطلاب · ${translateTextToArabic(s)}` },
+  { regex: /^Withdrawn\s*\((.+)\)$/i, replace: (_, g) => `منسحب (${g})` },
+  { regex: /^Theme:\s*Dark Mode\s*\(Active\)$/i, replace: () => 'المظهر: الوضع الليلي (مفعل)' },
+  { regex: /^Theme:\s*Light Mode\s*\(Active\)$/i, replace: () => 'المظهر: الوضع النهاري (مفعل)' },
+  { regex: /^Switch to Dark Mode$/i, replace: () => 'التبديل للوضع الليلي' },
+  { regex: /^Switch to Light Mode$/i, replace: () => 'التبديل للوضع النهاري' },
+  { regex: /^(Fall|Spring|Summer)\s+(\d{4}(?:\/\d{4})?)$/i, replace: (_, t, y) => `${translateStatusWord(t)} ${y}` },
+  { regex: /^Section\s+([A-Za-z0-9-]+)$/i, replace: (_, n) => `سكشن ${n}` },
   { regex: /^Level\s+(\d+)$/i, replace: (_, n) => `المستوى ${n}` },
+  { regex: /^L(\d+)$/i, replace: (_, n) => `م${n}` },
   { regex: /^Semester\s+(\d+)$/i, replace: (_, n) => `الفصل ${n}` },
+  { regex: /^Semester\s+#(\d+)$/i, replace: (_, n) => `فصل دراسي #${n}` },
+  { regex: /^Year\s+#(\d+)$/i, replace: (_, n) => `عام دراسي #${n}` },
   { regex: /^Sem\s+(\d+)$/i, replace: (_, n) => `فصل ${n}` },
+  { regex: /^(\d+(?:\.\d+)?)\s*CH$/i, replace: (_, n) => `${n} س.م` },
   { regex: /^(\d+(?:\.\d+)?)\s*Credit Hours$/i, replace: (_, n) => `${n} ساعات معتمدة` },
   { regex: /^(\d+(?:\.\d+)?)\s*Credits$/i, replace: (_, n) => `${n} ساعات` },
   { regex: /^(\d+(?:\.\d+)?)\s*passed credit hours$/i, replace: (_, n) => `${n} ساعة معتمدة مجتازة` },
@@ -932,20 +998,149 @@ const DYNAMIC_PATTERNS: { regex: RegExp; replace: (...args: string[]) => string 
   { regex: /^Edit Student\s*·\s*(.+)$/i, replace: (_, c) => `تعديل بيانات الطالب · ${c}` },
   { regex: /^Prerequisites\s*·\s*(.+)$/i, replace: (_, c) => `المتطلبات السابقة · ${c}` },
   { regex: /^Transfer Credits\s*·\s*(.+)$/i, replace: (_, c) => `الساعات المحولة · ${c}` },
-  { regex: /^Rule Source:\s*(.+)$/i, replace: (_, s) => `مصدر القاعدة: ${s}` },
+  { regex: /^Rule Source:\s*(.+)$/i, replace: (_, s) => `مصدر القاعدة: ${translateStatusWord(s)}` },
   { regex: /^(\d+(?:\.\d+)?)\s*cr to Level\s*(\d+)$/i, replace: (_, cr, lv) => `متبقي ${cr} ساعة للوصول للمستوى ${lv}` },
   { regex: /^Final Level Reached$/i, replace: () => 'تم الوصول للمستوى النهائي' },
   { regex: /^(\d+(?:\.\d+)?)%\s*completed\s*·\s*(\d+(?:\.\d+)?)\s*cr left$/i, replace: (_, p, l) => `تم إنجاز ${p}% · متبقي ${l} ساعة` },
   { regex: /^(\d+(?:\.\d+)?)\s*registered\s*·\s*(\d+(?:\.\d+)?)\s*remaining$/i, replace: (_, r, m) => `مسجل ${r} · متبقي ${m}` },
   { regex: /^No active semester load$/i, replace: () => 'لا يوجد عبء دراسي للفصل الحالي' },
-  { regex: /^Semester Credit Load Resolution\s*\((.+)\)$/i, replace: (_, s) => `العبء الدراسي للفصل (${s})` },
-  { regex: /^Curriculum Progress\s*\((.+)\)$/i, replace: (_, s) => `تقدم الخطة الدراسية (${s})` },
+  { regex: /^Semester Credit Load Resolution\s*\((.+)\)$/i, replace: (_, s) => `العبء الدراسي للفصل (${translateTextToArabic(s)})` },
+  { regex: /^Curriculum Progress\s*\((.+)\)$/i, replace: (_, s) => `تقدم الخطة الدراسية (${translateTextToArabic(s)})` },
   { regex: /^(.+)\s*—\s*Academic Level$/i, replace: (_, n) => `${n} — المستوى الأكاديمي` },
+  { regex: /^Add or move an enrolled student into\s+(.+)…$/i, replace: (_, sec) => `إضافة أو نقل طالب مسجل إلى ${translateTextToArabic(sec)}…` },
+  { regex: /^Currently:\s*(.+)$/i, replace: (_, sec) => `حالياً: ${translateTextToArabic(sec)}` },
+  { regex: /^Capacity\s+(\d+)$/i, replace: (_, c) => `السعة ${c}` },
+  { regex: /^Hire Date:\s*(.+)$/i, replace: (_, d) => `تاريخ التعيين: ${d}` },
+  { regex: /^Lead Doctor:\s*(.+)$/i, replace: (_, d) => `الدكتور المسؤول: ${d}` },
 ];
+
+function lookupWord(word: string): string | null {
+  const lw = word.toLowerCase();
+  if (lw in WORD_LEXICON) return WORD_LEXICON[lw];
+  // Simple plural/suffix stem fallback
+  if (lw.endsWith('ies') && lw.length > 4) {
+    const base = lw.slice(0, -3) + 'y';
+    if (base in WORD_LEXICON) return WORD_LEXICON[base];
+  }
+  if (lw.endsWith('es') && lw.length > 3) {
+    const base = lw.slice(0, -2);
+    if (base in WORD_LEXICON) return WORD_LEXICON[base];
+  }
+  if (lw.endsWith('s') && lw.length > 3) {
+    const base = lw.slice(0, -1);
+    if (base in WORD_LEXICON) return WORD_LEXICON[base];
+  }
+  return null;
+}
+
+function translateByLexicon(text: string): string {
+  let out = text;
+
+  // Apply multi-word academic & UI phrases first
+  for (const [regex, ar] of PHRASE_REPLACEMENTS) {
+    out = out.replace(regex, ar);
+  }
+
+  // Replace remaining individual English words (preserve emails, URLs, and course codes like CS101)
+  out = out.replace(/\b[A-Za-z][A-Za-z0-9'-]*\b/g, token => {
+    if (/^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(token)) return token; // course code e.g. CS101
+    const found = lookupWord(token);
+    if (found !== null) return found;
+    return token;
+  });
+
+  // Clean up redundant whitespace caused by dropped English articles ("the", "a", "an")
+  return out.replace(/\s{2,}/g, ' ').replace(/\s+([.,:;!?،؛)])/g, '$1').replace(/\(\s+/g, '(').trim();
+}
+
+function translateCore(core: string, depth: number): string {
+  if (!core) return core;
+
+  // Skip if zero Latin letters, purely numeric/punctuation, email, URL, or course code (e.g. CS101)
+  if (
+    !/[A-Za-z]/.test(core) ||
+    /^[0-9.,:%/+\-–→·•()#$@!?\s]+$/.test(core) ||
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(core) ||
+    /^https?:\/\//i.test(core) ||
+    /^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(core)
+  ) {
+    return core;
+  }
+
+  // 1. Exact lookup (case-insensitive, collapsed internal whitespace)
+  const normalizedKey = core.replace(/\s+/g, ' ').toLowerCase();
+  const exact = EXACT_AR[normalizedKey];
+  if (exact) {
+    return exact;
+  }
+
+  // Also check exact match without trailing asterisk or punctuation (e.g. "Course *", "Department:")
+  const strippedTrail = normalizedKey.replace(/\s*([*:!?]+)$/, '');
+  if (strippedTrail !== normalizedKey && EXACT_AR[strippedTrail]) {
+    const suffixMatch = core.match(/(\s*[*:!?]+)$/);
+    return `${EXACT_AR[strippedTrail]}${suffixMatch ? suffixMatch[1] : ''}`;
+  }
+
+  // 2. Dynamic pattern lookup
+  for (const rule of DYNAMIC_PATTERNS) {
+    const m = core.match(rule.regex);
+    if (m) {
+      return rule.replace(...m);
+    }
+  }
+
+  // 3. Compound / mixed-segment recursive decomposition (handles "Title · Fall 2026 (Active)" etc.)
+  if (depth < 3) {
+    // Parenthesized suffix: "Some Text (Suffix)"
+    const parenMatch = core.match(/^(.+?)\s*\(([^()]+)\)$/);
+    if (parenMatch) {
+      const left = translateCore(parenMatch[1].trim(), depth + 1);
+      const inner = translateCore(parenMatch[2].trim(), depth + 1);
+      if (left !== parenMatch[1].trim() || inner !== parenMatch[2].trim()) {
+        return `${left} (${inner})`;
+      }
+    }
+
+    // Bullet / Em-dash / Pipe delimited segments: "A · B · C"
+    for (const sep of [' · ', ' — ', ' – ', ' | ']) {
+      if (core.includes(sep)) {
+        const parts = core.split(sep).map(p => translateCore(p.trim(), depth + 1));
+        return parts.join(sep);
+      }
+    }
+
+    // Colon label-value pairs: "Label: Value"
+    const colonIdx = core.indexOf(': ');
+    if (colonIdx > 1 && colonIdx < 48) {
+      const label = core.slice(0, colonIdx).trim();
+      const val = core.slice(colonIdx + 2).trim();
+      const tLabel = translateCore(label, depth + 1);
+      const tVal = translateCore(val, depth + 1);
+      if (tLabel !== label || tVal !== val) {
+        return `${tLabel}: ${tVal}`;
+      }
+    }
+  }
+
+  // 4. Error / validation sentence fallback
+  if (
+    /\b(failed|error|invalid|required|not found|permission|denied|expired|overlap|already exists|cannot|unable to|could not|must be|please enter|please select|please check)\b/i.test(
+      core
+    )
+  ) {
+    const humanized = humanizeErrorMessage(core, 0, false, 'ar');
+    if (humanized && /[\u0600-\u06FF]/.test(humanized)) {
+      return humanized;
+    }
+  }
+
+  // 5. Universal phrase & word-lexicon translation for any remaining English text
+  return translateByLexicon(core);
+}
 
 /**
  * Translates a single UI string or toast/error text into Arabic when in Arabic mode.
- * Returns the original string untouched if it's purely numeric, an email, a code, or already Arabic.
+ * Preserves pure numbers, emails, URLs, and course codes while translating all UI copy.
  */
 export function translateTextToArabic(input: string): string {
   if (!input) return input;
@@ -959,43 +1154,6 @@ export function translateTextToArabic(input: string): string {
 
   if (!core) return input;
 
-  // Never translate purely numeric values, emails, URLs, course codes (e.g. CS101), or strings already containing Arabic
-  if (
-    /[\u0600-\u06FF]/.test(core) ||
-    /^[0-9.,:%/+\-–→·•()#$@!?\s]+$/.test(core) ||
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(core) ||
-    /^https?:\/\//i.test(core) ||
-    /^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(core)
-  ) {
-    return input;
-  }
-
-  // 1. Exact lookup (case-insensitive, collapsed internal whitespace)
-  const normalizedKey = core.replace(/\s+/g, ' ').toLowerCase();
-  const exact = EXACT_AR[normalizedKey];
-  if (exact) {
-    return `${lead}${exact}${trail}`;
-  }
-
-  // 2. Dynamic pattern lookup
-  for (const rule of DYNAMIC_PATTERNS) {
-    const m = core.match(rule.regex);
-    if (m) {
-      return `${lead}${rule.replace(...m)}${trail}`;
-    }
-  }
-
-  // 3. Error / validation sentence fallback (so any inline English error sentence becomes natural Arabic!)
-  if (
-    /\b(failed|error|invalid|required|not found|permission|denied|expired|overlap|already exists|cannot|unable to|could not|must be|please enter|please select|please check)\b/i.test(
-      core
-    )
-  ) {
-    const humanized = humanizeErrorMessage(core, 0, false, 'ar');
-    if (humanized && /[\u0600-\u06FF]/.test(humanized)) {
-      return `${lead}${humanized}${trail}`;
-    }
-  }
-
-  return input;
+  const translated = translateCore(core, 0);
+  return `${lead}${translated}${trail}`;
 }

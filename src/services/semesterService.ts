@@ -16,7 +16,7 @@
 
 import { apiClient, ApiError } from './apiClient';
 import { ADMIN_ENDPOINTS, SEMESTER_ENDPOINTS } from './endpoints';
-import type { ActiveSemester } from '../types/api/academic.types';
+import type { AcademicYear, ActiveSemester, SemesterSummary } from '../types/api/academic.types';
 import type {
   CalculateLevelsRequest,
   CalculateLevelsResultDto,
@@ -27,6 +27,11 @@ import type {
   SetWindowRequest,
   UpdateSemesterRequest,
 } from '../types/api/swagger.types';
+
+export interface SemesterOptionItem extends SemesterSummary {
+  academicYearId: number;
+  academicYearName: string;
+}
 
 export const semesterService = {
   /** GET /api/semesters/active — returns null strictly on 404 */
@@ -49,6 +54,89 @@ export const semesterService = {
       yearId !== undefined ? { yearId } : undefined
     );
     return Array.isArray(data) ? data : [];
+  },
+
+  /**
+   * Reliably loads all semesters across every academic year by querying
+   * GET /api/admin/academic-years, GET /api/admin/semesters?yearId={id} per year,
+   * and GET /api/semesters/active as fallback, deduplicated by semester ID.
+   */
+  async getAllAcrossYears(): Promise<{ years: AcademicYear[]; semesters: SemesterOptionItem[] }> {
+    const byId = new Map<number, SemesterOptionItem>();
+    let years: AcademicYear[] = [];
+
+    try {
+      const rawYears = await apiClient.get<AcademicYear[] | null>(ADMIN_ENDPOINTS.ACADEMIC_YEARS);
+      if (Array.isArray(rawYears)) {
+        years = rawYears.map(y => ({
+          ...y,
+          semesters: Array.isArray(y.semesters) ? y.semesters : [],
+        }));
+      }
+    } catch {
+      years = [];
+    }
+
+    // 1. Seed from nested year.semesters
+    for (const y of years) {
+      for (const s of y.semesters) {
+        if (s && typeof s.id === 'number') {
+          byId.set(s.id, { ...s, academicYearId: y.id, academicYearName: y.name });
+        }
+      }
+    }
+
+    // 2. Also fetch GET /api/admin/semesters?yearId={id} per year (authoritative semester list)
+    if (years.length > 0) {
+      const perYear = await Promise.allSettled(
+        years.map(async y => {
+          const list = await semesterService.getAll(y.id);
+          return { year: y, list };
+        })
+      );
+      for (const r of perYear) {
+        if (r.status === 'fulfilled') {
+          for (const s of r.value.list) {
+            byId.set(s.id, {
+              id: s.id,
+              name: s.name || `Semester #${s.id}`,
+              semesterType: s.semesterType,
+              startDate: s.startDate,
+              endDate: s.endDate,
+              isActive: s.isActive,
+              academicYearId: s.academicYearId || r.value.year.id,
+              academicYearName: s.academicYearName || r.value.year.name,
+            });
+          }
+        }
+      }
+    }
+
+    // 3. Fallback: ensure active semester is always present if any exists
+    try {
+      const active = await semesterService.getActive();
+      if (active && !byId.has(active.id)) {
+        byId.set(active.id, {
+          id: active.id,
+          name: active.name,
+          semesterType: active.semesterType,
+          startDate: active.startDate,
+          endDate: active.endDate,
+          isActive: true,
+          academicYearId: active.academicYearId,
+          academicYearName: active.academicYearName,
+        });
+      }
+    } catch {
+      // ignore fallback errors
+    }
+
+    const semesters = [...byId.values()].sort((a, b) => {
+      if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+      return (b.startDate || '').localeCompare(a.startDate || '');
+    });
+
+    return { years, semesters };
   },
 
   /** GET /api/admin/semesters/{id} */

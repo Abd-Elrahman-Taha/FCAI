@@ -83,11 +83,47 @@ export const courseOfferingService = {
   // ---------------- Admin Course Offerings (7) ----------------
   admin: {
     async list(params?: AdminCourseOfferingsQuery): Promise<CourseOfferingListItemDtoPagedResult> {
-      const data = await apiClient.get<CourseOfferingListItemDtoPagedResult | null>(
+      const data = await apiClient.get<
+        CourseOfferingListItemDtoPagedResult | CourseOfferingListItemDto[] | null
+      >(
         ADMIN_ENDPOINTS.COURSE_OFFERINGS,
         params as Record<string, string | number | boolean | null | undefined>
       );
+      if (Array.isArray(data)) {
+        return {
+          items: data,
+          meta: { pageIndex: 1, pageSize: data.length, totalCount: data.length, totalPages: 1 },
+        };
+      }
       return data ?? { items: [], meta: { pageIndex: 1, pageSize: 20, totalCount: 0, totalPages: 0 } };
+    },
+
+    /** Loads all offerings safely using 50-item pages (never exceeds backend PageSize limits) */
+    async listAllOptions(semesterId?: number): Promise<CourseOfferingListItemDto[]> {
+      const first = await courseOfferingService.admin.list({
+        SemesterId: semesterId,
+        Page: 1,
+        PageSize: 50,
+      });
+      const collected = [...(first.items ?? [])];
+      const totalPages = Math.min(first.meta?.totalPages ?? 1, 5);
+      if (totalPages > 1) {
+        const rest = await Promise.allSettled(
+          Array.from({ length: totalPages - 1 }, (_, i) =>
+            courseOfferingService.admin.list({
+              SemesterId: semesterId,
+              Page: i + 2,
+              PageSize: 50,
+            })
+          )
+        );
+        for (const r of rest) {
+          if (r.status === 'fulfilled' && r.value.items) {
+            collected.push(...r.value.items);
+          }
+        }
+      }
+      return collected;
     },
 
     async getById(id: number): Promise<CourseOfferingDto> {

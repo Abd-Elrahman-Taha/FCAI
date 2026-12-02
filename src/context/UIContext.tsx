@@ -80,13 +80,13 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setThemeState(t);
   }, []);
 
-  // Bilingual Language State ('en' | 'ar') synced with languageStore & document direction
+  // Bilingual Language State ('en' | 'ar') — keeps layout sides fixed (LTR) in both languages
   const language = useSyncExternalStore(languageStore.subscribe, languageStore.getLanguage);
-  const isRtl = language === 'ar';
+  const isRtl = false;
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
     document.documentElement.setAttribute('data-lang', language);
     document.title =
       language === 'ar'

@@ -13,7 +13,7 @@ import React, { useEffect } from 'react';
 import { useUI } from '../context/UIContext';
 import { translateTextToArabic } from './arDictionary';
 
-const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'SVG', 'TEXTAREA']);
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'PRE', 'SVG', 'TEXTAREA']);
 const ATTRS = ['placeholder', 'title', 'aria-label'] as const;
 
 const originalTextMap = new WeakMap<Text, string>();
@@ -137,10 +137,10 @@ export const AutoArabicTranslator: React.FC = () => {
       for (const node of pendingNodes) {
         if (node.isConnected) {
           if (node.nodeType === Node.TEXT_NODE) {
-            // If React updated the text content dynamically with new English text, refresh its saved source
+            // If React updated the text content dynamically with any English text, refresh its saved source
             const txt = node as Text;
             const val = txt.nodeValue ?? '';
-            if (val.trim() && !/[\u0600-\u06FF]/.test(val)) {
+            if (val.trim() && /[A-Za-z]/.test(val)) {
               originalTextMap.set(txt, val);
             }
           }

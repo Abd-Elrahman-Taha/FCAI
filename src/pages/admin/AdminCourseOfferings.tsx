@@ -24,7 +24,7 @@ import type {
   OfferingStudentDto,
   PaginationMetadata,
   SectionListItemDto,
-  SemesterDto,
+  SemesterSummary,
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
@@ -44,7 +44,7 @@ export const AdminCourseOfferings: React.FC = () => {
 
   // Lookups
   const [years, setYears] = useState<AcademicYear[]>([]);
-  const [semesters, setSemesters] = useState<SemesterDto[]>([]);
+  const [semesters, setSemesters] = useState<(SemesterSummary & { academicYearName: string })[]>([]);
   const [departments, setDepartments] = useState<DepartmentLookupDto[]>([]);
   const [doctors, setDoctors] = useState<DoctorListItemDto[]>([]);
   const [courses, setCourses] = useState<CourseListItemDto[]>([]);
@@ -143,15 +143,19 @@ export const AdminCourseOfferings: React.FC = () => {
     let cancelled = false;
     Promise.allSettled([
       api.academicYears.getAll(),
-      api.semesters.getAll(),
       api.departments.getLookup(),
-      api.people.doctors.list({ PageIndex: 1, PageSize: 200 }),
-      api.courses.adminSearch({ Page: 1, PageSize: 200 }),
+      api.people.doctors.list({ PageIndex: 1, PageSize: 50 }),
+      api.courses.adminSearch({ Page: 1, PageSize: 50 }),
       api.courseOfferings.admin.list({ Page: 1, PageSize: 15 }),
-    ]).then(([yrsRes, semsRes, deptsRes, docsRes, crsRes, offRes]) => {
+    ]).then(([yrsRes, deptsRes, docsRes, crsRes, offRes]) => {
       if (cancelled) return;
-      if (yrsRes.status === 'fulfilled') setYears(yrsRes.value);
-      if (semsRes.status === 'fulfilled') setSemesters(semsRes.value);
+      if (yrsRes.status === 'fulfilled') {
+        setYears(yrsRes.value);
+        const flatSems = yrsRes.value.flatMap(y =>
+          (y.semesters ?? []).map(s => ({ ...s, academicYearName: y.name }))
+        );
+        setSemesters(flatSems);
+      }
       if (deptsRes.status === 'fulfilled') setDepartments(deptsRes.value);
       if (docsRes.status === 'fulfilled') setDoctors(docsRes.value.items ?? []);
       if (crsRes.status === 'fulfilled') setCourses(crsRes.value.items ?? []);

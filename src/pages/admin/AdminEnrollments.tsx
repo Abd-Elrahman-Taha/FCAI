@@ -12,12 +12,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
 import type {
+  AcademicYear,
   AdminEnrollmentListItemDto,
   CourseOfferingListItemDto,
   DepartmentLookupDto,
   PaginationMetadata,
   SectionListItemDto,
-  SemesterDto,
+  SemesterSummary,
   StudentListItemDto,
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
@@ -32,10 +33,12 @@ export const AdminEnrollments: React.FC = () => {
   const { showToast, language } = useAuth();
 
   // Lookups
-  const [semesters, setSemesters] = useState<SemesterDto[]>([]);
+  const [semesters, setSemesters] = useState<(SemesterSummary & { academicYearName: string })[]>([]);
   const [offerings, setOfferings] = useState<CourseOfferingListItemDto[]>([]);
   const [departments, setDepartments] = useState<DepartmentLookupDto[]>([]);
   const [students, setStudents] = useState<StudentListItemDto[]>([]);
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [searchingStudents, setSearchingStudents] = useState(false);
 
   // Filters
   const [filterSemesterId, setFilterSemesterId] = useState('');
@@ -105,14 +108,19 @@ export const AdminEnrollments: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     Promise.allSettled([
-      api.semesters.getAll(),
-      api.courseOfferings.admin.list({ Page: 1, PageSize: 200 }),
+      api.academicYears.getAll(),
+      api.courseOfferings.admin.list({ Page: 1, PageSize: 50 }),
       api.departments.getLookup(),
-      api.people.students.list({ PageIndex: 1, PageSize: 200 }),
+      api.people.students.list({ PageIndex: 1, PageSize: 50 }),
       api.enrollments.admin.list({ Page: 1, PageSize: 15 }),
-    ]).then(([semsRes, offRes, deptsRes, stuRes, enrRes]) => {
+    ]).then(([yrsRes, offRes, deptsRes, stuRes, enrRes]) => {
       if (cancelled) return;
-      if (semsRes.status === 'fulfilled') setSemesters(semsRes.value);
+      if (yrsRes.status === 'fulfilled') {
+        const flatSems = (yrsRes.value as AcademicYear[]).flatMap(y =>
+          (y.semesters ?? []).map(s => ({ ...s, academicYearName: y.name }))
+        );
+        setSemesters(flatSems);
+      }
       if (offRes.status === 'fulfilled') setOfferings(offRes.value.items ?? []);
       if (deptsRes.status === 'fulfilled') setDepartments(deptsRes.value);
       if (stuRes.status === 'fulfilled') setStudents(stuRes.value.items ?? []);
@@ -129,6 +137,22 @@ export const AdminEnrollments: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  const handleSearchStudentsForEnroll = async () => {
+    setSearchingStudents(true);
+    try {
+      const res = await api.people.students.list({
+        SearchTerm: studentSearchQuery.trim() || undefined,
+        PageIndex: 1,
+        PageSize: 50,
+      });
+      setStudents(res.items ?? []);
+    } catch {
+      // keep existing list
+    } finally {
+      setSearchingStudents(false);
+    }
+  };
 
   const { filteredItems: visibleEnrollments, triggerImmediateSearch } = useSmartSearch({
     items: enrollments,
@@ -558,6 +582,29 @@ export const AdminEnrollments: React.FC = () => {
           )}
           <div className="field">
             <label className="label">Student *</label>
+            <div className="flex gap-2 mb-2">
+              <input
+                type="text"
+                className="input flex-1"
+                placeholder="Search student code or name..."
+                value={studentSearchQuery}
+                onChange={e => setStudentSearchQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void handleSearchStudentsForEnroll();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={searchingStudents}
+                onClick={() => void handleSearchStudentsForEnroll()}
+              >
+                {searchingStudents ? 'Loading…' : 'Search'}
+              </button>
+            </div>
             <select
               className="select"
               value={enrollStudentId}

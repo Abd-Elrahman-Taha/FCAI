@@ -70,8 +70,8 @@ export const CreateStudentAccount: React.FC = () => {
     Promise.all([
       api.departments.getLookup().catch(() => [] as DepartmentLookupDto[]),
       api.curriculum.listVersions().catch(() => [] as CurriculumVersionListItemDto[]),
-      api.people.doctors.list({ PageIndex: 1, PageSize: 100 }).catch(() => ({ items: [] as DoctorListItemDto[] })),
-      api.courses.adminSearch({ Page: 1, PageSize: 200 }).catch(() => ({ items: [] as CourseListItemDto[] })),
+      api.people.doctors.list({ PageIndex: 1, PageSize: 50 }).catch(() => ({ items: [] as DoctorListItemDto[] })),
+      api.courses.adminSearch({ Page: 1, PageSize: 50 }).catch(() => ({ items: [] as CourseListItemDto[] })),
     ]).then(([depts, currs, docs, crs]) => {
       if (cancelled) return;
       setDepartments(depts);
