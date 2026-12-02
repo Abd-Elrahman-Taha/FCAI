@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
+import { LanguageDropdown } from '../common/LanguageDropdown';
 
 export const Topbar: React.FC = () => {
   const {
@@ -17,9 +18,7 @@ export const Topbar: React.FC = () => {
     isSidebarCollapsed,
     isMobileMenuOpen,
     theme,
-    toggleTheme,
-    language,
-    toggleLanguage
+    toggleTheme
   } = useAuth();
 
 
@@ -109,17 +108,8 @@ export const Topbar: React.FC = () => {
           <span className="text-black dark:text-white">Home</span>
         </a>
 
-        {/* Language Switcher (English / العربية) */}
-        <button
-          type="button"
-          className="lang-toggle-btn"
-          onClick={toggleLanguage}
-          data-no-translate="true"
-          aria-label={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
-          title={language === 'ar' ? 'Switch to English' : 'التبديل إلى اللغة العربية'}
-        >
-          {language === 'ar' ? 'EN' : 'عربي'}
-        </button>
+        {/* Language Switcher Dropdown (English / العربية) */}
+        <LanguageDropdown />
 
         {/* Theme Mode Toggle (Light / Dark) */}
         <button

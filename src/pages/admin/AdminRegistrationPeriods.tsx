@@ -20,10 +20,12 @@ import { api, ApiError } from '../../services/api';
 import type {
   AcademicYear,
   CalculateLevelsResultDto,
+  RegistrationSummaryDto,
   SemesterDto,
   SemesterType,
   WindowDto,
 } from '../../types/api';
+import { pickLocalized } from '../../i18n/localize';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
@@ -64,7 +66,7 @@ const windowBadgeClass = (status: string | undefined): string => {
 };
 
 export const AdminRegistrationPeriods: React.FC = () => {
-  const { showToast } = useAuth();
+  const { showToast, language } = useAuth();
   const { refreshActiveSemester } = useAcademic();
 
   const [years, setYears] = useState<AcademicYear[]>([]);
@@ -106,6 +108,26 @@ export const AdminRegistrationPeriods: React.FC = () => {
   const [calcStudentIdsText, setCalcStudentIdsText] = useState<string>('');
   const [calculating, setCalculating] = useState<boolean>(false);
   const [calcResult, setCalcResult] = useState<CalculateLevelsResultDto | null>(null);
+
+  // Phase 3: Registration summary modal (GET /api/admin/semesters/{id}/registration-summary)
+  const [regSummary, setRegSummary] = useState<RegistrationSummaryDto | null>(null);
+  const [loadingRegSummaryId, setLoadingRegSummaryId] = useState<number | null>(null);
+
+  const openRegSummary = async (semId: number) => {
+    setLoadingRegSummaryId(semId);
+    try {
+      const data = await api.semesters.getRegistrationSummary(semId);
+      setRegSummary(data);
+    } catch (err: unknown) {
+      showToast(
+        'Summary Failed',
+        err instanceof Error ? err.message : 'Could not load registration summary.',
+        'error'
+      );
+    } finally {
+      setLoadingRegSummaryId(null);
+    }
+  };
 
   const fetchSemestersForSelection = useCallback(
     async (yearSelection: string, availableYears: AcademicYear[]) => {
@@ -585,6 +607,14 @@ export const AdminRegistrationPeriods: React.FC = () => {
                       <button
                         type="button"
                         className="btn btn-outline btn-xs"
+                        disabled={loadingRegSummaryId === sem.id}
+                        onClick={() => void openRegSummary(sem.id)}
+                      >
+                        {loadingRegSummaryId === sem.id ? 'Loading…' : 'Reg. Summary'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-xs"
                         disabled={busyId === sem.id}
                         onClick={() => void openEditModal(sem)}
                       >
@@ -936,6 +966,87 @@ export const AdminRegistrationPeriods: React.FC = () => {
                 );
               })}
             </div>
+          </div>
+        )}
+      </Modal>
+      {/* Phase 3: Registration Summary Modal */}
+      <Modal
+        open={regSummary !== null}
+        onClose={() => setRegSummary(null)}
+        title={regSummary ? `Registration Summary · ${regSummary.semesterName}` : 'Registration Summary'}
+        subtitle={
+          regSummary
+            ? `${regSummary.isActive ? 'Active Semester' : 'Inactive Semester'} · ${
+                regSummary.registrationClosed ? 'Registration Closed' : 'Registration Open / Pending'
+              }`
+            : undefined
+        }
+        icon="barChart"
+        size="xl"
+        footer={
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRegSummary(null)}>
+            Close
+          </button>
+        }
+      >
+        {regSummary && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="info-tile">
+                <small>Registered Students</small>
+                <b>{regSummary.totalRegisteredStudents}</b>
+              </div>
+              <div className="info-tile">
+                <small>Active Enrollments</small>
+                <b>{regSummary.totalActiveEnrollments}</b>
+              </div>
+              <div className="info-tile">
+                <small>Withdrawn (W)</small>
+                <b>{regSummary.withdrawnEnrollmentsCount}</b>
+              </div>
+              <div className="info-tile">
+                <small>Total Offerings</small>
+                <b>{regSummary.totalOfferings}</b>
+              </div>
+              <div className="info-tile">
+                <small>Empty Offerings</small>
+                <b>{regSummary.offeringsWithNoStudentsCount}</b>
+              </div>
+              <div className="info-tile">
+                <small>Unassigned to Section</small>
+                <b>{regSummary.unassignedEnrollmentsCount}</b>
+              </div>
+            </div>
+
+            {regSummary.departmentBreakdown && regSummary.departmentBreakdown.length > 0 && (
+              <div className="table-responsive">
+                <table className="table w-full text-sm">
+                  <thead>
+                    <tr>
+                      <th>Department</th>
+                      <th className="text-right">Registered Students</th>
+                      <th className="text-right">Active Enrollments</th>
+                      <th className="text-right">Withdrawn (W)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {regSummary.departmentBreakdown.map(dep => (
+                      <tr key={dep.departmentId}>
+                        <td>
+                          <span className="badge badge-primary mr-2">{dep.departmentCode}</span>
+                          <span className="font-medium">
+                            {pickLocalized(dep.departmentNameEn, dep.departmentNameAr, language)}
+                          </span>
+                        </td>
+                        <td className="text-right font-semibold">{dep.registeredStudentsCount}</td>
+                        <td className="text-right">{dep.activeEnrollmentsCount}</td>
+                        <td className="text-right muted">{dep.withdrawnEnrollmentsCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </Modal>

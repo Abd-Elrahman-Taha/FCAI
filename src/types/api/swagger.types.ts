@@ -140,8 +140,10 @@ export interface CourseCatalogItemDto {
   creditHours: number;
   isCreditBearing: boolean;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   groupCode: string | null;
   groupName: string | null;
+  groupNameAr?: string | null;
   isCompulsory: boolean | null;
   level: number | null;
   suggestedSemester: number | null;
@@ -158,6 +160,7 @@ export interface CourseDto {
   isCreditBearing: boolean;
   departmentId: number;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   placements: CoursePlacementDto[] | null;
   prerequisites: PrerequisiteDto[] | null;
 }
@@ -171,6 +174,7 @@ export interface CourseListItemDto {
   isCreditBearing: boolean;
   departmentId: number;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   groupCode: string | null;
   isCompulsory: boolean | null;
   level: number | null;
@@ -188,6 +192,7 @@ export interface CoursePlacementDto {
   requirementGroupId: number;
   groupCode: string | null;
   groupName: string | null;
+  groupNameAr?: string | null;
   isCompulsory: boolean;
   level: number;
   suggestedSemester: number;
@@ -535,6 +540,7 @@ export interface DepartmentListItemDto {
   type: string | null;
   isActive: boolean;
   headDoctorName: string | null;
+  headDoctorNameAr?: string | null;
 }
 
 export interface DepartmentListItemDtoPagedResult {
@@ -560,6 +566,7 @@ export interface DoctorListItemDto {
   email: string | null;
   phoneNumber: string | null;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   title: string | null;
   maxSupervisedProjects: number;
   isActive: boolean;
@@ -579,6 +586,7 @@ export interface DoctorProfileResponseDto {
   phoneNumber: string | null;
   departmentId: number;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   title: string | null;
   hireDate: string;
   maxSupervisedProjects: number;
@@ -593,6 +601,7 @@ export interface EmployeeListItemDto {
   email: string | null;
   phoneNumber: string | null;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   jobTitle: string | null;
   isActive: boolean;
 }
@@ -611,6 +620,7 @@ export interface EmployeeProfileResponseDto {
   phoneNumber: string | null;
   departmentId: number;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   jobTitle: string | null;
   hireDate: string;
   isActive: boolean;
@@ -672,6 +682,7 @@ export interface LoginResponseDto {
   userId: number;
   email: string | null;
   fullName: string | null;
+  fullNameAr?: string | null;
   role: string | null;
   token: string | null;
   refreshToken: string | null;
@@ -733,6 +744,7 @@ export interface PrerequisiteDto {
   prerequisiteCourseId: number;
   courseCode: string | null;
   courseName: string | null;
+  courseNameAr?: string | null;
   mode: PrerequisiteMode;
 }
 
@@ -898,7 +910,10 @@ export interface SetWindowRequest {
 export interface StudentAcademicStandingDto {
   studentCode: string | null;
   studentName: string | null;
+  studentNameEn?: string | null;
   department: string | null;
+  departmentNameEn?: string | null;
+  departmentNameAr?: string | null;
   level: number;
   levelName: string | null;
   levelNameAr: string | null;
@@ -929,6 +944,7 @@ export interface StudentListItemDto {
   email: string | null;
   phone: string | null;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   cgpa: number;
   passedCredits: number;
 }
@@ -964,6 +980,7 @@ export interface StudentProfileResponseDto {
   governorate: string | null;
   departmentId: number;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   secondaryTrack: string | null;
   secondaryCertificateYear: number;
   seatNumber: string | null;
@@ -977,6 +994,7 @@ export interface StudentProfileResponseDto {
   consecutiveWarningsCount: number;
   academicAdvisorDoctorId: number | null;
   academicAdvisorName: string | null;
+  academicAdvisorNameAr?: string | null;
   isActive: boolean;
 }
 
@@ -1000,6 +1018,7 @@ export interface TeachingAssistantListItemDto {
   email: string | null;
   phoneNumber: string | null;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   academicDegree: string | null;
   maxSupervisedProjects: number;
   isActive: boolean;
@@ -1019,6 +1038,7 @@ export interface TeachingAssistantProfileResponseDto {
   phoneNumber: string | null;
   departmentId: number;
   departmentName: string | null;
+  departmentNameAr?: string | null;
   academicDegree: string | null;
   hireDate: string;
   maxSupervisedProjects: number;
@@ -1029,6 +1049,7 @@ export interface TrackRequirementCourseDto {
   courseId: number;
   code: string | null;
   name: string | null;
+  nameAr?: string | null;
   creditHours: number;
   isCreditBearing: boolean;
 }
@@ -1058,9 +1079,11 @@ export interface TransferredCourseItemDto {
   courseId: number;
   courseCode?: string | null;
   courseName?: string | null;
+  courseNameAr?: string | null;
   creditHours: number;
   requirementGroupId: number;
   requirementGroupName?: string | null;
+  requirementGroupNameAr?: string | null;
   externalCourseCode?: string | null;
   externalCourseName?: string | null;
 }
@@ -1238,3 +1261,537 @@ export interface WindowDto {
 }
 
 export type WindowStatus = "NotConfigured" | "Upcoming" | "Open" | "Closed";
+
+// =============================================================================
+// Phase 3: Course Offerings, Registration, Enrollments & Sections (36 Endpoints)
+// =============================================================================
+
+export interface CourseOfferingTargetRequest {
+  departmentId?: number | null;
+  targetLevel?: number | null;
+}
+
+export interface CourseOfferingTargetDto {
+  id: number;
+  departmentId: number | null;
+  departmentCode: string | null;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  targetLevel: number | null;
+}
+
+export interface CreateCourseOfferingRequest {
+  courseId: number;
+  semesterId: number;
+  doctorId: number;
+  targets?: CourseOfferingTargetRequest[] | null;
+}
+
+export interface UpdateCourseOfferingRequest {
+  courseId: number;
+  semesterId: number;
+  doctorId: number;
+  targets?: CourseOfferingTargetRequest[] | null;
+}
+
+export interface AssignDoctorRequest {
+  doctorId: number;
+}
+
+export interface CourseOfferingListItemDto {
+  id: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  departmentId: number;
+  departmentName: string | null;
+  departmentNameAr: string | null;
+  academicYearId: number;
+  academicYearName: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  doctorId: number;
+  doctorName: string | null;
+  doctorNameAr: string | null;
+  enrolledCount: number;
+  sectionsCount: number;
+  unassignedCount: number;
+  targets: CourseOfferingTargetDto[] | null;
+}
+
+export interface CourseOfferingListItemDtoPagedResult {
+  items: CourseOfferingListItemDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface CourseOfferingDto {
+  id: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  courseDescription: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  departmentId: number;
+  departmentName: string | null;
+  departmentNameAr: string | null;
+  academicYearId: number;
+  academicYearName: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  isSemesterActive: boolean;
+  registrationStart: string;
+  registrationEnd: string;
+  dropStart: string;
+  dropEnd: string;
+  withdrawalStart: string;
+  withdrawalEnd: string;
+  doctorId: number;
+  doctorName: string | null;
+  doctorNameAr: string | null;
+  doctorTitle: string | null;
+  doctorEmail: string | null;
+  enrolledCount: number;
+  sectionsCount: number;
+  unassignedCount: number;
+  targets: CourseOfferingTargetDto[] | null;
+}
+
+export interface OfferingStudentDto {
+  enrollmentId: number;
+  studentId: number;
+  studentCode: string | null;
+  fullNameEn: string | null;
+  fullNameAr: string | null;
+  sectionId: number | null;
+  sectionName: string | null;
+  enrollmentDate: string;
+}
+
+export interface OfferingStudentDtoPagedResult {
+  items: OfferingStudentDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface RegistrationPrerequisiteSummaryDto {
+  prerequisiteCourseId: number;
+  code: string | null;
+  name: string | null;
+  nameAr: string | null;
+  mode: PrerequisiteMode;
+}
+
+export interface RegistrationOfferingListItemDto {
+  id: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  departmentId: number;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  doctorId: number;
+  doctorNameEn: string | null;
+  doctorNameAr: string | null;
+  alreadyEnrolled: boolean;
+  prerequisites: RegistrationPrerequisiteSummaryDto[] | null;
+  targets: CourseOfferingTargetDto[] | null;
+}
+
+export interface RegistrationOfferingListItemDtoPagedResult {
+  items: RegistrationOfferingListItemDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface RegistrationOfferingDto {
+  id: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  courseDescription: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  departmentId: number;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  academicYearId: number;
+  academicYearName: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  registrationStart: string;
+  registrationEnd: string;
+  dropStart: string;
+  dropEnd: string;
+  withdrawalStart: string;
+  withdrawalEnd: string;
+  doctorId: number;
+  doctorNameEn: string | null;
+  doctorNameAr: string | null;
+  doctorTitle: string | null;
+  alreadyEnrolled: boolean;
+  prerequisites: RegistrationPrerequisiteSummaryDto[] | null;
+  targets: CourseOfferingTargetDto[] | null;
+}
+
+export interface EnrollmentCheckCreditSummaryDto {
+  currentRegisteredCredits: number;
+  courseCredits: number;
+  maxCredits: number;
+  minCredits: number | null;
+  source: CreditLoadSource;
+}
+
+export interface EnrollmentCheckItemDto {
+  code: string | null;
+  name: string | null;
+  passed: boolean;
+  message: string | null;
+  isConditional: boolean;
+  isApplicable: boolean;
+}
+
+export interface EnrollmentCheckResultDto {
+  offeringId: number;
+  canEnroll: boolean;
+  checks: EnrollmentCheckItemDto[] | null;
+  creditSummary: EnrollmentCheckCreditSummaryDto | null;
+}
+
+export interface EnrollResponseDto {
+  enrollmentId: number;
+  offeringId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  enrollmentDate: string;
+  creditSummary: EnrollmentCheckCreditSummaryDto | null;
+}
+
+export interface DropResponseDto {
+  offeringId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  message: string | null;
+  creditSummary: EnrollmentCheckCreditSummaryDto | null;
+}
+
+export interface WithdrawResponseDto {
+  enrollmentId: number;
+  offeringId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  gradeSymbol: string | null;
+  message: string | null;
+  creditSummary: EnrollmentCheckCreditSummaryDto | null;
+}
+
+export interface MyEnrollmentListItemDto {
+  enrollmentId: number;
+  courseOfferingId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  semesterId: number;
+  semesterName: string | null;
+  doctorId: number;
+  doctorNameEn: string | null;
+  doctorNameAr: string | null;
+  sectionId: number | null;
+  sectionName: string | null;
+  isWithdrawn: boolean;
+  gradeSymbol: string | null;
+  enrollmentDate: string;
+}
+
+export interface MyEnrollmentListItemDtoPagedResult {
+  items: MyEnrollmentListItemDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface MyEnrollmentDto {
+  enrollmentId: number;
+  courseOfferingId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  courseDescription: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  departmentId: number;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  academicYearId: number;
+  academicYearName: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  dropStart: string;
+  dropEnd: string;
+  withdrawalStart: string;
+  withdrawalEnd: string;
+  doctorId: number;
+  doctorNameEn: string | null;
+  doctorNameAr: string | null;
+  doctorTitle: string | null;
+  sectionId: number | null;
+  sectionName: string | null;
+  teachingAssistantId: number | null;
+  teachingAssistantNameEn: string | null;
+  teachingAssistantNameAr: string | null;
+  isWithdrawn: boolean;
+  gradeSymbol: string | null;
+  enrollmentDate: string;
+}
+
+export interface AdminEnrollStudentRequest {
+  studentId: number;
+  courseOfferingId: number;
+}
+
+export interface AdminEnrollmentListItemDto {
+  enrollmentId: number;
+  studentId: number;
+  studentCode: string | null;
+  studentNameEn: string | null;
+  studentNameAr: string | null;
+  studentDepartmentId: number;
+  studentDepartmentCode: string | null;
+  studentDepartmentNameEn: string | null;
+  studentDepartmentNameAr: string | null;
+  courseOfferingId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  semesterId: number;
+  semesterName: string | null;
+  sectionId: number | null;
+  sectionName: string | null;
+  isWithdrawn: boolean;
+  gradeSymbol: string | null;
+  enrollmentDate: string;
+}
+
+export interface AdminEnrollmentListItemDtoPagedResult {
+  items: AdminEnrollmentListItemDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface ChangeEnrollmentSectionRequest {
+  sectionId: number | null;
+}
+
+export interface ChangeEnrollmentSectionResponseDto {
+  enrollmentId: number;
+  courseOfferingId: number;
+  studentId: number;
+  sectionId: number | null;
+  sectionName: string | null;
+  message: string | null;
+}
+
+export interface RegistrationDepartmentSummaryDto {
+  departmentId: number;
+  departmentCode: string | null;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  registeredStudentsCount: number;
+  activeEnrollmentsCount: number;
+  withdrawnEnrollmentsCount: number;
+}
+
+export interface RegistrationSummaryDto {
+  semesterId: number;
+  semesterName: string | null;
+  isActive: boolean;
+  registrationClosed: boolean;
+  totalRegisteredStudents: number;
+  totalActiveEnrollments: number;
+  withdrawnEnrollmentsCount: number;
+  totalOfferings: number;
+  offeringsWithNoStudentsCount: number;
+  unassignedEnrollmentsCount: number;
+  departmentBreakdown: RegistrationDepartmentSummaryDto[] | null;
+}
+
+export interface CreateSectionRequest {
+  courseOfferingId: number;
+  name: string;
+  maxCapacity: number;
+  teachingAssistantId?: number | null;
+}
+
+export interface UpdateSectionRequest {
+  name: string;
+  maxCapacity: number;
+}
+
+export interface AssignSectionTaRequest {
+  teachingAssistantId: number | null;
+}
+
+export interface AddSectionStudentRequest {
+  enrollmentId: number;
+}
+
+export interface SwapSectionStudentsRequest {
+  firstEnrollmentId: number;
+  secondEnrollmentId: number;
+}
+
+export interface SwapSectionStudentsResponseDto {
+  courseOfferingId: number;
+  firstEnrollmentId: number;
+  firstStudentId: number;
+  firstNewSectionId: number;
+  firstNewSectionName: string | null;
+  secondEnrollmentId: number;
+  secondStudentId: number;
+  secondNewSectionId: number;
+  secondNewSectionName: string | null;
+  message: string | null;
+}
+
+export interface SectionDto {
+  id: number;
+  name: string | null;
+  courseOfferingId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  academicYearId: number;
+  academicYearName: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  doctorId: number;
+  doctorNameEn: string | null;
+  doctorNameAr: string | null;
+  teachingAssistantId: number | null;
+  teachingAssistantNameEn: string | null;
+  teachingAssistantNameAr: string | null;
+  maxCapacity: number;
+  studentsCount: number;
+  freeSeats: number;
+  offeringTotalRegistered: number;
+  offeringUnassignedCount: number;
+}
+
+export interface CreateSectionResultDto {
+  section: SectionDto;
+  studentsAssigned: number;
+  remainingUnassigned: number;
+  warnings: string[] | null;
+}
+
+export interface SectionListItemDto {
+  id: number;
+  name: string | null;
+  courseOfferingId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  teachingAssistantId: number | null;
+  teachingAssistantNameEn: string | null;
+  teachingAssistantNameAr: string | null;
+  maxCapacity: number;
+  studentsCount: number;
+  freeSeats: number;
+}
+
+export interface SectionListItemDtoPagedResult {
+  items: SectionListItemDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface SectionStudentDto {
+  enrollmentId: number;
+  studentId: number;
+  studentCode: string | null;
+  studentNameEn: string | null;
+  studentNameAr: string | null;
+  enrollmentDate: string;
+}
+
+export interface SectionStudentDtoPagedResult {
+  items: SectionStudentDto[] | null;
+  meta: PaginationMetadata;
+}
+
+export interface DoctorOfferingSectionSummaryDto {
+  id: number;
+  name: string | null;
+  maxCapacity: number;
+  teachingAssistantId: number | null;
+  teachingAssistantNameEn: string | null;
+  teachingAssistantNameAr: string | null;
+  studentsCount: number;
+}
+
+export interface DoctorOfferingDto {
+  id: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  courseDescription: string | null;
+  creditHours: number;
+  isCreditBearing: boolean;
+  departmentId: number;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  academicYearId: number;
+  academicYearName: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  isSemesterActive: boolean;
+  enrolledCount: number;
+  sectionsCount: number;
+  unassignedCount: number;
+  sections: DoctorOfferingSectionSummaryDto[] | null;
+}
+
+export interface TaSectionDto {
+  id: number;
+  name: string | null;
+  courseOfferingId: number;
+  courseId: number;
+  courseCode: string | null;
+  courseName: string | null;
+  courseNameAr: string | null;
+  semesterId: number;
+  semesterName: string | null;
+  doctorId: number;
+  doctorNameEn: string | null;
+  doctorNameAr: string | null;
+  maxCapacity: number;
+  studentsCount: number;
+  freeSeats: number;
+}
+
+export interface TaSectionDtoPagedResult {
+  items: TaSectionDto[] | null;
+  meta: PaginationMetadata;
+}

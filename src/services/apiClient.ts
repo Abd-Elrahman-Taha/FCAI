@@ -16,7 +16,22 @@ import type { ApiResponse, QueryParamValue, RequestOptions } from '../types/api/
 import type { RefreshTokenResponse } from '../types/api/auth.types';
 import { AUTH_ENDPOINTS } from './endpoints';
 import { authSession } from './authSession';
+import { getActiveLanguage } from '../i18n/languageStore';
 import { humanizeErrorMessage, humanizeValidationMessage } from '../i18n/errorHumanizer';
+
+function extractErrorCode(payload: unknown): string | null {
+  if (!isRecord(payload)) return null;
+  if (typeof payload.errorCode === 'string' && payload.errorCode.trim()) {
+    return payload.errorCode.trim();
+  }
+  if (typeof payload.code === 'string' && payload.code.trim()) {
+    return payload.code.trim();
+  }
+  if (isRecord(payload.data) && typeof payload.data.code === 'string' && payload.data.code.trim()) {
+    return payload.data.code.trim();
+  }
+  return null;
+}
 
 export class ApiError extends Error {
   public readonly status: number;
@@ -24,13 +39,15 @@ export class ApiError extends Error {
   public readonly data: unknown;
   public readonly isNetworkError: boolean;
   public readonly rawMessage: string;
+  public readonly errorCode: string | null;
 
   constructor(
     message: string,
     status: number = 0,
     errors: Record<string, string[]> | null = null,
     data: unknown = null,
-    isNetworkError: boolean = false
+    isNetworkError: boolean = false,
+    errorCode: string | null = null
   ) {
     const friendly = humanizeErrorMessage(message, status, isNetworkError);
     super(friendly);
@@ -40,6 +57,7 @@ export class ApiError extends Error {
     this.errors = errors;
     this.data = data;
     this.isNetworkError = isNetworkError;
+    this.errorCode = errorCode ?? extractErrorCode(data);
     Object.setPrototypeOf(this, ApiError.prototype);
   }
 
@@ -102,13 +120,13 @@ function extractValidationErrors(payload: unknown): Record<string, string[]> | n
 function extractErrorMessage(payload: unknown, status: number): string {
   if (isRecord(payload)) {
     if (typeof payload.message === 'string' && payload.message.trim()) {
-      return humanizeErrorMessage(payload.message, status, false);
+      return payload.message.trim();
     }
     if (typeof payload.title === 'string' && payload.title.trim()) {
-      return humanizeErrorMessage(payload.title, status, false);
+      return payload.title.trim();
     }
     if (typeof payload.detail === 'string' && payload.detail.trim()) {
-      return humanizeErrorMessage(payload.detail, status, false);
+      return payload.detail.trim();
     }
   }
 
@@ -198,6 +216,7 @@ export class ApiClient {
         const url = this.buildUrl(AUTH_ENDPOINTS.REFRESH);
         const refreshHeaders = new Headers({
           Accept: 'application/json',
+          'Accept-Language': getActiveLanguage(),
           'Content-Type': 'application/json',
         });
         const response = await fetch(url, {
@@ -241,8 +260,9 @@ export class ApiClient {
   }
 
   private handleSessionExpired(): void {
+    const hadSession = Boolean(authSession.getAccessToken() || authSession.getRefreshToken());
     authSession.clear();
-    if (typeof window !== 'undefined') {
+    if (hadSession && typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('fcai:unauthorized'));
     }
   }
@@ -270,6 +290,9 @@ export class ApiClient {
     const headers = new Headers(customHeaders);
     if (!headers.has('Accept')) {
       headers.set('Accept', 'application/json');
+    }
+    if (!headers.has('Accept-Language')) {
+      headers.set('Accept-Language', getActiveLanguage());
     }
 
     if (!skipAuth) {

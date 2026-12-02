@@ -16,6 +16,8 @@ export interface PaginationMetadata {
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
+  errorCode?: string | null;
+  code?: string | null;
   data: T | null;
   errors: Record<string, string[]> | null;
   meta: PaginationMetadata | Record<string, unknown> | null;

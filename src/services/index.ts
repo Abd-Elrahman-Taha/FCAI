@@ -17,5 +17,8 @@ export {
   curriculumService,
   adminPeopleService,
   profileService,
+  courseOfferingService,
+  enrollmentService,
+  sectionService,
 } from './api';
 export * from './endpoints';

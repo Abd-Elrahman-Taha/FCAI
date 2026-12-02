@@ -1,146 +1,351 @@
 /**
- * Screen 43: Doctor Course Offerings
- * 
- * BACKEND INTEGRATION POINT:
- * - Module: `doctorApi.getCourses()` in `src/api/doctor.api.ts`
- * - Endpoint: GET /doctor/courses (DOCTOR_ENDPOINTS.COURSES)
- * - Response Type: Course[] (src/types/index.ts)
+ * Screen 43: Doctor Assigned Course Offerings (Phase 3)
+ *
+ * 100% Live Backend Integration:
+ * - GET /api/doctor/course-offerings
+ * - GET /api/doctor/course-offerings/{id}
  */
 
-import React, { useEffect, useState } from 'react';
-import { fakeApi } from '../../services/fakeApi';
-// When ready to connect dedicated API:
-// import { doctorApi } from '../../api/doctor.api';
+import React, { useCallback, useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import type {
+  CourseOfferingListItemDto,
+  DoctorOfferingDto,
+  PaginationMetadata,
+} from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { Course } from '../../types';
+import { Modal } from '../../components/common/Modal';
+import { useAuth } from '../../context/AuthContext';
+import { useAcademic } from '../../context/AcademicContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
+import { pickLocalized } from '../../i18n/localize';
 
 export const DoctorCourseOfferings: React.FC = () => {
-  const [courses, setCourses] = useState<Course[]>([]);
+  const { showToast, language } = useAuth();
+  const { activeSemester } = useAcademic();
+
+  const [offerings, setOfferings] = useState<CourseOfferingListItemDto[]>([]);
+  const [meta, setMeta] = useState<PaginationMetadata | null>(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fakeApi.getDoctorOfferings().then(res => {
-      setCourses(res);
-      setLoading(false);
-    });
-  }, []);
+  const [detailOffering, setDetailOffering] = useState<DoctorOfferingDto | null>(null);
+  const [loadingDetailId, setLoadingDetailId] = useState<number | null>(null);
 
-  if (loading) return <CardSkeleton count={4} />;
-
-  const filtered = courses.filter(c =>
-    c.name.toLowerCase().includes(filter.toLowerCase()) ||
-    c.code.toLowerCase().includes(filter.toLowerCase())
+  const loadOfferings = useCallback(
+    async (targetPage = page, q = search) => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const res = await api.courseOfferings.doctor.list({
+          Search: q.trim() || undefined,
+          Page: targetPage,
+          PageSize: 12,
+        });
+        setOfferings(res.items ?? []);
+        setMeta(res.meta ?? null);
+      } catch (err: unknown) {
+        setLoadError(err instanceof Error ? err.message : 'Failed to load your assigned offerings.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [page, search]
   );
 
+  useEffect(() => {
+    void loadOfferings(1, '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { filteredItems: visibleOfferings, triggerImmediateSearch } = useSmartSearch({
+    items: offerings,
+    query: search,
+    clientFilter: (o, q) =>
+      (o.courseCode ?? '').toLowerCase().includes(q) ||
+      (o.courseName ?? '').toLowerCase().includes(q) ||
+      (o.courseNameAr ?? '').toLowerCase().includes(q) ||
+      (o.semesterName ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPage(1);
+      void loadOfferings(1, q);
+    },
+  });
+
+  const openDetails = async (id: number) => {
+    setLoadingDetailId(id);
+    try {
+      const data = await api.courseOfferings.doctor.getById(id);
+      setDetailOffering(data);
+    } catch (err: unknown) {
+      showToast('Load Failed', err instanceof Error ? err.message : 'Could not load offering details.', 'error');
+    } finally {
+      setLoadingDetailId(null);
+    }
+  };
+
+  const totalEnrolled = offerings.reduce((sum, o) => sum + (o.enrolledCount || 0), 0);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHead
-        title="My CourseOfferings"
-        subtitle="Manage assigned semester offerings, enrolled students, section allocations, and gradebooks"
+        title="My Course Offerings"
+        subtitle="Inspect your assigned semester course offerings, lab sections, Teaching Assistants, and live enrolled student rosters."
         breadcrumbs={[
           { label: 'Doctor Portal', href: '#/doctor/dashboard' },
-          { label: 'CourseOfferings' }
+          { label: 'Course Offerings' },
         ]}
         actions={
-          <div className="row gap-2">
-            <a href="#/doctor/attendance" className="btn btn-primary">
-              <Icon name="qr" /> Start QR Attendance
-            </a>
-          </div>
+          <a href="#/doctor/students" className="btn btn-primary btn-sm">
+            <Icon name="users" size="sm" /> Enrolled Students
+          </a>
         }
       />
 
-      {/* Filter and stats banner */}
-      <div className="card mb-5">
+      {/* Summary & Search Bar */}
+      <div className="card card-pad">
         <div className="row-between wrap gap-3">
-          <div className="row gap-3">
+          <div className="flex flex-wrap gap-2">
             <div className="chip chip-primary">
-              <strong>{courses.length}</strong> Assigned Offerings
-            </div>
-            <div className="chip chip-success">
-              <strong>180</strong> Total Students
+              <strong>{meta?.totalCount ?? offerings.length}</strong> Assigned Offerings
             </div>
             <div className="chip chip-info">
-              <strong>Fall 2026</strong> Active Semester
+              <strong>{totalEnrolled}</strong> Enrolled Students (This Page)
             </div>
+            {activeSemester && (
+              <div className="chip">
+                <strong>{activeSemester.name}</strong>
+              </div>
+            )}
           </div>
-          <div style={{ maxWidth: '300px', width: '100%' }}>
-            <div className="input-with-icon">
-              <Icon name="search" />
-              <input
-                type="text"
-                className="input"
-                placeholder="Search course name or code..."
-                value={filter}
-                onChange={e => setFilter(e.target.value)}
-              />
-            </div>
+          <div className="flex gap-2" style={{ maxWidth: '340px', width: '100%' }}>
+            <input
+              type="text"
+              className="input flex-1"
+              placeholder="Search course code or name..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') triggerImmediateSearch();
+              }}
+            />
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => triggerImmediateSearch()}>
+              Search
+            </button>
           </div>
         </div>
       </div>
 
-      {/* CourseOfferings Cards Grid */}
-      <div className="grid g-2">
-        {filtered.map(course => (
-          <div key={course.code} className="card p-5" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div className="row-between mb-3">
-                <span className="badge badge-primary">{course.code}</span>
-                <span className="badge badge-neutral">{course.creditHours} Credit Hours</span>
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>{course.name}</h3>
-              <p className="sub" style={{ fontSize: '13px', marginBottom: '14px' }}>
-                {course.description}
-              </p>
+      {/* Offerings Cards Grid */}
+      {loading ? (
+        <CardSkeleton count={4} />
+      ) : loadError ? (
+        <div className="card card-pad state">
+          <div className="state-art danger">
+            <Icon name="alertCircle" size="lg" />
+          </div>
+          <h3>Could not load course offerings</h3>
+          <p className="text-sm muted">{loadError}</p>
+          <button type="button" className="btn btn-primary btn-sm mt-3" onClick={() => void loadOfferings(page)}>
+            Retry
+          </button>
+        </div>
+      ) : visibleOfferings.length === 0 ? (
+        <div className="card card-pad state">
+          <div className="state-art">
+            <Icon name="layers" size="lg" />
+          </div>
+          <h3>No Assigned Course Offerings</h3>
+          <p className="text-sm muted">
+            You do not have any course offerings assigned for the active semester yet.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {visibleOfferings.map(o => (
+              <div key={o.id} className="card card-pad flex flex-col justify-between gap-4">
+                <div>
+                  <div className="row-between mb-2">
+                    <span className="badge badge-primary">{o.courseCode}</span>
+                    <span className="chip text-xs">
+                      {o.creditHours} CH {!o.isCreditBearing ? '(Non-Credit)' : ''}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold">
+                    {pickLocalized(o.courseName, o.courseNameAr, language)}
+                  </h3>
+                  <p className="text-xs muted mt-1">
+                    {pickLocalized(o.departmentName, o.departmentNameAr, language)} · {o.semesterName} (
+                    {o.academicYearName})
+                  </p>
 
-              <div className="card p-3 mb-4" style={{ background: 'var(--color-bg-page)', border: '1px solid var(--color-border)' }}>
-                <div className="grid g-3" style={{ fontSize: '12px' }}>
-                  <div>
-                    <span className="sub block">Department</span>
-                    <strong>{course.department}</strong>
-                  </div>
-                  <div>
-                    <span className="sub block">Lecture Schedule</span>
-                    <strong>{course.schedule}</strong>
-                  </div>
-                  <div>
-                    <span className="sub block">Lecture Hall</span>
-                    <strong>{course.hall}</strong>
+                  <div className="grid grid-cols-3 gap-2 mt-4">
+                    <div className="info-tile">
+                      <small>Enrolled</small>
+                      <b>{o.enrolledCount}</b>
+                    </div>
+                    <div className="info-tile">
+                      <small>Sections</small>
+                      <b>{o.sectionsCount}</b>
+                    </div>
+                    <div className="info-tile">
+                      <small>Unassigned</small>
+                      <b>{o.unassignedCount}</b>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Course details sub-metrics */}
-              <div className="row-between pt-2 pb-2 mb-3" style={{ borderBottom: '1px solid var(--color-border)', fontSize: '13px' }}>
-                <span className="sub">Enrolled Students:</span>
-                <span className="bold">{course.enrolledStudents || 64} / {course.capacity || 80}</span>
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm flex-1"
+                    disabled={loadingDetailId === o.id}
+                    onClick={() => void openDetails(o.id)}
+                  >
+                    <Icon name="info" size="sm" /> Sections &amp; Details
+                  </button>
+                  <a href={`#/doctor/offerings/${o.id}/students`} className="btn btn-primary btn-sm flex-1">
+                    <Icon name="users" size="sm" /> View Roster ({o.enrolledCount})
+                  </a>
+                </div>
               </div>
-              <div className="row-between pb-3 mb-4" style={{ borderBottom: '1px solid var(--color-border)', fontSize: '13px' }}>
-                <span className="sub">Sections:</span>
-                <span className="bold">3 Assigned Labs (S1, S2, S3)</span>
+            ))}
+          </div>
+
+          {meta && meta.totalPages > 1 && (
+            <div className="flex items-center justify-between">
+              <span className="text-xs muted">
+                Page {meta.pageIndex} of {meta.totalPages} ({meta.totalCount} offerings)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-xs"
+                  disabled={meta.pageIndex <= 1}
+                  onClick={() => {
+                    const prev = Math.max(1, page - 1);
+                    setPage(prev);
+                    void loadOfferings(prev);
+                  }}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-xs"
+                  disabled={meta.pageIndex >= meta.totalPages}
+                  onClick={() => {
+                    const next = page + 1;
+                    setPage(next);
+                    void loadOfferings(next);
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Doctor Offering Details & Sections Summary Modal */}
+      <Modal
+        open={detailOffering !== null}
+        onClose={() => setDetailOffering(null)}
+        title={
+          detailOffering
+            ? `${detailOffering.courseCode} · ${pickLocalized(detailOffering.courseName, detailOffering.courseNameAr, language)}`
+            : 'Offering Details'
+        }
+        subtitle={
+          detailOffering
+            ? `${detailOffering.semesterName} (${detailOffering.academicYearName})`
+            : undefined
+        }
+        icon="layers"
+        size="lg"
+        footer={
+          detailOffering && (
+            <div className="flex gap-2 justify-end">
+              <a
+                href={`#/doctor/offerings/${detailOffering.id}/students`}
+                className="btn btn-secondary btn-sm"
+                onClick={() => setDetailOffering(null)}
+              >
+                Open Student Roster
+              </a>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setDetailOffering(null)}>
+                Close
+              </button>
+            </div>
+          )
+        }
+      >
+        {detailOffering && (
+          <div className="space-y-4 text-sm">
+            {detailOffering.courseDescription && (
+              <p className="muted leading-relaxed">{detailOffering.courseDescription}</p>
+            )}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="info-tile">
+                <small>Enrolled Students</small>
+                <b>{detailOffering.enrolledCount}</b>
+              </div>
+              <div className="info-tile">
+                <small>Sections</small>
+                <b>{detailOffering.sectionsCount}</b>
+              </div>
+              <div className="info-tile">
+                <small>Unassigned</small>
+                <b>{detailOffering.unassignedCount}</b>
               </div>
             </div>
 
-            <div className="row gap-2 mt-2 wrap">
-              <a href={`#/doctor/course/${course.code}`} className="btn btn-primary btn-sm flex-1">
-                <Icon name="layers" /> Manage Offering
-              </a>
-              <a href={`#/doctor/gradebook`} className="btn btn-secondary btn-sm">
-                <Icon name="table" /> Gradebook
-              </a>
-              <a href={`#/doctor/attendance`} className="btn btn-ice btn-sm">
-                <Icon name="qr" /> QR Session
-              </a>
-              <a href={`#/doctor/reports`} className="btn btn-ghost btn-sm">
-                <Icon name="chart" /> Analytics
-              </a>
+            <div>
+              <h4 className="font-semibold text-sm mb-2">Allocated Sections</h4>
+              {!detailOffering.sections || detailOffering.sections.length === 0 ? (
+                <p className="text-xs muted">No lab sections have been created for this offering yet.</p>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table w-full text-sm">
+                    <thead>
+                      <tr>
+                        <th>Section</th>
+                        <th>Teaching Assistant</th>
+                        <th className="text-right">Students / Cap</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detailOffering.sections.map(sec => (
+                        <tr key={sec.id}>
+                          <td className="font-semibold">{sec.name}</td>
+                          <td>
+                            {sec.teachingAssistantId
+                              ? pickLocalized(
+                                  sec.teachingAssistantNameEn,
+                                  sec.teachingAssistantNameAr,
+                                  language
+                                )
+                              : 'Unassigned'}
+                          </td>
+                          <td className="text-right font-semibold">
+                            {sec.studentsCount} / {sec.maxCapacity}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
-        ))}
-      </div>
+        )}
+      </Modal>
     </div>
   );
 };

@@ -1,278 +1,1265 @@
-import React, { useState } from 'react';
+/**
+ * Screen 90: Admin Practical Lab Sections Management (Phase 3)
+ *
+ * 100% Live Backend Integration — All 10 AdminSections Swagger endpoints:
+ * - GET    /api/admin/sections
+ * - POST   /api/admin/sections (with auto-fill count + warnings)
+ * - GET    /api/admin/sections/{id}
+ * - PUT    /api/admin/sections/{id}
+ * - DELETE /api/admin/sections/{id}
+ * - PUT    /api/admin/sections/{id}/ta
+ * - GET    /api/admin/sections/{id}/students
+ * - POST   /api/admin/sections/{id}/students
+ * - DELETE /api/admin/sections/{id}/students/{enrollmentId}
+ * - POST   /api/admin/sections/swap
+ */
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { api, ApiError } from '../../services/api';
+import type {
+  CourseOfferingListItemDto,
+  CreateSectionResultDto,
+  OfferingStudentDto,
+  PaginationMetadata,
+  SectionDto,
+  SectionListItemDto,
+  SectionStudentDto,
+  SemesterDto,
+  TeachingAssistantListItemDto,
+} from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
+import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { Modal } from '../../components/common/Modal';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
+import { formatDateTimeLocalized, pickLocalized } from '../../i18n/localize';
 
 export const AdminSections: React.FC = () => {
-  const { showToast } = useAuth();
-  const [courseFilter, setCourseFilter] = useState('ALL');
-  const [modalOpen, setModalOpen] = useState(false);
+  const { showToast, language } = useAuth();
 
-  // Form state
-  const [courseCode, setCourseCode] = useState('CS301');
-  const [sectionName, setSectionName] = useState('');
-  const [taName, setTaName] = useState('Eng. Youssef Khaled');
-  const [room, setRoom] = useState('Lab 3-West');
-  const [time, setTime] = useState('Tue 12:00 – 14:00');
-  const [capacity, setCapacity] = useState(25);
+  // Lookups
+  const [semesters, setSemesters] = useState<SemesterDto[]>([]);
+  const [offerings, setOfferings] = useState<CourseOfferingListItemDto[]>([]);
+  const [tas, setTas] = useState<TeachingAssistantListItemDto[]>([]);
 
-  const [sections, setSections] = useState([
-    { id: 'sec_1', course: 'CS301 · Algorithms', name: 'Section S1', ta: 'Eng. Youssef Khaled', room: 'Lab 3-West', time: 'Sun 12:00 – 14:00', enrolled: 22, capacity: 25, status: 'Active' },
-    { id: 'sec_2', course: 'CS301 · Algorithms', name: 'Section S2', ta: 'Eng. Nour Hesham', room: 'Lab 2-East', time: 'Mon 10:00 – 12:00', enrolled: 21, capacity: 25, status: 'Active' },
-    { id: 'sec_3', course: 'CS301 · Algorithms', name: 'Section S3', ta: 'Eng. Youssef Khaled', room: 'Lab 3-West', time: 'Tue 12:00 – 14:00', enrolled: 21, capacity: 25, status: 'Active' },
-    { id: 'sec_4', course: 'AI302 · Machine Learning', name: 'Section S1', ta: 'Eng. Nour Hesham', room: 'Lab 2-East', time: 'Wed 11:00 – 13:00', enrolled: 22, capacity: 25, status: 'Active' },
-    { id: 'sec_5', course: 'AI302 · Machine Learning', name: 'Section S2', ta: 'Eng. Youssef Khaled', room: 'Lab 2-East', time: 'Mon 12:00 – 14:00', enrolled: 20, capacity: 25, status: 'Active' },
-    { id: 'sec_6', course: 'IS305 · Database Systems II', name: 'Section S1', ta: 'Eng. Omar Tamer', room: 'Lab 1-South', time: 'Thu 09:00 – 11:00', enrolled: 24, capacity: 25, status: 'Active' }
-  ]);
+  // Filters
+  const [filterSemesterId, setFilterSemesterId] = useState('');
+  const [filterOfferingId, setFilterOfferingId] = useState('');
+  const [filterTaId, setFilterTaId] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
-  const handleCreate = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!sectionName) {
-      showToast('Please enter section name.', 'warning');
-      return;
-    }
-    const newSec = {
-      id: `sec_${Date.now()}`,
-      course: `${courseCode} · Algorithms`,
-      name: sectionName,
-      ta: taName,
-      room,
-      time,
-      enrolled: 0,
-      capacity,
-      status: 'Active'
-    };
-    setSections(prev => [newSec, ...prev]);
-    setModalOpen(false);
-    setSectionName('');
-    showToast('Practical lab section registered.', 'success');
-  };
+  // List state
+  const [sections, setSections] = useState<SectionListItemDto[]>([]);
+  const [meta, setMeta] = useState<PaginationMetadata | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const filtered = sections.filter(s =>
-    courseFilter === 'ALL' || s.course.includes(courseFilter)
+  // Create / Edit modal
+  const [formMode, setFormMode] = useState<'create' | 'edit' | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [formOfferingId, setFormOfferingId] = useState('');
+  const [formName, setFormName] = useState('');
+  const [formMaxCapacity, setFormMaxCapacity] = useState('25');
+  const [formTaId, setFormTaId] = useState('');
+  const [savingForm, setSavingForm] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formApiError, setFormApiError] = useState<ApiError | null>(null);
+  const [createResult, setCreateResult] = useState<CreateSectionResultDto | null>(null);
+
+  // Detail modal
+  const [detailSection, setDetailSection] = useState<SectionDto | null>(null);
+
+  // TA Assign modal
+  const [taModalSection, setTaModalSection] = useState<SectionListItemDto | null>(null);
+  const [selectedTaId, setSelectedTaId] = useState('');
+  const [savingTa, setSavingTa] = useState(false);
+  const [taError, setTaError] = useState<string | null>(null);
+
+  // Delete modal
+  const [deleteTarget, setDeleteTarget] = useState<SectionListItemDto | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Roster modal (GET/POST/DELETE students)
+  const [rosterSection, setRosterSection] = useState<SectionListItemDto | null>(null);
+  const [rosterStudents, setRosterStudents] = useState<SectionStudentDto[]>([]);
+  const [rosterMeta, setRosterMeta] = useState<PaginationMetadata | null>(null);
+  const [rosterSearch, setRosterSearch] = useState('');
+  const [rosterPage, setRosterPage] = useState(1);
+  const [rosterLoading, setRosterLoading] = useState(false);
+  const [rosterError, setRosterError] = useState<string | null>(null);
+  const [candidateStudents, setCandidateStudents] = useState<OfferingStudentDto[]>([]);
+  const [addEnrollmentId, setAddEnrollmentId] = useState('');
+  const [rosterActionBusy, setRosterActionBusy] = useState(false);
+
+  // Atomic Swap modal
+  const [swapOpen, setSwapOpen] = useState(false);
+  const [swapOfferingId, setSwapOfferingId] = useState('');
+  const [swapCandidates, setSwapCandidates] = useState<OfferingStudentDto[]>([]);
+  const [swapLoadingCandidates, setSwapLoadingCandidates] = useState(false);
+  const [swapFirstEnrollmentId, setSwapFirstEnrollmentId] = useState('');
+  const [swapSecondEnrollmentId, setSwapSecondEnrollmentId] = useState('');
+  const [swapping, setSwapping] = useState(false);
+  const [swapError, setSwapError] = useState<string | null>(null);
+
+  const loadSections = useCallback(
+    async (
+      targetPage = page,
+      q = search,
+      sId = filterSemesterId,
+      oId = filterOfferingId,
+      tId = filterTaId
+    ) => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const res = await api.sections.admin.list({
+          SemesterId: sId ? Number(sId) : undefined,
+          CourseOfferingId: oId ? Number(oId) : undefined,
+          TeachingAssistantId: tId ? Number(tId) : undefined,
+          Search: q.trim() || undefined,
+          Page: targetPage,
+          PageSize: 15,
+        });
+        setSections(res.items ?? []);
+        setMeta(res.meta ?? null);
+      } catch (err: unknown) {
+        setLoadError(err instanceof Error ? err.message : 'Failed to load sections.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [page, search, filterSemesterId, filterOfferingId, filterTaId]
   );
 
+  useEffect(() => {
+    let cancelled = false;
+    Promise.allSettled([
+      api.semesters.getAll(),
+      api.courseOfferings.admin.list({ Page: 1, PageSize: 200 }),
+      api.people.teachingAssistants.list({ PageIndex: 1, PageSize: 200 }),
+      api.sections.admin.list({ Page: 1, PageSize: 15 }),
+    ]).then(([semsRes, offRes, taRes, secRes]) => {
+      if (cancelled) return;
+      if (semsRes.status === 'fulfilled') setSemesters(semsRes.value);
+      if (offRes.status === 'fulfilled') setOfferings(offRes.value.items ?? []);
+      if (taRes.status === 'fulfilled') setTas(taRes.value.items ?? []);
+      if (secRes.status === 'fulfilled') {
+        setSections(secRes.value.items ?? []);
+        setMeta(secRes.value.meta ?? null);
+        setLoadError(null);
+      } else {
+        setLoadError(secRes.reason instanceof Error ? secRes.reason.message : 'Failed to load sections.');
+      }
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { filteredItems: visibleSections, triggerImmediateSearch } = useSmartSearch({
+    items: sections,
+    query: search,
+    clientFilter: (s, q) =>
+      (s.name ?? '').toLowerCase().includes(q) ||
+      (s.courseCode ?? '').toLowerCase().includes(q) ||
+      (s.courseName ?? '').toLowerCase().includes(q) ||
+      (s.courseNameAr ?? '').toLowerCase().includes(q) ||
+      (s.teachingAssistantNameEn ?? '').toLowerCase().includes(q) ||
+      (s.teachingAssistantNameAr ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      setPage(1);
+      void loadSections(1, q);
+    },
+  });
+
+  const openCreateModal = () => {
+    setFormMode('create');
+    setEditingId(null);
+    setFormOfferingId(filterOfferingId || (offerings[0] ? String(offerings[0].id) : ''));
+    setFormName('');
+    setFormMaxCapacity('25');
+    setFormTaId('');
+    setFormError(null);
+    setFormApiError(null);
+    setCreateResult(null);
+  };
+
+  const openEditModal = (sec: SectionListItemDto) => {
+    setFormMode('edit');
+    setEditingId(sec.id);
+    setFormOfferingId(String(sec.courseOfferingId));
+    setFormName(sec.name ?? '');
+    setFormMaxCapacity(String(sec.maxCapacity));
+    setFormTaId(sec.teachingAssistantId ? String(sec.teachingAssistantId) : '');
+    setFormError(null);
+    setFormApiError(null);
+    setCreateResult(null);
+  };
+
+  const handleSaveForm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    setFormApiError(null);
+
+    const cap = Number(formMaxCapacity);
+    if (!formName.trim() || !Number.isInteger(cap) || cap <= 0) {
+      setFormError('Section name and a positive maximum capacity are required.');
+      return;
+    }
+
+    setSavingForm(true);
+    try {
+      if (formMode === 'create') {
+        if (!formOfferingId) {
+          setFormError('Please select a course offering.');
+          setSavingForm(false);
+          return;
+        }
+        const res = await api.sections.admin.create({
+          courseOfferingId: Number(formOfferingId),
+          name: formName.trim(),
+          maxCapacity: cap,
+          teachingAssistantId: formTaId ? Number(formTaId) : null,
+        });
+        setCreateResult(res.data);
+        showToast('Section Created', res.message, 'success');
+        await loadSections(page);
+      } else if (formMode === 'edit' && editingId !== null) {
+        const res = await api.sections.admin.update(editingId, {
+          name: formName.trim(),
+          maxCapacity: cap,
+        });
+        showToast('Section Updated', res.message, 'success');
+        setFormMode(null);
+        await loadSections(page);
+      }
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setFormApiError(err);
+        setFormError(err.message);
+      } else {
+        setFormError(err instanceof Error ? err.message : 'Failed to save section.');
+      }
+    } finally {
+      setSavingForm(false);
+    }
+  };
+
+  const openDetailModal = async (id: number) => {
+    try {
+      const full = await api.sections.admin.getById(id);
+      setDetailSection(full);
+    } catch (err: unknown) {
+      showToast('Load Failed', err instanceof Error ? err.message : 'Could not load section details.', 'error');
+    }
+  };
+
+  const handleAssignTa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!taModalSection) return;
+    setTaError(null);
+    setSavingTa(true);
+    try {
+      const res = await api.sections.admin.assignTa(taModalSection.id, {
+        teachingAssistantId: selectedTaId ? Number(selectedTaId) : null,
+      });
+      showToast('Teaching Assistant Updated', res.message, 'success');
+      setTaModalSection(null);
+      await loadSections(page);
+    } catch (err: unknown) {
+      setTaError(err instanceof Error ? err.message : 'Failed to update Teaching Assistant.');
+    } finally {
+      setSavingTa(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const msg = await api.sections.admin.remove(deleteTarget.id);
+      showToast('Section Deleted', msg, 'success');
+      setDeleteTarget(null);
+      await loadSections(page);
+    } catch (err: unknown) {
+      showToast('Delete Failed', err instanceof Error ? err.message : 'Cannot delete this section.', 'error');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // Roster modal
+  const fetchRoster = useCallback(async (sectionId: number, p = 1, q = '') => {
+    setRosterLoading(true);
+    setRosterError(null);
+    try {
+      const res = await api.sections.admin.getStudents(sectionId, {
+        Search: q.trim() || undefined,
+        Page: p,
+        PageSize: 15,
+      });
+      setRosterStudents(res.items ?? []);
+      setRosterMeta(res.meta ?? null);
+    } catch (err: unknown) {
+      setRosterError(err instanceof Error ? err.message : 'Failed to load section students.');
+    } finally {
+      setRosterLoading(false);
+    }
+  }, []);
+
+  const fetchOfferingCandidates = useCallback(async (offeringId: number) => {
+    try {
+      const res = await api.courseOfferings.admin.getStudents(offeringId, { Page: 1, PageSize: 200 });
+      setCandidateStudents(res.items ?? []);
+    } catch {
+      setCandidateStudents([]);
+    }
+  }, []);
+
+  const openRosterModal = (sec: SectionListItemDto) => {
+    setRosterSection(sec);
+    setRosterSearch('');
+    setRosterPage(1);
+    setAddEnrollmentId('');
+    void fetchRoster(sec.id, 1, '');
+    void fetchOfferingCandidates(sec.courseOfferingId);
+  };
+
+  const handleAddStudentToSection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rosterSection || !addEnrollmentId) return;
+    setRosterActionBusy(true);
+    try {
+      const res = await api.sections.admin.addStudent(rosterSection.id, {
+        enrollmentId: Number(addEnrollmentId),
+      });
+      showToast('Student Added', res.message, 'success');
+      setAddEnrollmentId('');
+      await Promise.all([
+        fetchRoster(rosterSection.id, rosterPage, rosterSearch),
+        fetchOfferingCandidates(rosterSection.courseOfferingId),
+        loadSections(page),
+      ]);
+    } catch (err: unknown) {
+      showToast('Add Failed', err instanceof Error ? err.message : 'Could not add student.', 'error');
+    } finally {
+      setRosterActionBusy(false);
+    }
+  };
+
+  const handleRemoveStudentFromSection = async (enrollmentId: number) => {
+    if (!rosterSection) return;
+    setRosterActionBusy(true);
+    try {
+      const res = await api.sections.admin.removeStudent(rosterSection.id, enrollmentId);
+      showToast('Student Removed', res.message, 'success');
+      await Promise.all([
+        fetchRoster(rosterSection.id, rosterPage, rosterSearch),
+        fetchOfferingCandidates(rosterSection.courseOfferingId),
+        loadSections(page),
+      ]);
+    } catch (err: unknown) {
+      showToast('Remove Failed', err instanceof Error ? err.message : 'Could not remove student.', 'error');
+    } finally {
+      setRosterActionBusy(false);
+    }
+  };
+
+  // Atomic swap modal
+  const openSwapModal = () => {
+    const defaultOffId = filterOfferingId || (offerings[0] ? String(offerings[0].id) : '');
+    setSwapOpen(true);
+    setSwapOfferingId(defaultOffId);
+    setSwapFirstEnrollmentId('');
+    setSwapSecondEnrollmentId('');
+    setSwapError(null);
+    if (defaultOffId) {
+      void loadSwapCandidates(Number(defaultOffId));
+    }
+  };
+
+  const loadSwapCandidates = async (offeringId: number) => {
+    setSwapLoadingCandidates(true);
+    try {
+      const res = await api.courseOfferings.admin.getStudents(offeringId, { Page: 1, PageSize: 200 });
+      setSwapCandidates((res.items ?? []).filter(s => s.sectionId !== null));
+    } catch {
+      setSwapCandidates([]);
+    } finally {
+      setSwapLoadingCandidates(false);
+    }
+  };
+
+  const handleSwapSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSwapError(null);
+    if (!swapFirstEnrollmentId || !swapSecondEnrollmentId) {
+      setSwapError('Please select two enrolled students from different sections to swap.');
+      return;
+    }
+    if (swapFirstEnrollmentId === swapSecondEnrollmentId) {
+      setSwapError('Please select two different students.');
+      return;
+    }
+    setSwapping(true);
+    try {
+      const res = await api.sections.admin.swapStudents({
+        firstEnrollmentId: Number(swapFirstEnrollmentId),
+        secondEnrollmentId: Number(swapSecondEnrollmentId),
+      });
+      showToast('Students Swapped', res.message, 'success');
+      setSwapOpen(false);
+      await loadSections(page);
+    } catch (err: unknown) {
+      setSwapError(err instanceof Error ? err.message : 'Swap failed.');
+    } finally {
+      setSwapping(false);
+    }
+  };
+
+  const availableToAdd = candidateStudents.filter(c => c.sectionId !== rosterSection?.id);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHead
-        title="Screen 90: Practical Lab Sections & Class Groups Management"
-        subtitle="Configure tutorial and laboratory section cohorts, assign lab rooms, and set capacity thresholds"
+        title="Lab Sections & Student Allocation"
+        subtitle="Create sections after registration closes (with alphabetical auto-fill), assign Teaching Assistants, manage section rosters, and swap students atomically."
         breadcrumbs={[
           { label: 'College Admin', href: '#/admin/dashboard' },
           { label: 'Course Offerings', href: '#/admin/course-offerings' },
-          { label: 'Screen 90: Lab Sections' }
+          { label: 'Sections' },
         ]}
         actions={
-          <div className="row gap-2">
-            <button className="btn btn-secondary" onClick={() => showToast('Exported lab sections list to Excel.', 'info')}>
-              <Icon name="download" /> Export Sections
+          <div className="flex gap-2 flex-wrap">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={openSwapModal}>
+              <Icon name="refresh" size="sm" /> Swap Students
             </button>
-            <button className="btn btn-primary" onClick={() => setModalOpen(true)}>
-              <Icon name="plus" /> Add Lab Section
+            <button type="button" className="btn btn-primary btn-sm" onClick={openCreateModal}>
+              <Icon name="plus" size="sm" /> Create Section
             </button>
           </div>
         }
       />
 
-      {/* KPI Stats */}
-      <div className="grid g-4 mb-4">
-        <div className="card p-3">
-          <div className="text-xs sub bold">Total Active Lab Sections</div>
-          <div className="h3 bold text-primary mt-1">{sections.length} <span className="text-xs sub">Groups</span></div>
-        </div>
-        <div className="card p-3">
-          <div className="text-xs sub bold">Total Enrolled Lab Students</div>
-          <div className="h3 bold text-success mt-1">{sections.reduce((acc, s) => acc + s.enrolled, 0)} <span className="text-xs sub">Seats</span></div>
-        </div>
-        <div className="card p-3">
-          <div className="text-xs sub bold">Average Section Capacity</div>
-          <div className="h3 bold text-info mt-1">25 <span className="text-xs sub">Max Seats/Lab</span></div>
-        </div>
-        <div className="card p-3">
-          <div className="text-xs sub bold">Allocated Hardware Labs</div>
-          <div className="h3 bold text-neutral mt-1">3 <span className="text-xs sub">Labs East/West/South</span></div>
-        </div>
-      </div>
-
       {/* Filter Bar */}
-      <div className="card p-3 mb-4">
-        <div className="row-between wrap gap-3">
-          <div className="row gap-3">
-            <div>
-              <label className="text-xs bold sub block mb-1">Filter Course</label>
-              <select
-                className="input"
-                value={courseFilter}
-                onChange={e => setCourseFilter(e.target.value)}
-              >
-                <option value="ALL">All Course Offerings</option>
-                <option value="CS301">CS301 · Algorithms</option>
-                <option value="AI302">AI302 · Machine Learning</option>
-                <option value="IS305">IS305 · Database Systems II</option>
-              </select>
-            </div>
+      <div className="card card-pad">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div className="field">
+            <label className="label">Search</label>
+            <input
+              type="text"
+              className="input"
+              placeholder="Section, course, or TA..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') triggerImmediateSearch();
+              }}
+            />
           </div>
-          <div className="text-sm sub self-center">
-            Showing <strong>{filtered.length}</strong> Practical Lab Sections
+          <div className="field">
+            <label className="label">Semester</label>
+            <select
+              className="select"
+              value={filterSemesterId}
+              onChange={e => setFilterSemesterId(e.target.value)}
+            >
+              <option value="">All Semesters</option>
+              {semesters.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.name} {s.isActive ? '(Active)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label className="label">Course Offering</label>
+            <select
+              className="select"
+              value={filterOfferingId}
+              onChange={e => setFilterOfferingId(e.target.value)}
+            >
+              <option value="">All Offerings</option>
+              {offerings.map(o => (
+                <option key={o.id} value={o.id}>
+                  {o.courseCode} · {pickLocalized(o.courseName, o.courseNameAr, language)} ({o.semesterName})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label className="label">Teaching Assistant</label>
+            <select
+              className="select"
+              value={filterTaId}
+              onChange={e => setFilterTaId(e.target.value)}
+            >
+              <option value="">All TAs</option>
+              {tas.map(t => (
+                <option key={t.id} value={t.id}>
+                  {pickLocalized(t.fullNameEn, t.fullNameAr, language)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                setFilterSemesterId('');
+                setFilterOfferingId('');
+                setFilterTaId('');
+                setSearch('');
+                setPage(1);
+                void loadSections(1, '', '', '', '');
+              }}
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => {
+                setPage(1);
+                void loadSections(1, search, filterSemesterId, filterOfferingId, filterTaId);
+              }}
+            >
+              Filter
+            </button>
           </div>
         </div>
       </div>
 
       {/* Sections Table */}
-      <div className="card overflow-hidden">
-        <div className="table-responsive">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Section Name</th>
-                <th>Course Offering</th>
-                <th>Assigned Teaching Assistant</th>
-                <th>Lab Room</th>
-                <th>Scheduled Time</th>
-                <th className="text-center">Enrolled / Cap</th>
-                <th className="text-center">Status</th>
-                <th style={{ width: '150px' }} className="text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(sec => (
-                <tr key={sec.id}>
-                  <td>
-                    <div className="bold">{sec.name}</div>
-                    <code className="text-xs sub">{sec.id}</code>
-                  </td>
-                  <td>
-                    <span className="badge badge-primary">{sec.course}</span>
-                  </td>
-                  <td>
-                    <div className="bold text-sm">{sec.ta}</div>
-                  </td>
-                  <td>
-                    <span className="badge badge-ice">{sec.room}</span>
-                  </td>
-                  <td>
-                    <span className="text-xs sub">{sec.time}</span>
-                  </td>
-                  <td className="text-center">
-                    <span className="bold">{sec.enrolled}</span> / {sec.capacity}
-                    <div className="text-xs sub">({sec.capacity - sec.enrolled} open)</div>
-                  </td>
-                  <td className="text-center">
-                    <span className="badge badge-success">{sec.status}</span>
-                  </td>
-                  <td className="text-center">
-                    <div className="row gap-1 justify-center">
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast(`Edit section ${sec.name}`, 'info')}
-                      >
-                        <Icon name="edit" size="sm" /> Edit
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Add Section Modal */}
-      {modalOpen && (
-        <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '520px' }}>
-            <div className="modal-head">
-              <h3>Create Practical Lab Section</h3>
-              <button className="btn-close" onClick={() => setModalOpen(false)}>×</button>
-            </div>
-            <form onSubmit={handleCreate} className="modal-body p-4 stack gap-3">
-              <div>
-                <label className="text-xs bold sub block mb-1">Target Course Offering</label>
-                <select
-                  className="input"
-                  value={courseCode}
-                  onChange={e => setCourseCode(e.target.value)}
-                >
-                  <option value="CS301">CS301 · Algorithms</option>
-                  <option value="AI302">AI302 · Machine Learning</option>
-                  <option value="IS305">IS305 · Database Systems II</option>
-                </select>
-              </div>
-
-              <div className="grid g-2">
-                <div>
-                  <label className="text-xs bold sub block mb-1">Section Identifier</label>
-                  <input
-                    type="text"
-                    className="input"
-                    placeholder="e.g. Section S4"
-                    value={sectionName}
-                    onChange={e => setSectionName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="text-xs bold sub block mb-1">Lab Room</label>
-                  <select
-                    className="input"
-                    value={room}
-                    onChange={e => setRoom(e.target.value)}
-                  >
-                    <option value="Lab 3-West">Lab 3-West (25 PCs)</option>
-                    <option value="Lab 2-East">Lab 2-East (25 PCs)</option>
-                    <option value="Lab 1-South">Lab 1-South (30 PCs)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs bold sub block mb-1">Assigned Teaching Assistant</label>
-                <select
-                  className="input"
-                  value={taName}
-                  onChange={e => setTaName(e.target.value)}
-                >
-                  <option value="Eng. Youssef Khaled">Eng. Youssef Khaled (Lead TA)</option>
-                  <option value="Eng. Nour Hesham">Eng. Nour Hesham (TA)</option>
-                  <option value="Eng. Omar Tamer">Eng. Omar Tamer (TA)</option>
-                </select>
-              </div>
-
-              <div className="grid g-2">
-                <div>
-                  <label className="text-xs bold sub block mb-1">Scheduled Time</label>
-                  <input
-                    type="text"
-                    className="input"
-                    value={time}
-                    onChange={e => setTime(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="text-xs bold sub block mb-1">Max Capacity</label>
-                  <input
-                    type="number"
-                    className="input"
-                    value={capacity}
-                    onChange={e => setCapacity(parseInt(e.target.value) || 25)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="row-between gap-2 mt-2">
-                <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  <Icon name="checkCircle" /> Register Lab Section
-                </button>
-              </div>
-            </form>
+      {loading ? (
+        <CardSkeleton count={4} />
+      ) : loadError ? (
+        <div className="card card-pad state">
+          <div className="state-art danger">
+            <Icon name="alertCircle" size="lg" />
           </div>
+          <h3>Could not load sections</h3>
+          <p className="text-sm muted">{loadError}</p>
+          <button type="button" className="btn btn-primary btn-sm mt-3" onClick={() => void loadSections(page)}>
+            Retry
+          </button>
+        </div>
+      ) : visibleSections.length === 0 ? (
+        <div className="card card-pad state">
+          <div className="state-art">
+            <Icon name="grid" size="lg" />
+          </div>
+          <h3>No Sections Found</h3>
+          <p className="text-sm muted">
+            Create a section for a course offering once registration closes to auto-fill unassigned enrolled students.
+          </p>
+          <button type="button" className="btn btn-primary btn-sm mt-3" onClick={openCreateModal}>
+            <Icon name="plus" size="sm" /> Create Section
+          </button>
+        </div>
+      ) : (
+        <div className="card overflow-hidden">
+          <div className="card-head">
+            <h3>
+              Sections{' '}
+              <span className="text-xs muted font-normal">
+                ({meta?.totalCount ?? visibleSections.length} total)
+              </span>
+            </h3>
+          </div>
+          <div className="table-responsive">
+            <table className="table w-full">
+              <thead>
+                <tr>
+                  <th>Section</th>
+                  <th>Course Offering</th>
+                  <th>Assigned TA</th>
+                  <th>Capacity &amp; Seats</th>
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleSections.map(sec => {
+                  const pct = sec.maxCapacity > 0 ? Math.min(100, Math.round((sec.studentsCount / sec.maxCapacity) * 100)) : 0;
+                  return (
+                    <tr key={sec.id}>
+                      <td>
+                        <div className="font-semibold">{sec.name}</div>
+                        <div className="text-xs muted">{sec.semesterName}</div>
+                      </td>
+                      <td>
+                        <span className="badge badge-primary">{sec.courseCode}</span>
+                        <div className="font-medium text-sm mt-1">
+                          {pickLocalized(sec.courseName, sec.courseNameAr, language)}
+                        </div>
+                      </td>
+                      <td>
+                        {sec.teachingAssistantId ? (
+                          <span className="font-medium text-sm">
+                            {pickLocalized(sec.teachingAssistantNameEn, sec.teachingAssistantNameAr, language)}
+                          </span>
+                        ) : (
+                          <span className="chip chip-warning text-xs">Unassigned</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="text-sm font-semibold">
+                          {sec.studentsCount} / {sec.maxCapacity}{' '}
+                          <span className="text-xs muted font-normal">({sec.freeSeats} free)</span>
+                        </div>
+                        <div className="progress-bar mt-1" style={{ width: '110px', height: '5px' }}>
+                          <div className="progress-fill" style={{ width: `${pct}%` }} />
+                        </div>
+                      </td>
+                      <td className="text-right">
+                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            onClick={() => void openDetailModal(sec.id)}
+                          >
+                            Details
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            onClick={() => openRosterModal(sec)}
+                          >
+                            Students ({sec.studentsCount})
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            onClick={() => {
+                              setTaModalSection(sec);
+                              setSelectedTaId(sec.teachingAssistantId ? String(sec.teachingAssistantId) : '');
+                              setTaError(null);
+                            }}
+                          >
+                            TA
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            onClick={() => openEditModal(sec)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-xs"
+                            onClick={() => setDeleteTarget(sec)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {meta && meta.totalPages > 1 && (
+            <div className="card-pad flex items-center justify-between border-t border-slate-200 dark:border-slate-700">
+              <span className="text-xs muted">
+                Page {meta.pageIndex} of {meta.totalPages} ({meta.totalCount} sections)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-xs"
+                  disabled={meta.pageIndex <= 1}
+                  onClick={() => {
+                    const prev = Math.max(1, page - 1);
+                    setPage(prev);
+                    void loadSections(prev);
+                  }}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-xs"
+                  disabled={meta.pageIndex >= meta.totalPages}
+                  onClick={() => {
+                    const next = page + 1;
+                    setPage(next);
+                    void loadSections(next);
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
+
+      {/* Create / Edit Section Modal */}
+      <Modal
+        open={formMode !== null}
+        onClose={() => !savingForm && setFormMode(null)}
+        title={formMode === 'create' ? 'Create Section' : `Edit Section #${editingId}`}
+        subtitle={
+          formMode === 'create'
+            ? 'New sections auto-fill alphabetically with unassigned active enrollments up to max capacity.'
+            : 'Update section name and seat capacity.'
+        }
+        icon="grid"
+        size="md"
+        busy={savingForm}
+        footer={
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={savingForm}
+              onClick={() => setFormMode(null)}
+            >
+              {createResult ? 'Close' : 'Cancel'}
+            </button>
+            {!createResult && (
+              <button
+                type="submit"
+                form="section-form"
+                className="btn btn-primary btn-sm"
+                disabled={savingForm}
+              >
+                {savingForm ? 'Saving…' : formMode === 'create' ? 'Create & Auto-Fill' : 'Save Changes'}
+              </button>
+            )}
+          </div>
+        }
+      >
+        {createResult ? (
+          <div className="space-y-4">
+            <div className="alert alert-success">
+              <Icon name="checkCircle" size="sm" />
+              <div>
+                <strong>Section &ldquo;{createResult.section.name}&rdquo; Created</strong>
+                <p className="text-xs mt-1">
+                  Auto-assigned <b>{createResult.studentsAssigned}</b> student(s). Remaining unassigned in offering:{' '}
+                  <b>{createResult.remainingUnassigned}</b>.
+                </p>
+              </div>
+            </div>
+            {createResult.warnings && createResult.warnings.length > 0 && (
+              <div className="alert alert-warning">
+                <Icon name="alertCircle" size="sm" />
+                <div>
+                  <strong>Warnings</strong>
+                  {createResult.warnings.map((w, idx) => (
+                    <p key={idx} className="text-xs mt-1">
+                      • {w}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <form id="section-form" onSubmit={handleSaveForm} className="space-y-4">
+            {formError && (
+              <div className="alert alert-danger" role="alert">
+                <Icon name="alertCircle" size="sm" />
+                <div>
+                  <p>{formError}</p>
+                  {formApiError?.getAllValidationMessages().map((m, i) => (
+                    <p key={i} className="text-xs mt-1">
+                      • {m}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {formMode === 'create' && (
+              <div className="field">
+                <label className="label">Course Offering *</label>
+                <select
+                  className="select"
+                  value={formOfferingId}
+                  onChange={e => setFormOfferingId(e.target.value)}
+                  required
+                >
+                  <option value="">Select offering…</option>
+                  {offerings.map(o => (
+                    <option key={o.id} value={o.id}>
+                      {o.courseCode} · {pickLocalized(o.courseName, o.courseNameAr, language)} ({o.semesterName} ·{' '}
+                      {o.unassignedCount} unassigned)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="field">
+                <label className="label">Section Name *</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="e.g. Section 1"
+                  value={formName}
+                  onChange={e => setFormName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label className="label">Max Capacity *</label>
+                <input
+                  type="number"
+                  min={1}
+                  className="input"
+                  value={formMaxCapacity}
+                  onChange={e => setFormMaxCapacity(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            {formMode === 'create' && (
+              <div className="field">
+                <label className="label">Teaching Assistant (Optional)</label>
+                <select
+                  className="select"
+                  value={formTaId}
+                  onChange={e => setFormTaId(e.target.value)}
+                >
+                  <option value="">Unassigned (assign later)</option>
+                  {tas.map(t => (
+                    <option key={t.id} value={t.id}>
+                      {pickLocalized(t.fullNameEn, t.fullNameAr, language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </form>
+        )}
+      </Modal>
+
+      {/* Section Details Modal */}
+      <Modal
+        open={detailSection !== null}
+        onClose={() => setDetailSection(null)}
+        title={detailSection ? `${detailSection.name} · ${detailSection.courseCode}` : 'Section Details'}
+        subtitle={
+          detailSection
+            ? `${pickLocalized(detailSection.courseName, detailSection.courseNameAr, language)} · ${detailSection.semesterName}`
+            : undefined
+        }
+        icon="info"
+        size="md"
+        footer={
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setDetailSection(null)}>
+            Close
+          </button>
+        }
+      >
+        {detailSection && (
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="info-tile">
+                <small>Assigned / Cap</small>
+                <b>
+                  {detailSection.studentsCount} / {detailSection.maxCapacity}
+                </b>
+              </div>
+              <div className="info-tile">
+                <small>Free Seats</small>
+                <b>{detailSection.freeSeats}</b>
+              </div>
+              <div className="info-tile">
+                <small>Offering Unassigned</small>
+                <b>
+                  {detailSection.offeringUnassignedCount} / {detailSection.offeringTotalRegistered}
+                </b>
+              </div>
+            </div>
+            <div className="space-y-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+              <div className="flex justify-between">
+                <span className="muted">Academic Year</span>
+                <strong>{detailSection.academicYearName}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="muted">Lead Doctor</span>
+                <strong>{pickLocalized(detailSection.doctorNameEn, detailSection.doctorNameAr, language)}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="muted">Teaching Assistant</span>
+                <strong>
+                  {detailSection.teachingAssistantId
+                    ? pickLocalized(
+                        detailSection.teachingAssistantNameEn,
+                        detailSection.teachingAssistantNameAr,
+                        language
+                      )
+                    : 'Unassigned'}
+                </strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Assign / Unassign TA Modal */}
+      <Modal
+        open={taModalSection !== null}
+        onClose={() => !savingTa && setTaModalSection(null)}
+        title="Assign Teaching Assistant"
+        subtitle={
+          taModalSection ? `${taModalSection.name} · ${taModalSection.courseCode}` : undefined
+        }
+        icon="users"
+        size="sm"
+        busy={savingTa}
+        footer={
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={savingTa}
+              onClick={() => setTaModalSection(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="assign-ta-form"
+              className="btn btn-primary btn-sm"
+              disabled={savingTa}
+            >
+              {savingTa ? 'Saving…' : 'Save TA'}
+            </button>
+          </div>
+        }
+      >
+        <form id="assign-ta-form" onSubmit={handleAssignTa} className="space-y-3">
+          {taError && (
+            <div className="alert alert-danger">
+              <Icon name="alertCircle" size="sm" />
+              <p>{taError}</p>
+            </div>
+          )}
+          <div className="field">
+            <label className="label">Teaching Assistant</label>
+            <select
+              className="select"
+              value={selectedTaId}
+              onChange={e => setSelectedTaId(e.target.value)}
+            >
+              <option value="">Unassign Teaching Assistant</option>
+              {tas.map(t => (
+                <option key={t.id} value={t.id}>
+                  {pickLocalized(t.fullNameEn, t.fullNameAr, language)} (
+                  {pickLocalized(t.departmentName, t.departmentNameAr, language)})
+                </option>
+              ))}
+            </select>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title="Delete Section"
+        subtitle="Only empty sections with no assigned students or dependent records can be deleted."
+        icon="alertCircle"
+        tone="danger"
+        size="sm"
+        busy={deleting}
+        footer={
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              disabled={deleting}
+              onClick={() => void handleConfirmDelete()}
+            >
+              {deleting ? 'Deleting…' : 'Confirm Delete'}
+            </button>
+          </div>
+        }
+      >
+        {deleteTarget && (
+          <p className="text-sm">
+            Delete section <strong>{deleteTarget.name}</strong> from <strong>{deleteTarget.courseCode}</strong>?
+          </p>
+        )}
+      </Modal>
+
+      {/* Section Roster Modal (List + Add + Remove) */}
+      <Modal
+        open={rosterSection !== null}
+        onClose={() => setRosterSection(null)}
+        title={rosterSection ? `Students · ${rosterSection.name} (${rosterSection.courseCode})` : 'Section Students'}
+        subtitle={
+          rosterSection
+            ? `${pickLocalized(rosterSection.courseName, rosterSection.courseNameAr, language)} · Capacity ${rosterSection.maxCapacity}`
+            : undefined
+        }
+        icon="users"
+        size="xl"
+        footer={
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRosterSection(null)}>
+            Close
+          </button>
+        }
+      >
+        {rosterSection && (
+          <div className="space-y-4">
+            {/* Add / Move Student Form */}
+            <form
+              onSubmit={handleAddStudentToSection}
+              className="flex flex-wrap gap-2 items-center p-3 rounded-xl border border-slate-200 dark:border-slate-700"
+            >
+              <select
+                className="select flex-1 min-w-[240px]"
+                value={addEnrollmentId}
+                onChange={e => setAddEnrollmentId(e.target.value)}
+                disabled={rosterActionBusy}
+              >
+                <option value="">Add or move an enrolled student into {rosterSection.name}…</option>
+                {availableToAdd.map(st => (
+                  <option key={st.enrollmentId} value={st.enrollmentId}>
+                    {st.studentCode} · {pickLocalized(st.fullNameEn, st.fullNameAr, language)} (
+                    {st.sectionName ? `Currently: ${st.sectionName}` : 'Unassigned'})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={rosterActionBusy || !addEnrollmentId}
+              >
+                <Icon name="plus" size="sm" /> Add to Section
+              </button>
+            </form>
+
+            {/* Search bar */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                className="input flex-1"
+                placeholder="Search student code or name in this section..."
+                value={rosterSearch}
+                onChange={e => setRosterSearch(e.target.value)}
+              />
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setRosterPage(1);
+                  void fetchRoster(rosterSection.id, 1, rosterSearch);
+                }}
+              >
+                Search
+              </button>
+            </div>
+
+            {rosterLoading ? (
+              <CardSkeleton count={2} />
+            ) : rosterError ? (
+              <div className="alert alert-danger">
+                <Icon name="alertCircle" size="sm" />
+                <p>{rosterError}</p>
+              </div>
+            ) : rosterStudents.length === 0 ? (
+              <p className="text-sm muted text-center py-6">No students are currently assigned to this section.</p>
+            ) : (
+              <div className="table-responsive">
+                <table className="table w-full text-sm">
+                  <thead>
+                    <tr>
+                      <th>Student Code</th>
+                      <th>Student Name</th>
+                      <th>Enrolled At</th>
+                      <th className="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rosterStudents.map(st => (
+                      <tr key={st.enrollmentId}>
+                        <td className="mono">{st.studentCode}</td>
+                        <td className="font-medium">
+                          {pickLocalized(st.studentNameEn, st.studentNameAr, language)}
+                        </td>
+                        <td className="text-xs muted">
+                          {formatDateTimeLocalized(st.enrollmentDate, language)}
+                        </td>
+                        <td className="text-right">
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-xs"
+                            disabled={rosterActionBusy}
+                            onClick={() => void handleRemoveStudentFromSection(st.enrollmentId)}
+                          >
+                            Remove from Section
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {rosterMeta && rosterMeta.totalPages > 1 && (
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs muted">
+                  Page {rosterMeta.pageIndex} of {rosterMeta.totalPages}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-xs"
+                    disabled={rosterMeta.pageIndex <= 1}
+                    onClick={() => {
+                      const prev = Math.max(1, rosterPage - 1);
+                      setRosterPage(prev);
+                      void fetchRoster(rosterSection.id, prev, rosterSearch);
+                    }}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-xs"
+                    disabled={rosterMeta.pageIndex >= rosterMeta.totalPages}
+                    onClick={() => {
+                      const next = rosterPage + 1;
+                      setRosterPage(next);
+                      void fetchRoster(rosterSection.id, next, rosterSearch);
+                    }}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* Atomic Swap Modal */}
+      <Modal
+        open={swapOpen}
+        onClose={() => !swapping && setSwapOpen(false)}
+        title="Atomic Student Section Swap"
+        subtitle="Swap two enrolled students between their sections in the same offering — works even when both sections are full."
+        icon="refresh"
+        size="md"
+        busy={swapping}
+        footer={
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={swapping}
+              onClick={() => setSwapOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="swap-students-form"
+              className="btn btn-primary btn-sm"
+              disabled={swapping || !swapFirstEnrollmentId || !swapSecondEnrollmentId}
+            >
+              {swapping ? 'Swapping…' : 'Swap Students'}
+            </button>
+          </div>
+        }
+      >
+        <form id="swap-students-form" onSubmit={handleSwapSubmit} className="space-y-4">
+          {swapError && (
+            <div className="alert alert-danger">
+              <Icon name="alertCircle" size="sm" />
+              <p>{swapError}</p>
+            </div>
+          )}
+
+          <div className="field">
+            <label className="label">Course Offering *</label>
+            <select
+              className="select"
+              value={swapOfferingId}
+              onChange={e => {
+                setSwapOfferingId(e.target.value);
+                setSwapFirstEnrollmentId('');
+                setSwapSecondEnrollmentId('');
+                if (e.target.value) void loadSwapCandidates(Number(e.target.value));
+              }}
+              required
+            >
+              <option value="">Select offering…</option>
+              {offerings.map(o => (
+                <option key={o.id} value={o.id}>
+                  {o.courseCode} · {pickLocalized(o.courseName, o.courseNameAr, language)} ({o.semesterName})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {swapLoadingCandidates ? (
+            <p className="text-xs muted">Loading assigned students…</p>
+          ) : swapCandidates.length < 2 ? (
+            <p className="text-xs muted">At least two students assigned to sections in this offering are required.</p>
+          ) : (
+            <>
+              <div className="field">
+                <label className="label">First Student *</label>
+                <select
+                  className="select"
+                  value={swapFirstEnrollmentId}
+                  onChange={e => setSwapFirstEnrollmentId(e.target.value)}
+                  required
+                >
+                  <option value="">Choose first student…</option>
+                  {swapCandidates.map(c => (
+                    <option key={c.enrollmentId} value={c.enrollmentId}>
+                      [{c.sectionName}] {c.studentCode} · {pickLocalized(c.fullNameEn, c.fullNameAr, language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label className="label">Second Student *</label>
+                <select
+                  className="select"
+                  value={swapSecondEnrollmentId}
+                  onChange={e => setSwapSecondEnrollmentId(e.target.value)}
+                  required
+                >
+                  <option value="">Choose second student…</option>
+                  {swapCandidates.map(c => (
+                    <option key={c.enrollmentId} value={c.enrollmentId}>
+                      [{c.sectionName}] {c.studentCode} · {pickLocalized(c.fullNameEn, c.fullNameAr, language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
+        </form>
+      </Modal>
     </div>
   );
 };

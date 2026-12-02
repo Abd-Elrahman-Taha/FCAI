@@ -21,6 +21,7 @@ import type {
   CalculateLevelsRequest,
   CalculateLevelsResultDto,
   CreateSemesterRequest,
+  RegistrationSummaryDto,
   SemesterDto,
   SetDropPeriodRequest,
   SetWindowRequest,
@@ -144,5 +145,14 @@ export const semesterService = {
     );
     if (!env.data) throw new ApiError(env.message || 'Level calculation failed.', 500, env.errors, env);
     return { data: env.data, message: env.message || 'Levels calculated.' };
+  },
+
+  /** GET /api/admin/semesters/{id}/registration-summary */
+  async getRegistrationSummary(id: number): Promise<RegistrationSummaryDto> {
+    const data = await apiClient.get<RegistrationSummaryDto | null>(
+      ADMIN_ENDPOINTS.SEMESTER_REGISTRATION_SUMMARY(id)
+    );
+    if (!data) throw new ApiError('Registration summary not found.', 404);
+    return data;
   },
 };

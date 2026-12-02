@@ -76,6 +76,7 @@ import { DoctorSchedule } from './pages/doctor/DoctorSchedule';
 
 // Teaching Assistant Portal (67-72)
 import { TaDashboard } from './pages/ta/TaDashboard';
+import { TaAssignedSections } from './pages/ta/TaAssignedSections';
 import { TaSectionEnrolled } from './pages/ta/TaSectionEnrolled';
 import { TaSectionAssignments } from './pages/ta/TaSectionAssignments';
 import { TaSectionGrading } from './pages/ta/TaSectionGrading';
@@ -103,6 +104,7 @@ import { AdminLevels } from './pages/admin/AdminLevels';
 import { AdminCourses } from './pages/admin/AdminCourses';
 import { AdminCourseOfferings } from './pages/admin/AdminCourseOfferings';
 import { AdminSections } from './pages/admin/AdminSections';
+import { AdminEnrollments } from './pages/admin/AdminEnrollments';
 import { AdminRegistrationPeriods } from './pages/admin/AdminRegistrationPeriods';
 import { AdminExamManagement } from './pages/admin/AdminExamManagement';
 import { AdminGradeManagement } from './pages/admin/AdminGradeManagement';
@@ -184,6 +186,7 @@ const getRequiredRoleForRoute = (cleanPath: string): Role | null => {
   if (first === 'ta') return 'ta';
   if (first === 'admin' || first === 'superadmin') return 'admin';
   if (first === 'employee') return 'employee';
+  if (clean === 'screens' || clean === 'sitemap' || clean === 'figma' || clean === 'figma-export') return 'admin';
 
   const screenMatch = clean.match(/^screen\/(\d+)$/);
   if (screenMatch) {
@@ -412,8 +415,8 @@ const RouterView: React.FC = () => {
     if (cleanPath === 'screen/9' || cleanPath === 'student/profile') return <StudentProfile />;
     if (cleanPath === 'screen/10' || cleanPath === 'student/academic-info' || cleanPath === 'student/academic') return <StudentAcademicInfo />;
     if (cleanPath === 'screen/11' || cleanPath === 'student/courses') return <StudentCourses />;
-    if (cleanPath === 'screen/12' || cleanPath === 'student/registration' || cleanPath === 'student/course-catalog') return <StudentRegistration />;
-    if (cleanPath === 'screen/13' || cleanPath === 'student/registration-confirmation') return <StudentRegistrationConfirmation />;
+    if (cleanPath === 'screen/12' || cleanPath === 'student/registration' || cleanPath === 'student/course-catalog') return <StudentRegistration key="reg-catalog" initialTab="catalog" />;
+    if (cleanPath === 'screen/13' || cleanPath === 'student/registration-confirmation' || cleanPath === 'student/enrollments') return <StudentRegistrationConfirmation />;
     if (cleanPath === 'screen/14' || cleanPath === 'student/course-details') return <StudentCourseDetails />;
     if (cleanPath === 'screen/15' || cleanPath === 'student/timetable') return <StudentTimetable />;
     if (cleanPath === 'screen/16' || cleanPath === 'student/exam-schedule') return <StudentExamSchedule />;
@@ -441,8 +444,10 @@ const RouterView: React.FC = () => {
 
     // 42-66: Doctor / Instructor Portal
     if (cleanPath === 'screen/42' || cleanPath === 'doctor' || cleanPath === 'doctor/dashboard') return <DoctorDashboard />;
+    const doctorOfferingStudentsMatch = cleanPath.match(/^doctor\/offerings\/(\d+)\/students$/);
+    if (doctorOfferingStudentsMatch) return <DoctorCourseEnrolled offeringId={Number(doctorOfferingStudentsMatch[1])} />;
     if (cleanPath === 'screen/43' || cleanPath === 'doctor/offerings') return <DoctorCourseOfferings />;
-    if (cleanPath === 'screen/44' || cleanPath === 'doctor/course-enrolled') return <DoctorCourseEnrolled />;
+    if (cleanPath === 'screen/44' || cleanPath === 'doctor/course-enrolled' || cleanPath === 'doctor/students') return <DoctorCourseEnrolled />;
     if (cleanPath === 'screen/45' || cleanPath === 'doctor/course-content') return <DoctorCourseContent />;
     if (cleanPath === 'screen/46' || cleanPath === 'doctor/lectures-materials') return <DoctorLecturesMaterials />;
     if (cleanPath === 'screen/47' || cleanPath === 'doctor/assignments') return <DoctorAssignments />;
@@ -469,10 +474,13 @@ const RouterView: React.FC = () => {
 
     // 67-72: Teaching Assistant Portal
     if (cleanPath === 'screen/67' || cleanPath === 'ta' || cleanPath === 'ta/dashboard') return <TaDashboard />;
+    const taSectionStudentsMatch = cleanPath.match(/^ta\/sections\/(\d+)\/students$/);
+    if (taSectionStudentsMatch) return <TaSectionEnrolled sectionId={Number(taSectionStudentsMatch[1])} />;
+    if (cleanPath === 'ta/sections') return <TaAssignedSections />;
     if (cleanPath === 'screen/68' || cleanPath === 'ta/section-enrolled') return <TaSectionEnrolled />;
     if (cleanPath === 'screen/69' || cleanPath === 'ta/section-assignments') return <TaSectionAssignments />;
     if (cleanPath === 'screen/70' || cleanPath === 'ta/section-grading') return <TaSectionGrading />;
-    if (cleanPath === 'screen/71' || cleanPath === 'ta/attendance' || cleanPath === 'ta/sections') return <TaAttendance />;
+    if (cleanPath === 'screen/71' || cleanPath === 'ta/attendance') return <TaAttendance />;
     if (cleanPath === 'screen/72' || cleanPath === 'ta/discussions' || cleanPath === 'ta/schedule') return <TaDiscussionsSchedule />;
     if (cleanPath === 'ta/profile') return <RoleProfilePage />;
 
@@ -500,6 +508,7 @@ const RouterView: React.FC = () => {
     if (cleanPath === 'screen/88' || cleanPath === 'admin/courses') return <AdminCourses />;
     if (cleanPath === 'screen/89' || cleanPath === 'admin/course-offerings' || cleanPath === 'admin/offerings') return <AdminCourseOfferings />;
     if (cleanPath === 'screen/90' || cleanPath === 'admin/sections') return <AdminSections />;
+    if (cleanPath === 'admin/enrollments' || cleanPath === 'admin/registration') return <AdminEnrollments />;
     if (cleanPath === 'screen/91' || cleanPath === 'admin/registration-periods' || cleanPath === 'admin/semesters') return <AdminRegistrationPeriods />;
     if (cleanPath === 'screen/92' || cleanPath === 'admin/exam-management') return <AdminExamManagement />;
     if (cleanPath === 'screen/93' || cleanPath === 'admin/grade-management') return <AdminGradeManagement />;

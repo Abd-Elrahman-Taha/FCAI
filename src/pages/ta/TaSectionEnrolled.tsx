@@ -1,183 +1,315 @@
-import React, { useEffect, useState } from 'react';
-import { fakeApi } from '../../services/fakeApi';
+/**
+ * Screen 68: TA Section Enrolled Students Roster (Phase 3)
+ *
+ * 100% Live Backend Integration:
+ * - GET    /api/teaching-assistants/me/sections
+ * - GET    /api/teaching-assistants/me/sections/{id}/students
+ * - DELETE /api/admin/sections/{id}/students/{enrollmentId} (TA-permitted for assigned section)
+ */
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import type {
+  PaginationMetadata,
+  SectionStudentDto,
+  TaSectionDto,
+} from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
+import { formatDateTimeLocalized, pickLocalized } from '../../i18n/localize';
 
-export const TaSectionEnrolled: React.FC = () => {
-  const { showToast } = useAuth();
-  const [selectedSection, setSelectedSection] = useState('S3');
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+export interface TaSectionEnrolledProps {
+  sectionId?: number;
+}
 
-  // Sample student roster for TA sections
-  const [students, setStudents] = useState<any[]>([
-    { code: '2021170045', name: 'Ahmed Mohamed Hassan', dept: 'Computer Science', level: 'Level 3', attendance: 92, labSubmissions: 4, labScore: 19, status: 'Active' },
-    { code: '2021170112', name: 'Mariam Ahmed Saeed', dept: 'Artificial Intelligence', level: 'Level 3', attendance: 88, labSubmissions: 4, labScore: 18, status: 'Active' },
-    { code: '2022170033', name: 'Omar Khaled Fathy', dept: 'Computer Science', level: 'Level 3', attendance: 81, labSubmissions: 3, labScore: 15, status: 'Active' },
-    { code: '2021170078', name: 'Hana Mostafa Kamal', dept: 'Computer Science', level: 'Level 3', attendance: 68, labSubmissions: 2, labScore: 11, status: 'Deprivation Risk' },
-    { code: '2023170501', name: 'Youssef Ibrahim Nabil', dept: 'Information Systems', level: 'Level 3', attendance: 95, labSubmissions: 4, labScore: 20, status: 'Active' },
-    { code: '2021170204', name: 'Nour El-Din Mostafa', dept: 'Computer Science', level: 'Level 3', attendance: 86, labSubmissions: 4, labScore: 17, status: 'Active' },
-    { code: '2021170318', name: 'Salma Mahmoud Taha', dept: 'Computer Science', level: 'Level 3', attendance: 90, labSubmissions: 4, labScore: 19, status: 'Active' }
-  ]);
+export const TaSectionEnrolled: React.FC<TaSectionEnrolledProps> = ({ sectionId }) => {
+  const { showToast, language } = useAuth();
+
+  const [sections, setSections] = useState<TaSectionDto[]>([]);
+  const [selectedSectionId, setSelectedSectionId] = useState<number | null>(sectionId ?? null);
+
+  const [students, setStudents] = useState<SectionStudentDto[]>([]);
+  const [meta, setMeta] = useState<PaginationMetadata | null>(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
+  const [loadingInit, setLoadingInit] = useState(true);
+  const [loadingRoster, setLoadingRoster] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busyEnrollmentId, setBusyEnrollmentId] = useState<number | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    const t = setTimeout(() => {
-      setLoading(false);
-    }, 200);
-    return () => clearTimeout(t);
-  }, [selectedSection]);
+    if (sectionId) setSelectedSectionId(sectionId);
+  }, [sectionId]);
 
-  if (loading) return <CardSkeleton count={4} />;
+  const loadRoster = useCallback(async (secId: number, p = 1, q = '') => {
+    setLoadingRoster(true);
+    setError(null);
+    try {
+      const res = await api.sections.ta.getMySectionStudents(secId, {
+        Search: q.trim() || undefined,
+        Page: p,
+        PageSize: 20,
+      });
+      setStudents(res.items ?? []);
+      setMeta(res.meta ?? null);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load section students.');
+    } finally {
+      setLoadingRoster(false);
+    }
+  }, []);
 
-  const filtered = students.filter(s =>
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.code.includes(searchQuery)
-  );
+  useEffect(() => {
+    let cancelled = false;
+    api.sections.ta
+      .listMine({ Page: 1, PageSize: 100 })
+      .then(res => {
+        if (cancelled) return;
+        const list = res.items ?? [];
+        setSections(list);
+        if (!sectionId && list.length > 0) {
+          setSelectedSectionId(prev => prev ?? list[0].id);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load your sections.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingInit(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sectionId]);
 
-  const atRiskCount = students.filter(s => s.attendance < 75).length;
-  const avgAtt = (students.reduce((acc, s) => acc + s.attendance, 0) / students.length).toFixed(1);
+  useEffect(() => {
+    if (!selectedSectionId) return;
+    setSearch('');
+    setPage(1);
+    void loadRoster(selectedSectionId, 1, '');
+  }, [selectedSectionId, loadRoster]);
+
+  const { filteredItems: visibleStudents, triggerImmediateSearch } = useSmartSearch({
+    items: students,
+    query: search,
+    clientFilter: (s, q) =>
+      (s.studentCode ?? '').toLowerCase().includes(q) ||
+      (s.studentNameEn ?? '').toLowerCase().includes(q) ||
+      (s.studentNameAr ?? '').toLowerCase().includes(q),
+    onServerSearch: q => {
+      if (!selectedSectionId) return;
+      setPage(1);
+      void loadRoster(selectedSectionId, 1, q);
+    },
+  });
+
+  const handleRemoveFromSection = async (enrollmentId: number) => {
+    if (!selectedSectionId) return;
+    setBusyEnrollmentId(enrollmentId);
+    try {
+      const res = await api.sections.admin.removeStudent(selectedSectionId, enrollmentId);
+      showToast('Student Unassigned', res.message, 'success');
+      await loadRoster(selectedSectionId, page, search);
+    } catch (err: unknown) {
+      showToast('Action Failed', err instanceof Error ? err.message : 'Could not remove student.', 'error');
+    } finally {
+      setBusyEnrollmentId(null);
+    }
+  };
+
+  if (loadingInit) return <CardSkeleton count={4} />;
+
+  const activeSection = sections.find(s => s.id === selectedSectionId) ?? null;
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHead
-        title="Screen 68: Lab Section Enrolled Students"
-        subtitle="Practical section roster, student performance metrics, and lab engagement tracking"
+        title={activeSection ? `Section Roster · ${activeSection.name}` : 'Section Enrolled Students'}
+        subtitle={
+          activeSection
+            ? `${activeSection.courseCode} · ${pickLocalized(activeSection.courseName, activeSection.courseNameAr, language)} · ${activeSection.semesterName}`
+            : 'Inspect and manage students assigned to your practical lab sections.'
+        }
         breadcrumbs={[
           { label: 'TA Portal', href: '#/ta/dashboard' },
-          { label: 'Sections', href: '#/ta/sections' },
-          { label: 'Screen 68: Section Enrolled' }
+          { label: 'Assigned Sections', href: '#/ta/sections' },
+          { label: 'Section Roster' },
         ]}
-        actions={
-          <div className="row gap-2">
-            <button className="btn btn-secondary" onClick={() => showToast('Exported lab section roster to Excel.', 'info')}>
-              <Icon name="download" /> Export Roster
-            </button>
-            <a href="#/ta/attendance" className="btn btn-primary">
-              <Icon name="qr" /> Lab QR Attendance (Screen 71)
-            </a>
-          </div>
-        }
       />
 
-      {/* Filter & Section Controls */}
-      <div className="card p-4 mb-4">
-        <div className="row-between wrap gap-3">
-          <div className="row gap-3">
-            <div>
-              <label className="text-xs bold sub block mb-1">Assigned Section</label>
-              <select
-                className="input"
-                value={selectedSection}
-                onChange={e => setSelectedSection(e.target.value)}
-                style={{ minWidth: '240px' }}
-              >
-                <option value="S3">Section S3 · Algorithms (Lab 3-West · Tue 12:00)</option>
-                <option value="S1">Section S1 · Algorithms (Lab 3-West · Sun 12:00)</option>
-                <option value="S2">Section S2 · Machine Learning (Lab 2-East · Mon 10:00)</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-xs bold sub block mb-1">Search Student</label>
-              <div className="input-search">
+      {sections.length === 0 && !selectedSectionId ? (
+        <div className="card card-pad state">
+          <div className="state-art">
+            <Icon name="users" size="lg" />
+          </div>
+          <h3>No Assigned Sections</h3>
+          <p className="text-sm muted">You do not have any sections assigned yet for this semester.</p>
+        </div>
+      ) : (
+        <>
+          <div className="card card-pad">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div className="field">
+                <label className="label">Assigned Section</label>
+                <select
+                  className="select"
+                  value={selectedSectionId ?? ''}
+                  onChange={e => setSelectedSectionId(e.target.value ? Number(e.target.value) : null)}
+                >
+                  {sections.map(sec => (
+                    <option key={sec.id} value={sec.id}>
+                      {sec.courseCode} · {sec.name} ({sec.studentsCount}/{sec.maxCapacity})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label className="label">Search Student</label>
                 <input
                   type="text"
-                  placeholder="Filter student code or name..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  style={{ minWidth: '240px' }}
+                  className="input"
+                  placeholder="Student code or name..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') triggerImmediateSearch();
+                  }}
                 />
+              </div>
+              <div className="flex justify-end">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => triggerImmediateSearch()}>
+                  <Icon name="search" size="sm" /> Search
+                </button>
               </div>
             </div>
           </div>
 
-          <div className="row gap-2 align-end">
-            <a href="#/ta/section-grading" className="btn btn-neutral btn-sm">
-              <Icon name="checkCircle" /> Grade Lab Submissions (Screen 70)
-            </a>
-          </div>
-        </div>
-      </div>
+          {activeSection && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="card card-pad">
+                <div className="text-xs muted font-semibold">Students Assigned</div>
+                <div className="text-2xl font-bold mt-1">
+                  {activeSection.studentsCount} / {activeSection.maxCapacity}
+                </div>
+              </div>
+              <div className="card card-pad">
+                <div className="text-xs muted font-semibold">Free Seats</div>
+                <div className="text-2xl font-bold mt-1">{activeSection.freeSeats}</div>
+              </div>
+              <div className="card card-pad">
+                <div className="text-xs muted font-semibold">Lead Doctor</div>
+                <div className="text-lg font-bold mt-1">
+                  {pickLocalized(activeSection.doctorNameEn, activeSection.doctorNameAr, language)}
+                </div>
+              </div>
+            </div>
+          )}
 
-      {/* KPI Cards */}
-      <div className="grid g-3 mb-4">
-        <div className="card p-3">
-          <div className="text-xs sub bold">Enrolled in Section {selectedSection}</div>
-          <div className="h3 bold text-primary mt-1">{students.length} <span className="text-xs sub">Students</span></div>
-        </div>
-        <div className="card p-3">
-          <div className="text-xs sub bold">Average Lab Attendance</div>
-          <div className="h3 bold text-success mt-1">{avgAtt}%</div>
-        </div>
-        <div className="card p-3">
-          <div className="text-xs sub bold">Deprivation Risk (&lt;75% Attendance)</div>
-          <div className="h3 bold text-danger mt-1">{atRiskCount} <span className="text-xs sub">Student</span></div>
-        </div>
-      </div>
+          {loadingRoster ? (
+            <CardSkeleton count={3} />
+          ) : error ? (
+            <div className="card card-pad state">
+              <div className="state-art danger">
+                <Icon name="alertCircle" size="lg" />
+              </div>
+              <h3>Could not load section roster</h3>
+              <p className="text-sm muted">{error}</p>
+            </div>
+          ) : visibleStudents.length === 0 ? (
+            <div className="card card-pad state">
+              <div className="state-art">
+                <Icon name="users" size="lg" />
+              </div>
+              <h3>No Students in This Section</h3>
+              <p className="text-sm muted">No students match the current filter.</p>
+            </div>
+          ) : (
+            <div className="card overflow-hidden">
+              <div className="card-head">
+                <h3>
+                  Section Roster{' '}
+                  <span className="text-xs muted font-normal">
+                    ({meta?.totalCount ?? visibleStudents.length} students)
+                  </span>
+                </h3>
+              </div>
+              <div className="table-responsive">
+                <table className="table w-full">
+                  <thead>
+                    <tr>
+                      <th>Student Code</th>
+                      <th>Student Name</th>
+                      <th>Enrolled At</th>
+                      <th className="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleStudents.map(st => (
+                      <tr key={st.enrollmentId}>
+                        <td className="mono font-medium">{st.studentCode}</td>
+                        <td className="font-semibold">
+                          {pickLocalized(st.studentNameEn, st.studentNameAr, language)}
+                        </td>
+                        <td className="text-xs muted">
+                          {formatDateTimeLocalized(st.enrollmentDate, language)}
+                        </td>
+                        <td className="text-right">
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            disabled={busyEnrollmentId === st.enrollmentId}
+                            onClick={() => void handleRemoveFromSection(st.enrollmentId)}
+                          >
+                            {busyEnrollmentId === st.enrollmentId ? 'Removing…' : 'Unassign Section'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-      {/* Roster Table */}
-      <div className="card overflow-hidden">
-        <div className="card-head">
-          <h3>Enrolled Students Roster · Section {selectedSection}</h3>
-          <span className="badge badge-neutral">{filtered.length} Students</span>
-        </div>
-
-        <div className="table-responsive">
-          <table className="table">
-            <thead>
-              <tr>
-                <th style={{ width: '130px' }}>Student Code</th>
-                <th>Full Name</th>
-                <th>Department</th>
-                <th className="text-center" style={{ width: '130px' }}>Lab Attendance</th>
-                <th className="text-center" style={{ width: '120px' }}>Submissions</th>
-                <th className="text-center" style={{ width: '120px' }}>Practical Score</th>
-                <th style={{ width: '120px' }} className="text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(s => {
-                const isRisk = s.attendance < 75;
-                return (
-                  <tr key={s.code}>
-                    <td>
-                      <code className="text-xs bold">{s.code}</code>
-                    </td>
-                    <td>
-                      <div className="bold">{s.name}</div>
-                      <div className="text-xs sub">{s.level}</div>
-                    </td>
-                    <td>
-                      <span className="text-xs">{s.dept}</span>
-                    </td>
-                    <td className="text-center">
-                      <span className={`badge ${s.attendance >= 85 ? 'badge-success' : s.attendance >= 75 ? 'badge-warning' : 'badge-danger'}`}>
-                        {s.attendance}% {isRisk && '⚠️'}
-                      </span>
-                    </td>
-                    <td className="text-center">
-                      <span className="badge badge-neutral">{s.labSubmissions} / 4 Labs</span>
-                    </td>
-                    <td className="text-center bold text-primary">
-                      {s.labScore} / 20
-                    </td>
-                    <td className="text-center">
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast(`Opening message dialog for ${s.name}`, 'info')}
-                      >
-                        <Icon name="mail" size="sm" /> Contact
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              {meta && meta.totalPages > 1 && selectedSectionId && (
+                <div className="card-pad flex items-center justify-between border-t border-slate-200 dark:border-slate-700">
+                  <span className="text-xs muted">
+                    Page {meta.pageIndex} of {meta.totalPages} ({meta.totalCount} students)
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-xs"
+                      disabled={meta.pageIndex <= 1}
+                      onClick={() => {
+                        const prev = Math.max(1, page - 1);
+                        setPage(prev);
+                        void loadRoster(selectedSectionId, prev, search);
+                      }}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-xs"
+                      disabled={meta.pageIndex >= meta.totalPages}
+                      onClick={() => {
+                        const next = page + 1;
+                        setPage(next);
+                        void loadRoster(selectedSectionId, next, search);
+                      }}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

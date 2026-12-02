@@ -46,7 +46,7 @@ export const AccountSecurity: React.FC = () => {
     try {
       const data = await refreshProfile();
       if (!data) {
-        setProfileError('Could not load your authenticated account profile from /api/auth/me.');
+        setProfileError('Could not load your account profile right now. Please try again.');
       }
     } catch (err: unknown) {
       setProfileError(err instanceof Error ? err.message : 'Failed to load profile.');
@@ -61,7 +61,7 @@ export const AccountSecurity: React.FC = () => {
       .then(data => {
         if (cancelled) return;
         if (!data) {
-          setProfileError('Could not load your authenticated account profile from /api/auth/me.');
+          setProfileError('Could not load your account profile right now. Please try again.');
         } else {
           setProfileError(null);
         }
@@ -205,7 +205,7 @@ export const AccountSecurity: React.FC = () => {
         <div className="card p-5">
           <div className="card-head">
             <h3>Change Password</h3>
-            <span className="sub text-xs">POST /api/auth/change-password</span>
+            <span className="sub text-xs">Institutional Security</span>
           </div>
 
           {pwBannerError && (

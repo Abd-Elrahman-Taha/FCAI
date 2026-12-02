@@ -33,12 +33,13 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Learning',
         items: [
-          { label: 'My Courses', path: 'courses', icon: 'book' },
+          { label: 'Course Catalog', path: 'courses', icon: 'book' },
           { label: 'Course Registration', path: 'registration', icon: 'plusSquare' },
+          { label: 'My Enrollments', path: 'enrollments', icon: 'bookOpen' },
           { label: 'Timetable', path: 'timetable', icon: 'calendar' },
           { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck' },
           { label: 'Attendance', path: 'attendance', icon: 'userCheck' },
-          { label: 'Assignments', path: 'assignments', icon: 'clipboard', count: 3 },
+          { label: 'Assignments', path: 'assignments', icon: 'clipboard' },
           { label: 'Exams', path: 'exams', icon: 'fileText' },
           { label: 'Grades & GPA', path: 'grades', icon: 'award' }
         ]
@@ -46,10 +47,10 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Services',
         items: [
-          { label: 'Fees & Payments', path: 'fees', icon: 'wallet', count: 1 },
+          { label: 'Fees & Payments', path: 'fees', icon: 'wallet' },
           { label: 'Service Requests', path: 'requests', icon: 'inbox' },
           { label: 'Study Assistant', path: 'study-assistant', icon: 'sparkles' },
-          { label: 'Notifications', path: 'notifications', icon: 'bell', count: 5 }
+          { label: 'Notifications', path: 'notifications', icon: 'bell' }
         ]
       }
     ],
@@ -58,8 +59,8 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         section: 'Overview',
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'My CourseOfferings', path: 'offerings', icon: 'layers' },
-          { label: 'Students', path: 'students', icon: 'users' }
+          { label: 'My Course Offerings', path: 'offerings', icon: 'layers' },
+          { label: 'Enrolled Students', path: 'students', icon: 'users' }
         ]
       },
       {
@@ -67,7 +68,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         items: [
           { label: 'Attendance', path: 'attendance', icon: 'qr' },
           { label: 'Assignments', path: 'assignments', icon: 'clipboard' },
-          { label: 'Submissions', path: 'submissions', icon: 'inbox', count: 23 },
+          { label: 'Submissions', path: 'assignment-submissions', icon: 'inbox' },
           { label: 'Gradebook', path: 'gradebook', icon: 'table' },
           { label: 'Question Banks', path: 'question-banks', icon: 'database' },
           { label: 'Exams', path: 'exams', icon: 'fileText' },
@@ -77,7 +78,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Account',
         items: [
-          { label: 'Notifications', path: 'notifications', icon: 'bell', count: 4 },
+          { label: 'Notifications', path: 'notifications', icon: 'bell' },
           { label: 'Profile', path: 'profile', icon: 'user' }
         ]
       }
@@ -87,22 +88,22 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         section: 'Overview',
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'Assigned Sections', path: 'sections', icon: 'layers' }
+          { label: 'Assigned Sections', path: 'sections', icon: 'layers' },
+          { label: 'Section Roster', path: 'section-enrolled', icon: 'users' }
         ]
       },
       {
         section: 'Teaching',
         items: [
           { label: 'Attendance', path: 'attendance', icon: 'qr' },
-          { label: 'Assignments', path: 'assignments', icon: 'clipboard' },
-          { label: 'Submissions', path: 'submissions', icon: 'inbox', count: 14 },
-          { label: 'Grades', path: 'grades', icon: 'table' }
+          { label: 'Assignments', path: 'section-assignments', icon: 'clipboard' },
+          { label: 'Grading', path: 'section-grading', icon: 'table' }
         ]
       },
       {
         section: 'Account',
         items: [
-          { label: 'Notifications', path: 'notifications', icon: 'bell', count: 2 },
+          { label: 'Notifications', path: 'notifications', icon: 'bell' },
           { label: 'Profile', path: 'profile', icon: 'user' }
         ]
       }
@@ -135,7 +136,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
           { label: 'Academic Levels', path: 'levels', icon: 'layers' },
           { label: 'Student Credit Load', path: 'credit-load', icon: 'sliders' },
           { label: 'Courses', path: 'courses', icon: 'book' },
-          { label: 'CourseOfferings', path: 'offerings', icon: 'bookOpen' },
+          { label: 'Course Offerings', path: 'offerings', icon: 'bookOpen' },
           { label: 'Sections', path: 'sections', icon: 'grid' },
           { label: 'Rooms', path: 'rooms', icon: 'door' },
           { label: 'Timetable', path: 'timetable', icon: 'clock' }
@@ -144,30 +145,25 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Operations',
         items: [
-          { label: 'Registration', path: 'registration', icon: 'plusSquare' },
-          { label: 'Attendance', path: 'attendance', icon: 'userCheck' },
-          { label: 'Grades', path: 'grades', icon: 'award', count: 6 },
+          { label: 'Enrollments', path: 'enrollments', icon: 'plusSquare' },
+          { label: 'Grades', path: 'grades', icon: 'award' },
           { label: 'Grade Scale', path: 'grade-scale', icon: 'scale' },
-          { label: 'Service Requests', path: 'requests', icon: 'inbox', count: 34 },
+          { label: 'Service Requests', path: 'requests', icon: 'inbox' },
           { label: 'College Regulations', path: 'regulations', icon: 'gavel' }
         ]
       },
       {
         section: 'Finance',
         items: [
-          { label: 'Fee Types', path: 'fee-types', icon: 'tag' },
           { label: 'Fee Definitions', path: 'fee-definitions', icon: 'fileText' },
-          { label: 'Student Fees', path: 'student-fees', icon: 'wallet' },
           { label: 'Discounts', path: 'discounts', icon: 'percent' },
-          { label: 'Payments', path: 'payments', icon: 'creditCard' },
-          { label: 'Receipts', path: 'receipts', icon: 'receipt' }
+          { label: 'Payments', path: 'payments', icon: 'creditCard' }
         ]
       },
       {
         section: 'System',
         items: [
-          { label: 'Notifications', path: 'notifications', icon: 'bell', count: 8 },
-          { label: 'Settings', path: 'settings', icon: 'settings' }
+          { label: 'Notifications', path: 'notifications', icon: 'bell' }
         ]
       }
     ],
@@ -176,15 +172,14 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         section: 'Student Affairs · Authorized',
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'Service Requests', path: 'requests', icon: 'inbox', count: 12 },
+          { label: 'Service Requests', path: 'requests', icon: 'inbox' },
           { label: 'Student Lookup', path: 'students', icon: 'search' }
         ]
       },
       {
         section: 'Account',
         items: [
-          { label: 'My Permissions', path: 'permissions', icon: 'shield' },
-          { label: 'Notifications', path: 'notifications', icon: 'bell', count: 3 },
+          { label: 'Notifications', path: 'notifications', icon: 'bell' },
           { label: 'Profile', path: 'profile', icon: 'user' }
         ]
       }

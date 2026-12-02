@@ -1,5 +1,5 @@
 /**
- * Centralized API Endpoints Catalog — All 136 Confirmed Swagger Endpoints
+ * Centralized API Endpoints Catalog — All 172 Confirmed Swagger Endpoints (Phases 1–3)
  *
  * Verified against https://fcaibsu.runasp.net/swagger/v1/swagger.json (FCAI BSU Platform API v1).
  * All paths are relative to VITE_API_BASE_URL (which includes the /api prefix).
@@ -36,14 +36,29 @@ export const STUDENT_ME_ENDPOINTS = {
   ME: '/students/me',
   LEVEL: '/students/me/level',
   CREDIT_LOAD: '/students/me/credit-load',
+  ENROLLMENTS: '/students/me/enrollments',
+  ENROLLMENT_BY_ID: (id: number) => `/students/me/enrollments/${id}`,
+} as const;
+
+export const STUDENT_OFFERING_ENDPOINTS = {
+  LIST: '/course-offerings',
+  BY_ID: (id: number) => `/course-offerings/${id}`,
+  CHECK: (id: number) => `/course-offerings/${id}/check`,
+  ENROLL: (id: number) => `/course-offerings/${id}/enroll`,
+  WITHDRAW: (id: number) => `/course-offerings/${id}/withdraw`,
 } as const;
 
 export const DOCTOR_ME_ENDPOINTS = {
   ME: '/doctors/me',
+  COURSE_OFFERINGS: '/doctor/course-offerings',
+  COURSE_OFFERING_BY_ID: (id: number) => `/doctor/course-offerings/${id}`,
+  COURSE_OFFERING_STUDENTS: (id: number) => `/doctor/course-offerings/${id}/students`,
 } as const;
 
 export const TA_ME_ENDPOINTS = {
   ME: '/teaching-assistants/me',
+  SECTIONS: '/teaching-assistants/me/sections',
+  SECTION_STUDENTS: (id: number) => `/teaching-assistants/me/sections/${id}/students`,
 } as const;
 
 export const EMPLOYEE_ME_ENDPOINTS = {
@@ -58,7 +73,7 @@ export const ADMIN_ENDPOINTS = {
   // Academic Levels (2)
   ACADEMIC_LEVELS: '/admin/academic-levels',
 
-  // Semesters (10)
+  // Semesters (11)
   SEMESTERS: '/admin/semesters',
   SEMESTER_BY_ID: (id: number) => `/admin/semesters/${id}`,
   SEMESTER_ACTIVATE: (id: number) => `/admin/semesters/${id}/activate`,
@@ -67,6 +82,7 @@ export const ADMIN_ENDPOINTS = {
   SEMESTER_WINDOW_WITHDRAWAL: (id: number) => `/admin/semesters/${id}/windows/withdrawal`,
   SEMESTER_WINDOW_PREFERENCE: (id: number) => `/admin/semesters/${id}/windows/preference`,
   SEMESTER_CALCULATE_LEVELS: (id: number) => `/admin/semesters/${id}/calculate-levels`,
+  SEMESTER_REGISTRATION_SUMMARY: (id: number) => `/admin/semesters/${id}/registration-summary`,
 
   // Departments (7)
   DEPARTMENTS: '/admin/departments',
@@ -161,4 +177,25 @@ export const ADMIN_ENDPOINTS = {
   STUDENT_TRANSFER_CREDITS: (id: number) => `/admin/students/${id}/transfer-credits`,
   STUDENT_TRANSFER_CREDIT_BY_ID: (id: number, creditId: number) =>
     `/admin/students/${id}/transfer-credits/${creditId}`,
+
+  // Phase 3: Course Offerings (7)
+  COURSE_OFFERINGS: '/admin/course-offerings',
+  COURSE_OFFERING_BY_ID: (id: number) => `/admin/course-offerings/${id}`,
+  COURSE_OFFERING_DOCTOR: (id: number) => `/admin/course-offerings/${id}/doctor`,
+  COURSE_OFFERING_STUDENTS: (id: number) => `/admin/course-offerings/${id}/students`,
+
+  // Phase 3: Enrollments (5)
+  ENROLLMENTS: '/admin/enrollments',
+  ENROLLMENT_BY_ID: (id: number) => `/admin/enrollments/${id}`,
+  ENROLLMENT_WITHDRAW: (id: number) => `/admin/enrollments/${id}/withdraw`,
+  ENROLLMENT_SECTION: (id: number) => `/admin/enrollments/${id}/section`,
+
+  // Phase 3: Sections (10)
+  SECTIONS: '/admin/sections',
+  SECTION_BY_ID: (id: number) => `/admin/sections/${id}`,
+  SECTION_TA: (id: number) => `/admin/sections/${id}/ta`,
+  SECTION_STUDENTS: (id: number) => `/admin/sections/${id}/students`,
+  SECTION_STUDENT_BY_ENROLLMENT: (id: number, enrollmentId: number) =>
+    `/admin/sections/${id}/students/${enrollmentId}`,
+  SECTIONS_SWAP: '/admin/sections/swap',
 } as const;

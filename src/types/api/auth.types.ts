@@ -77,6 +77,7 @@ export interface LoginResponse {
   userId: number;
   email: string;
   fullName: string;
+  fullNameAr?: string | null;
   role: UserRole;
   token: string;
   refreshToken: string;

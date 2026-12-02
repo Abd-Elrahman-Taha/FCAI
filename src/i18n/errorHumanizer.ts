@@ -378,7 +378,12 @@ export function humanizeValidationMessage(
       : `Value must be greater than ${n}.`;
   }
 
-  // Check semantic rules
+  // In English mode, preserve clean non-technical validation sentences directly from backend
+  if (lang === 'en' && !TECHNICAL_JARGON_PATTERN.test(trimmed) && !/could not be converted|invalid value/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  // Check semantic rules (primarily for Arabic localization & technical fallbacks)
   for (const rule of SEMANTIC_RULES) {
     if (rule.match.test(trimmed)) {
       return pick(rule.msg, lang);
@@ -438,7 +443,39 @@ export function humanizeErrorMessage(
     );
   }
 
-  // 2. Semantic pattern matching (works regardless of status code)
+  // 2. Always shield 5xx server crashes from exposing internal details
+  if (status >= 500) {
+    return pick(
+      {
+        en: 'Something went wrong on the server while completing your request. Please try again in a moment.',
+        ar: 'حدث خطأ غير متوقع في الخادم أثناء تنفيذ طلبك. يرجى المحاولة مرة أخرى بعد قليل.',
+      },
+      lang
+    );
+  }
+
+  const isTechnical = !trimmed || TECHNICAL_JARGON_PATTERN.test(trimmed);
+  const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
+  const needsArabicFallback = lang === 'ar' && Boolean(trimmed) && !hasArabic;
+
+  // 3. Backend-localized Arabic message (returned via Accept-Language: ar) — preserve verbatim when non-technical
+  if (lang === 'ar' && hasArabic && !isTechnical) {
+    return trimmed;
+  }
+
+  // 4. In English mode, preserve clean specific backend business messages (not jargon, not generic validation summary)
+  if (
+    lang === 'en' &&
+    Boolean(trimmed) &&
+    !isTechnical &&
+    !/one or more validation errors/i.test(trimmed) &&
+    status > 0 &&
+    status < 500
+  ) {
+    return trimmed;
+  }
+
+  // 5. Semantic pattern matching (translates untranslated English in Arabic mode or jargon/client messages)
   if (trimmed) {
     for (const rule of SEMANTIC_RULES) {
       if (rule.match.test(trimmed)) {
@@ -447,7 +484,7 @@ export function humanizeErrorMessage(
     }
   }
 
-  // 3. Entity-aware 404 Not Found
+  // 6. Entity-aware 404 Not Found
   if (status === 404 || /not\s*found|does\s*not\s*exist/i.test(trimmed)) {
     const entity = detectEntity(trimmed);
     if (entity) {
@@ -464,20 +501,7 @@ export function humanizeErrorMessage(
     );
   }
 
-  // 4. Status-based clear fallbacks when message is missing, technical, or untranslated in Arabic mode
-  const isTechnical = !trimmed || TECHNICAL_JARGON_PATTERN.test(trimmed);
-  const needsArabicFallback = lang === 'ar' && trimmed && !/[\u0600-\u06FF]/.test(trimmed);
-
-  if (status >= 500) {
-    return pick(
-      {
-        en: 'Something went wrong on the server while completing your request. Please try again in a moment.',
-        ar: 'حدث خطأ غير متوقع في الخادم أثناء تنفيذ طلبك. يرجى المحاولة مرة أخرى بعد قليل.',
-      },
-      lang
-    );
-  }
-
+  // 7. Status-based clear fallbacks when message is missing, technical, or untranslated in Arabic mode
   if (status === 401) {
     return pick(
       {

@@ -121,7 +121,7 @@ export const ActiveSemesterCard: React.FC = () => {
               <span className="badge badge-neutral no-dot mb-1">No Active Semester</span>
               <h3 style={{ fontSize: '15px', fontWeight: 700 }}>No semester is currently set as active</h3>
               <p className="text-xs muted mt-0.5">
-                The backend returned no active semester (HTTP 404). Registration, drop, withdrawal, and preference windows are unavailable until an administrator activates a semester.
+                No academic semester is currently active. Registration, drop, withdrawal, and preference windows will become available once an administrator activates a semester.
               </p>
             </div>
           </div>

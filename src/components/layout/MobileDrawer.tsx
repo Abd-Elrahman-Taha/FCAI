@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
+import { LanguageDropdown } from '../common/LanguageDropdown';
 import type { Role } from '../../types';
 
 interface NavItem {
@@ -28,7 +29,6 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
     theme,
     toggleTheme,
     language,
-    toggleLanguage,
     showToast
   } = useAuth();
 
@@ -368,19 +368,12 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
           />
         </div>
 
-        {/* Language Toggle Row */}
+        {/* Language Dropdown Row */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
           <span className="text-xs font-bold text-slate-700 dark:text-slate-200" data-no-translate="true">
-            {language === 'ar' ? 'اللغة (العربية)' : 'Language (English)'}
+            {language === 'ar' ? 'اللغة' : 'Language'}
           </span>
-          <button
-            type="button"
-            className="lang-toggle-btn"
-            onClick={toggleLanguage}
-            data-no-translate="true"
-          >
-            {language === 'ar' ? 'English' : 'العربية'}
-          </button>
+          <LanguageDropdown />
         </div>
 
         {/* Main Navigation Sections */}

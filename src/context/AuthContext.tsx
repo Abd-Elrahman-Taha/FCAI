@@ -249,6 +249,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const msg = await api.auth.logoutAll();
         ui.showToast('All Sessions Revoked', msg, 'info');
       }
+    } catch {
+      ui.showToast('Signed Out', 'Your local session has been cleared.', 'info');
     } finally {
       authSession.clear();
       authSession.setPendingRedirect(null);

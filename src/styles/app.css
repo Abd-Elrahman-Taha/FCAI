@@ -4261,43 +4261,173 @@ select optgroup {
 }
 
 /* =========================================================
-   Bilingual Language Toggle Pill & Full Arabic RTL Layout
+   Bilingual Language Dropdown & Full Arabic RTL Layout
+   Matches platform .select & .popover.menu dropdown styling
    ========================================================= */
-.lang-toggle-btn {
+.lang-dropdown {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  min-width: 48px;
-  padding: 0 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  background: rgba(5, 38, 89, 0.08);
-  color: #052659;
-  border: 1px solid rgba(5, 38, 89, 0.22);
-  cursor: pointer;
-  transition: all 0.18s ease;
-  white-space: nowrap;
   flex-shrink: 0;
 }
-.lang-toggle-btn:hover {
-  background: #052659;
-  color: #ffffff;
-  border-color: #052659;
+
+.lang-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  min-width: 112px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  white-space: nowrap;
 }
-[data-theme="dark"] .lang-toggle-btn,
-.dark .lang-toggle-btn {
-  background: rgba(56, 189, 248, 0.14);
-  color: #e0f2fe;
-  border-color: rgba(56, 189, 248, 0.38);
+
+.lang-dropdown-trigger:hover {
+  border-color: var(--blue-400);
 }
-[data-theme="dark"] .lang-toggle-btn:hover,
-.dark .lang-toggle-btn:hover {
-  background: #052659;
-  color: #ffffff;
-  border-color: #38bdf8;
+
+.lang-dropdown-trigger:focus-visible,
+.lang-dropdown-trigger.is-open {
+  outline: none;
+  border-color: var(--blue-500);
+  box-shadow: var(--focus-ring);
+}
+
+.lang-dropdown-globe {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.lang-dropdown-value {
+  flex: 1;
+  text-align: start;
+}
+
+.lang-dropdown-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.lang-dropdown-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+.lang-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  left: auto !important;
+  width: 172px !important;
+  min-width: 160px;
+  padding: 6px !important;
+  z-index: 120;
+}
+
+.lang-dropdown-menu.align-start {
+  left: 0 !important;
+  right: auto !important;
+}
+
+html[dir="rtl"] .lang-dropdown-menu.align-end {
+  right: auto !important;
+  left: 0 !important;
+}
+
+html[dir="rtl"] .lang-dropdown-menu.align-start {
+  left: auto !important;
+  right: 0 !important;
+}
+
+.lang-dropdown-option {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px !important;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.lang-dropdown-option.is-selected {
+  background: rgba(5, 38, 89, 0.08) !important;
+  color: var(--navy-800, #052659) !important;
+  font-weight: 700;
+}
+
+.lang-dropdown-option-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lang-dropdown-code {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  opacity: 0.65;
+}
+
+.lang-dropdown-check {
+  color: var(--blue-500, #0ea5e9);
+}
+
+[data-theme="dark"] .lang-dropdown-trigger,
+.dark .lang-dropdown-trigger {
+  background-color: #071936 !important;
+  color: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+[data-theme="dark"] .lang-dropdown-trigger:hover,
+.dark .lang-dropdown-trigger:hover,
+[data-theme="dark"] .lang-dropdown-trigger.is-open,
+.dark .lang-dropdown-trigger.is-open {
+  border-color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .lang-dropdown-globe,
+.dark .lang-dropdown-globe,
+[data-theme="dark"] .lang-dropdown-chevron,
+.dark .lang-dropdown-chevron {
+  color: #93c5fd !important;
+}
+
+[data-theme="dark"] .lang-dropdown-menu,
+.dark .lang-dropdown-menu {
+  background-color: #071936 !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+[data-theme="dark"] .lang-dropdown-option,
+.dark .lang-dropdown-option {
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .lang-dropdown-option:hover,
+.dark .lang-dropdown-option:hover {
+  background: rgba(56, 189, 248, 0.12) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .lang-dropdown-option.is-selected,
+.dark .lang-dropdown-option.is-selected {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .lang-dropdown-check,
+.dark .lang-dropdown-check {
+  color: #38bdf8 !important;
 }
 
 /* Arabic RTL Typography & Direction Rules */
