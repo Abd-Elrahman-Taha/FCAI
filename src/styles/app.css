@@ -166,10 +166,25 @@ svg.icon ellipse {
   100% { box-shadow: 0 0 16px #C1E8FF, 0 0 26px rgba(193, 232, 255, 1); }
 }
 .sb-link .count { margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(193,232,255,.18); color: #C1E8FF; box-shadow: 0 0 8px rgba(193,232,255,0.25); }
+.sb-link .sb-link-label,
+.sb-help .sb-link-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sb-link .sb-live-tag,
+.sb-help .sb-live-tag,
+.mobile-nav-item .sb-live-tag {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #4ade80;
+  background: transparent;
+  padding: 0;
+  line-height: 1;
+}
 .sb-foot { padding: 12px 14px 16px; border-top: 1px solid rgba(193,232,255,.1); position: relative; }
 .sb-help { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #8fb0d6; padding: 8px; border-radius: 10px; }
 .sb-help:hover { background: rgba(193,232,255,.08); color: #fff; }
-.app.collapsed .sb-brand-text, .app.collapsed .sb-section, .app.collapsed .sb-link span, .app.collapsed .sb-link .count, .app.collapsed .sb-role, .app.collapsed .sb-help span { display: none; }
+.app.collapsed .sb-brand-text, .app.collapsed .sb-section, .app.collapsed .sb-link span, .app.collapsed .sb-link .count, .app.collapsed .sb-live-tag, .app.collapsed .sb-role, .app.collapsed .sb-help span { display: none; }
 .app.collapsed .sb-link { justify-content: center; padding: 10px; }
 .app.collapsed .sb-brand { justify-content: center; padding-inline: 0; }
 

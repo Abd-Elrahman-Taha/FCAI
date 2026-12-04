@@ -9,6 +9,7 @@ interface NavItem {
   path: string;
   icon: string;
   count?: number;
+  live?: boolean;
 }
 
 interface NavSection {
@@ -17,25 +18,26 @@ interface NavSection {
 }
 
 export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
-  const { role, isSidebarCollapsed } = useAuth();
+  const { role, isSidebarCollapsed, language } = useAuth();
   const { activeSemester, noActiveSemester, isLoadingSemester } = useAcademic();
+  const liveLabel = language === 'ar' ? 'يعمل' : 'Working';
 
   const navConfig: Record<Role, NavSection[]> = {
     student: [
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'My Profile', path: 'profile', icon: 'user' },
-          { label: 'Academic Information', path: 'academic', icon: 'graduation' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'My Profile', path: 'profile', icon: 'user', live: true },
+          { label: 'Academic Information', path: 'academic', icon: 'graduation', live: true }
         ]
       },
       {
         section: 'Learning',
         items: [
-          { label: 'Course Catalog', path: 'courses', icon: 'book' },
-          { label: 'Course Registration', path: 'registration', icon: 'plusSquare' },
-          { label: 'My Enrollments', path: 'enrollments', icon: 'bookOpen' },
+          { label: 'Course Catalog', path: 'courses', icon: 'book', live: true },
+          { label: 'Course Registration', path: 'registration', icon: 'plusSquare', live: true },
+          { label: 'My Enrollments', path: 'enrollments', icon: 'bookOpen', live: true },
           { label: 'Timetable', path: 'timetable', icon: 'calendar' },
           { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck' },
           { label: 'Attendance', path: 'attendance', icon: 'userCheck' },
@@ -58,9 +60,9 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'My Course Offerings', path: 'offerings', icon: 'layers' },
-          { label: 'Enrolled Students', path: 'students', icon: 'users' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'My Course Offerings', path: 'offerings', icon: 'layers', live: true },
+          { label: 'Enrolled Students', path: 'students', icon: 'users', live: true }
         ]
       },
       {
@@ -79,7 +81,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         section: 'Account',
         items: [
           { label: 'Notifications', path: 'notifications', icon: 'bell' },
-          { label: 'Profile', path: 'profile', icon: 'user' }
+          { label: 'Profile', path: 'profile', icon: 'user', live: true }
         ]
       }
     ],
@@ -87,9 +89,9 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'Assigned Sections', path: 'sections', icon: 'layers' },
-          { label: 'Section Roster', path: 'section-enrolled', icon: 'users' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'Assigned Sections', path: 'sections', icon: 'layers', live: true },
+          { label: 'Section Roster', path: 'section-enrolled', icon: 'users', live: true }
         ]
       },
       {
@@ -104,7 +106,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         section: 'Account',
         items: [
           { label: 'Notifications', path: 'notifications', icon: 'bell' },
-          { label: 'Profile', path: 'profile', icon: 'user' }
+          { label: 'Profile', path: 'profile', icon: 'user', live: true }
         ]
       }
     ],
@@ -112,32 +114,32 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
           { label: 'Reports', path: 'reports', icon: 'barChart' }
         ]
       },
       {
         section: 'People',
         items: [
-          { label: 'Students', path: 'students', icon: 'graduation' },
-          { label: 'Doctors', path: 'doctors', icon: 'briefcase' },
-          { label: 'Teaching Assistants', path: 'tas', icon: 'users' },
-          { label: 'Employees', path: 'employees', icon: 'idCard' },
-          { label: 'Admin Accounts', path: 'users', icon: 'shield' },
-          { label: 'Departments', path: 'departments', icon: 'building' },
+          { label: 'Students', path: 'students', icon: 'graduation', live: true },
+          { label: 'Doctors', path: 'doctors', icon: 'briefcase', live: true },
+          { label: 'Teaching Assistants', path: 'tas', icon: 'users', live: true },
+          { label: 'Employees', path: 'employees', icon: 'idCard', live: true },
+          { label: 'Admin Accounts', path: 'users', icon: 'shield', live: true },
+          { label: 'Departments', path: 'departments', icon: 'building', live: true },
           { label: 'Permissions', path: 'permissions', icon: 'shield' }
         ]
       },
       {
         section: 'Academic Structure',
         items: [
-          { label: 'Academic Years', path: 'academic-years', icon: 'calendar' },
-          { label: 'Semesters', path: 'semesters', icon: 'calendarCheck' },
-          { label: 'Academic Levels', path: 'levels', icon: 'layers' },
-          { label: 'Student Credit Load', path: 'credit-load', icon: 'sliders' },
-          { label: 'Courses', path: 'courses', icon: 'book' },
-          { label: 'Course Offerings', path: 'offerings', icon: 'bookOpen' },
-          { label: 'Sections', path: 'sections', icon: 'grid' },
+          { label: 'Academic Years', path: 'academic-years', icon: 'calendar', live: true },
+          { label: 'Semesters', path: 'semesters', icon: 'calendarCheck', live: true },
+          { label: 'Academic Levels', path: 'levels', icon: 'layers', live: true },
+          { label: 'Student Credit Load', path: 'credit-load', icon: 'sliders', live: true },
+          { label: 'Courses', path: 'courses', icon: 'book', live: true },
+          { label: 'Course Offerings', path: 'offerings', icon: 'bookOpen', live: true },
+          { label: 'Sections', path: 'sections', icon: 'grid', live: true },
           { label: 'Rooms', path: 'rooms', icon: 'door' },
           { label: 'Timetable', path: 'timetable', icon: 'clock' }
         ]
@@ -145,11 +147,11 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Operations',
         items: [
-          { label: 'Enrollments', path: 'enrollments', icon: 'plusSquare' },
+          { label: 'Enrollments', path: 'enrollments', icon: 'plusSquare', live: true },
           { label: 'Grades', path: 'grades', icon: 'award' },
-          { label: 'Grade Scale', path: 'grade-scale', icon: 'scale' },
+          { label: 'Grade Scale', path: 'grade-scale', icon: 'scale', live: true },
           { label: 'Service Requests', path: 'requests', icon: 'inbox' },
-          { label: 'College Regulations', path: 'regulations', icon: 'gavel' }
+          { label: 'College Regulations', path: 'regulations', icon: 'gavel', live: true }
         ]
       },
       {
@@ -171,7 +173,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       {
         section: 'Student Affairs · Authorized',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
           { label: 'Service Requests', path: 'requests', icon: 'inbox' },
           { label: 'Student Lookup', path: 'students', icon: 'search' }
         ]
@@ -180,7 +182,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         section: 'Account',
         items: [
           { label: 'Notifications', path: 'notifications', icon: 'bell' },
-          { label: 'Profile', path: 'profile', icon: 'user' }
+          { label: 'Profile', path: 'profile', icon: 'user', live: true }
         ]
       }
     ]
@@ -320,7 +322,12 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
                   title={item.label}
                 >
                   <Icon name={item.icon} />
-                  {!isSidebarCollapsed && <span>{item.label}</span>}
+                  {!isSidebarCollapsed && <span className="sb-link-label">{item.label}</span>}
+                  {!isSidebarCollapsed && item.live && (
+                    <span className="sb-live-tag" data-no-translate="true">
+                      {liveLabel}
+                    </span>
+                  )}
                   {!isSidebarCollapsed && item.count !== undefined && (
                     <span className="count">{item.count}</span>
                   )}
@@ -334,7 +341,12 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
       <div className="sb-foot">
         <a className="sb-help" href="#/account-security" title="Account Security & Password">
           <Icon name="shield" />
-          {!isSidebarCollapsed && <span>Account security</span>}
+          {!isSidebarCollapsed && <span className="sb-link-label">Account security</span>}
+          {!isSidebarCollapsed && (
+            <span className="sb-live-tag" data-no-translate="true">
+              {liveLabel}
+            </span>
+          )}
         </a>
       </div>
     </aside>

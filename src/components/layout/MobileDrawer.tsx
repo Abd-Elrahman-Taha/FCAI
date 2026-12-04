@@ -10,6 +10,7 @@ interface NavItem {
   path: string;
   icon: string;
   count?: number;
+  live?: boolean;
 }
 
 interface NavSection {
@@ -54,25 +55,28 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
 
   if (!isMobileMenuOpen) return null;
 
+  const liveLabel = language === 'ar' ? 'يعمل' : 'Working';
+
   const navConfig: Record<Role, NavSection[]> = {
     student: [
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'My Profile', path: 'profile', icon: 'user' },
-          { label: 'Academic Information', path: 'academic', icon: 'graduation' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'My Profile', path: 'profile', icon: 'user', live: true },
+          { label: 'Academic Information', path: 'academic', icon: 'graduation', live: true }
         ]
       },
       {
         section: 'Learning & Exams',
         items: [
-          { label: 'My Courses', path: 'courses', icon: 'book' },
-          { label: 'Course Registration', path: 'registration', icon: 'plusSquare' },
+          { label: 'Course Catalog', path: 'courses', icon: 'book', live: true },
+          { label: 'Course Registration', path: 'registration', icon: 'plusSquare', live: true },
+          { label: 'My Enrollments', path: 'enrollments', icon: 'bookOpen', live: true },
           { label: 'Timetable', path: 'timetable', icon: 'calendar' },
           { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck' },
           { label: 'Attendance & QR', path: 'attendance', icon: 'userCheck' },
-          { label: 'Assignments', path: 'assignments', icon: 'clipboard', count: 3 },
+          { label: 'Assignments', path: 'assignments', icon: 'clipboard' },
           { label: 'Exams & Quizzes', path: 'exams', icon: 'fileText' },
           { label: 'Grades & GPA', path: 'grades', icon: 'award' }
         ]
@@ -80,7 +84,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
       {
         section: 'Services & Support',
         items: [
-          { label: 'Fees & Fawry Pay', path: 'fees', icon: 'wallet', count: 1 },
+          { label: 'Fees & Fawry Pay', path: 'fees', icon: 'wallet' },
           { label: 'Service Petitions', path: 'requests', icon: 'inbox' },
           { label: 'AI Study Assistant', path: 'study-assistant', icon: 'sparkles' },
           { label: 'Notifications', path: 'notifications', icon: 'bell', count: unreadNotificationsCount }
@@ -91,16 +95,16 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'My CourseOfferings', path: 'offerings', icon: 'layers' },
-          { label: 'Enrolled Students', path: 'students', icon: 'users' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'My Course Offerings', path: 'offerings', icon: 'layers', live: true },
+          { label: 'Enrolled Students', path: 'students', icon: 'users', live: true }
         ]
       },
       {
         section: 'Academic Operations',
         items: [
           { label: 'Live QR Attendance', path: 'attendance', icon: 'qr' },
-          { label: 'Coursework Submissions', path: 'submissions', icon: 'inbox', count: 23 },
+          { label: 'Coursework Submissions', path: 'assignment-submissions', icon: 'inbox' },
           { label: 'Gradebook & Scoring', path: 'gradebook', icon: 'table' },
           { label: 'Question Banks', path: 'question-banks', icon: 'database' },
           { label: 'Exam Builder', path: 'exams', icon: 'fileText' },
@@ -111,7 +115,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
         section: 'Account',
         items: [
           { label: 'Notifications', path: 'notifications', icon: 'bell', count: unreadNotificationsCount },
-          { label: 'Profile', path: 'profile', icon: 'user' }
+          { label: 'Profile', path: 'profile', icon: 'user', live: true }
         ]
       }
     ],
@@ -119,23 +123,24 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'Assigned Sections', path: 'sections', icon: 'layers' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'Assigned Sections', path: 'sections', icon: 'layers', live: true },
+          { label: 'Section Roster', path: 'section-enrolled', icon: 'users', live: true }
         ]
       },
       {
         section: 'Section Lab Operations',
         items: [
           { label: 'Lab Attendance', path: 'attendance', icon: 'qr' },
-          { label: 'Submissions', path: 'submissions', icon: 'inbox', count: 14 },
-          { label: 'Practical Grades', path: 'grades', icon: 'table' }
+          { label: 'Assignments', path: 'section-assignments', icon: 'clipboard' },
+          { label: 'Practical Grades', path: 'section-grading', icon: 'table' }
         ]
       },
       {
         section: 'Account',
         items: [
           { label: 'Notifications', path: 'notifications', icon: 'bell', count: unreadNotificationsCount },
-          { label: 'Profile', path: 'profile', icon: 'user' }
+          { label: 'Profile', path: 'profile', icon: 'user', live: true }
         ]
       }
     ],
@@ -143,16 +148,28 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
       {
         section: 'Overview',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'Students Directory', path: 'students', icon: 'graduation' },
-          { label: 'Faculty Staff', path: 'faculty', icon: 'briefcase' }
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'Students Directory', path: 'students', icon: 'graduation', live: true },
+          { label: 'Doctors', path: 'doctors', icon: 'briefcase', live: true },
+          { label: 'Teaching Assistants', path: 'tas', icon: 'users', live: true },
+          { label: 'Employees', path: 'employees', icon: 'idCard', live: true },
+          { label: 'Admin Accounts', path: 'users', icon: 'shield', live: true }
         ]
       },
       {
         section: 'College Control',
         items: [
-          { label: 'Departments', path: 'departments', icon: 'building' },
-          { label: 'Course Offerings', path: 'offerings', icon: 'layers' },
+          { label: 'Departments', path: 'departments', icon: 'building', live: true },
+          { label: 'Academic Years', path: 'academic-years', icon: 'calendar', live: true },
+          { label: 'Semesters', path: 'semesters', icon: 'calendarCheck', live: true },
+          { label: 'Academic Levels', path: 'levels', icon: 'layers', live: true },
+          { label: 'Student Credit Load', path: 'credit-load', icon: 'sliders', live: true },
+          { label: 'Courses', path: 'courses', icon: 'book', live: true },
+          { label: 'Course Offerings', path: 'offerings', icon: 'layers', live: true },
+          { label: 'Sections', path: 'sections', icon: 'grid', live: true },
+          { label: 'Enrollments', path: 'enrollments', icon: 'plusSquare', live: true },
+          { label: 'Grade Scale', path: 'grade-scale', icon: 'scale', live: true },
+          { label: 'College Regulations', path: 'regulations', icon: 'gavel', live: true },
           { label: 'Grade Approvals', path: 'grades', icon: 'award' },
           { label: 'Rooms & Labs', path: 'rooms', icon: 'mapPin' },
           { label: 'Service Petitions', path: 'requests', icon: 'inbox' }
@@ -170,17 +187,16 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
       {
         section: 'Student Affairs',
         items: [
-          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard' },
-          { label: 'Service Requests', path: 'requests', icon: 'inbox', count: 12 },
+          { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
+          { label: 'Service Requests', path: 'requests', icon: 'inbox' },
           { label: 'Student Lookup', path: 'students', icon: 'search' }
         ]
       },
       {
         section: 'Account',
         items: [
-          { label: 'My Permissions', path: 'permissions', icon: 'shield' },
           { label: 'Notifications', path: 'notifications', icon: 'bell', count: unreadNotificationsCount },
-          { label: 'Profile', path: 'profile', icon: 'user' }
+          { label: 'Profile', path: 'profile', icon: 'user', live: true }
         ]
       }
     ]
@@ -396,6 +412,11 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                     >
                       <Icon name={item.icon} size="md" />
                       <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
+                      {item.live && (
+                        <span className="sb-live-tag" data-no-translate="true">
+                          {liveLabel}
+                        </span>
+                      )}
                       {item.count !== undefined && item.count > 0 && (
                         <span className="count">{item.count}</span>
                       )}
@@ -427,6 +448,9 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
               >
                 <Icon name="layers" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>Academic Departments</span>
+                <span className="sb-live-tag" data-no-translate="true">
+                  {liveLabel}
+                </span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </button>
               <button
