@@ -16,6 +16,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
+import { getErrorCodes, getPhase4CodeLabel } from '../../services/phase4Errors';
 import type { SemesterOptionItem } from '../../services/semesterService';
 import type {
   CourseOfferingListItemDto,
@@ -78,10 +79,13 @@ export const AdminSections: React.FC = () => {
   const [selectedTaId, setSelectedTaId] = useState('');
   const [savingTa, setSavingTa] = useState(false);
   const [taError, setTaError] = useState<string | null>(null);
+  const [taErrorCodes, setTaErrorCodes] = useState<string[]>([]);
 
   // Delete modal
   const [deleteTarget, setDeleteTarget] = useState<SectionListItemDto | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteErrorCodes, setDeleteErrorCodes] = useState<string[]>([]);
 
   // Roster modal (GET/POST/DELETE students)
   const [rosterSection, setRosterSection] = useState<SectionListItemDto | null>(null);
@@ -294,6 +298,7 @@ export const AdminSections: React.FC = () => {
     e.preventDefault();
     if (!taModalSection) return;
     setTaError(null);
+    setTaErrorCodes([]);
     setSavingTa(true);
     try {
       const res = await api.sections.admin.assignTa(taModalSection.id, {
@@ -304,6 +309,7 @@ export const AdminSections: React.FC = () => {
       await loadSections(page);
     } catch (err: unknown) {
       setTaError(err instanceof Error ? err.message : 'Failed to update Teaching Assistant.');
+      setTaErrorCodes(getErrorCodes(err));
     } finally {
       setSavingTa(false);
     }
@@ -312,13 +318,18 @@ export const AdminSections: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
+    setDeleteError(null);
+    setDeleteErrorCodes([]);
     try {
       const msg = await api.sections.admin.remove(deleteTarget.id);
       showToast('Section Deleted', msg, 'success');
       setDeleteTarget(null);
       await loadSections(page);
     } catch (err: unknown) {
-      showToast('Delete Failed', err instanceof Error ? err.message : 'Cannot delete this section.', 'error');
+      const msg = err instanceof Error ? err.message : 'Cannot delete this section.';
+      setDeleteError(msg);
+      setDeleteErrorCodes(getErrorCodes(err));
+      showToast('Delete Failed', msg, 'error');
     } finally {
       setDeleting(false);
     }
@@ -671,6 +682,7 @@ export const AdminSections: React.FC = () => {
                               setTaModalSection(sec);
                               setSelectedTaId(sec.teachingAssistantId ? String(sec.teachingAssistantId) : '');
                               setTaError(null);
+                              setTaErrorCodes([]);
                             }}
                           >
                             TA
@@ -685,7 +697,11 @@ export const AdminSections: React.FC = () => {
                           <button
                             type="button"
                             className="btn btn-danger btn-xs"
-                            onClick={() => setDeleteTarget(sec)}
+                            onClick={() => {
+                              setDeleteError(null);
+                              setDeleteErrorCodes([]);
+                              setDeleteTarget(sec);
+                            }}
                           >
                             Delete
                           </button>
@@ -988,9 +1004,20 @@ export const AdminSections: React.FC = () => {
       >
         <form id="assign-ta-form" onSubmit={handleAssignTa} className="space-y-3">
           {taError && (
-            <div className="alert alert-danger">
+            <div className="alert alert-danger" role="alert">
               <Icon name="alertCircle" size="sm" />
-              <p>{taError}</p>
+              <div className="space-y-1">
+                {taErrorCodes.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {taErrorCodes.map(c => (
+                      <span key={c} className="badge badge-danger text-[10px] font-mono">
+                        {c} · {getPhase4CodeLabel(c, language)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <p>{taError}</p>
+              </div>
             </div>
           )}
           <div className="field">
@@ -1044,9 +1071,28 @@ export const AdminSections: React.FC = () => {
         }
       >
         {deleteTarget && (
-          <p className="text-sm">
-            Delete section <strong>{deleteTarget.name}</strong> from <strong>{deleteTarget.courseCode}</strong>?
-          </p>
+          <div className="space-y-3">
+            <p className="text-sm">
+              Delete section <strong>{deleteTarget.name}</strong> from <strong>{deleteTarget.courseCode}</strong>?
+            </p>
+            {deleteError && (
+              <div className="alert alert-danger" role="alert">
+                <Icon name="alertCircle" size="sm" />
+                <div className="space-y-1 text-xs">
+                  {deleteErrorCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {deleteErrorCodes.map(c => (
+                        <span key={c} className="badge badge-danger text-[10px] font-mono">
+                          {c} · {getPhase4CodeLabel(c, language)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p>{deleteError}</p>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </Modal>
 

@@ -14,6 +14,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
+import { getErrorCodes, getPhase4CodeLabel } from '../../services/phase4Errors';
+import { formatTimeRange, getDayLabel } from '../../types/api/phase4.types';
 import type {
   DepartmentLookupDto,
   EnrollmentCheckResultDto,
@@ -82,6 +84,7 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
   const [checkLoading, setCheckLoading] = useState(false);
   const [checkResult, setCheckResult] = useState<EnrollmentCheckResultDto | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
+  const [checkErrorCodes, setCheckErrorCodes] = useState<string[]>([]);
   const [enrolling, setEnrolling] = useState(false);
 
   // Drop or Withdraw modal
@@ -93,6 +96,7 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
   } | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionErrorCodes, setActionErrorCodes] = useState<string[]>([]);
 
   const loadCreditLoad = useCallback(async () => {
     try {
@@ -208,12 +212,14 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
     setCheckTarget(offering);
     setCheckResult(null);
     setCheckError(null);
+    setCheckErrorCodes([]);
     setCheckLoading(true);
     try {
       const res = await api.courseOfferings.student.checkEligibility(offering.id);
       setCheckResult(res);
     } catch (err: unknown) {
       setCheckError(err instanceof Error ? err.message : 'Could not run eligibility check.');
+      setCheckErrorCodes(getErrorCodes(err));
     } finally {
       setCheckLoading(false);
     }
@@ -223,6 +229,7 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
     if (!checkTarget) return;
     setEnrolling(true);
     setCheckError(null);
+    setCheckErrorCodes([]);
     try {
       const res = await api.courseOfferings.student.enroll(checkTarget.id);
       showToast('Enrolled Successfully', res.message, 'success');
@@ -230,6 +237,7 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
       await Promise.all([loadOfferings(offeringsPage), loadMyEnrollments(enrollmentsPage), loadCreditLoad()]);
     } catch (err: unknown) {
       setCheckError(err instanceof ApiError || err instanceof Error ? err.message : 'Enrollment failed.');
+      setCheckErrorCodes(getErrorCodes(err));
     } finally {
       setEnrolling(false);
     }
@@ -239,6 +247,7 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
     if (!actionModal) return;
     setActionBusy(true);
     setActionError(null);
+    setActionErrorCodes([]);
     try {
       if (actionModal.kind === 'drop') {
         const res = await api.courseOfferings.student.drop(actionModal.offeringId);
@@ -251,6 +260,7 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
       await Promise.all([loadOfferings(offeringsPage), loadMyEnrollments(enrollmentsPage), loadCreditLoad()]);
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : 'Action failed.');
+      setActionErrorCodes(getErrorCodes(err));
     } finally {
       setActionBusy(false);
     }
@@ -808,7 +818,18 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
             {checkError && (
               <div className="alert alert-danger" role="alert">
                 <Icon name="alertCircle" size="sm" />
-                <p>{checkError}</p>
+                <div className="space-y-1">
+                  {checkErrorCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {checkErrorCodes.map(code => (
+                        <span key={code} className="badge badge-danger text-[10px] font-mono">
+                          {code} · {getPhase4CodeLabel(code, language)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p>{checkError}</p>
+                </div>
               </div>
             )}
 
@@ -856,7 +877,14 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
                         className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <div className="font-semibold text-sm">{item.name || item.code}</div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-sm">{item.name || item.code}</span>
+                            {!notApplicable && !item.passed && item.code && (
+                              <span className="badge badge-danger text-[10px] font-mono">
+                                {item.code}
+                              </span>
+                            )}
+                          </div>
                           {item.message && <p className="text-xs muted mt-0.5">{item.message}</p>}
                         </div>
                         <span className={badgeClass}>{badgeText}</span>
@@ -1013,6 +1041,57 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
               <span className="muted">Withdrawal Ends</span>
               <span className="text-xs">{formatDateTimeLocalized(detailEnrollment.withdrawalEnd, language)}</span>
             </div>
+
+            {/* Phase 4 Cross-Phase: Scheduled Weekly Slots for this Enrollment */}
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-xs uppercase tracking-wide muted">
+                  {language === 'ar' ? 'المواعيد الأسبوعية المجدولة' : 'Weekly Schedule Slots'}
+                </span>
+                <a href="#/student/timetable" className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+                  {language === 'ar' ? 'عرض الجدول الكامل' : 'Full Timetable'}
+                </a>
+              </div>
+              {detailEnrollment.scheduleSlots && detailEnrollment.scheduleSlots.length > 0 ? (
+                <div className="space-y-1.5">
+                  {detailEnrollment.scheduleSlots.map(slot => (
+                    <div
+                      key={slot.timetableEntryId}
+                      data-timetable-entry-id={slot.timetableEntryId}
+                      className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`badge text-[10px] ${
+                              slot.sessionType === 'Lecture' ? 'badge-primary' : 'badge-info'
+                            }`}
+                          >
+                            {pickLocalized(slot.sessionTypeLabelEn, slot.sessionTypeLabelAr, language) ||
+                              slot.sessionType}
+                          </span>
+                          <span className="font-semibold">
+                            {getDayLabel(slot.dayOfWeek, language, slot.dayOfWeekAr)}
+                          </span>
+                        </div>
+                        <div className="muted">
+                          {pickLocalized(slot.roomName, slot.roomNameAr, language) || '—'}
+                        </div>
+                      </div>
+                      <span className="font-mono font-medium whitespace-nowrap">
+                        {formatTimeRange(slot.startTime, slot.endTime, language)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs muted">
+                  {language === 'ar'
+                    ? 'لم يتم جدولة حصص لهذا المقرر بعد.'
+                    : 'No weekly timetable slots have been scheduled for this enrollment yet.'}
+                </p>
+              )}
+            </div>
           </div>
         )}
       </Modal>
@@ -1061,7 +1140,18 @@ export const StudentRegistration: React.FC<StudentRegistrationProps> = ({ initia
             {actionError && (
               <div className="alert alert-danger" role="alert">
                 <Icon name="alertCircle" size="sm" />
-                <p>{actionError}</p>
+                <div className="space-y-1">
+                  {actionErrorCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {actionErrorCodes.map(code => (
+                        <span key={code} className="badge badge-danger text-[10px] font-mono">
+                          {code} · {getPhase4CodeLabel(code, language)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p>{actionError}</p>
+                </div>
               </div>
             )}
             <p className="text-sm">

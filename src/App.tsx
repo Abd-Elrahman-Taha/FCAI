@@ -73,6 +73,7 @@ import { DoctorGradeSubmission } from './pages/doctor/DoctorGradeSubmission';
 import { DoctorReports } from './pages/doctor/DoctorReports';
 import { DoctorAnnouncements } from './pages/doctor/DoctorAnnouncements';
 import { DoctorSchedule } from './pages/doctor/DoctorSchedule';
+import { DoctorExamSchedule } from './pages/doctor/DoctorExamSchedule';
 
 // Teaching Assistant Portal (67-72)
 import { TaDashboard } from './pages/ta/TaDashboard';
@@ -112,6 +113,7 @@ import { AdminGradeApproval } from './pages/admin/AdminGradeApproval';
 import { AdminGradeScale } from './pages/admin/AdminGradeScale';
 import { AdminTimetable } from './pages/admin/AdminTimetable';
 import { AdminRooms } from './pages/admin/AdminRooms';
+import { AdminPreferences } from './pages/admin/AdminPreferences';
 import { AdminExamScheduleManagement } from './pages/admin/AdminExamScheduleManagement';
 import { AdminFeeDefinitions } from './pages/admin/AdminFeeDefinitions';
 import { AdminStudentFeeGeneration } from './pages/admin/AdminStudentFeeGeneration';
@@ -134,6 +136,7 @@ import { ScreensDirectory } from './pages/common/ScreensDirectory';
 import { FigmaExportHub } from './pages/common/FigmaExportHub';
 import { HomePage } from './pages/common/HomePage';
 import { RoleProfilePage } from './pages/common/RoleProfilePage';
+import { FacultyPreferences } from './pages/common/FacultyPreferences';
 import { DepartmentsPage } from './pages/public/DepartmentsPage';
 import { SmartFeaturesPage } from './pages/public/SmartFeaturesPage';
 import { AIAssistantLandingPage } from './pages/public/AIAssistantLandingPage';
@@ -469,7 +472,9 @@ const RouterView: React.FC = () => {
     if (cleanPath === 'screen/63' || cleanPath === 'doctor/grade-submission') return <DoctorGradeSubmission />;
     if (cleanPath === 'screen/64' || cleanPath === 'doctor/reports') return <DoctorReports />;
     if (cleanPath === 'screen/65' || cleanPath === 'doctor/announcements') return <DoctorAnnouncements />;
-    if (cleanPath === 'screen/66' || cleanPath === 'doctor/schedule') return <DoctorSchedule />;
+    if (cleanPath === 'screen/66' || cleanPath === 'doctor/schedule' || cleanPath === 'doctor/timetable') return <DoctorSchedule />;
+    if (cleanPath === 'doctor/preferences') return <FacultyPreferences />;
+    if (cleanPath === 'doctor/exam-schedule') return <DoctorExamSchedule />;
     if (cleanPath === 'doctor/profile') return <RoleProfilePage />;
 
     // 67-72: Teaching Assistant Portal
@@ -481,7 +486,8 @@ const RouterView: React.FC = () => {
     if (cleanPath === 'screen/69' || cleanPath === 'ta/section-assignments') return <TaSectionAssignments />;
     if (cleanPath === 'screen/70' || cleanPath === 'ta/section-grading') return <TaSectionGrading />;
     if (cleanPath === 'screen/71' || cleanPath === 'ta/attendance') return <TaAttendance />;
-    if (cleanPath === 'screen/72' || cleanPath === 'ta/discussions' || cleanPath === 'ta/schedule') return <TaDiscussionsSchedule />;
+    if (cleanPath === 'screen/72' || cleanPath === 'ta/discussions' || cleanPath === 'ta/schedule' || cleanPath === 'ta/timetable') return <TaDiscussionsSchedule />;
+    if (cleanPath === 'ta/preferences') return <FacultyPreferences />;
     if (cleanPath === 'ta/profile') return <RoleProfilePage />;
 
     // 73-101: College Admin Portal
@@ -515,7 +521,9 @@ const RouterView: React.FC = () => {
     if (cleanPath === 'screen/94' || cleanPath === 'admin/grade-approval' || cleanPath === 'admin/grades') return <AdminGradeApproval />;
     if (cleanPath === 'screen/95' || cleanPath === 'admin/grade-scale') return <AdminGradeScale />;
     if (cleanPath === 'screen/96' || cleanPath === 'admin/timetable') return <AdminTimetable />;
-    if (cleanPath === 'screen/97' || cleanPath === 'admin/rooms') return <AdminRooms />;
+    if (cleanPath === 'screen/97' || cleanPath === 'admin/rooms' || cleanPath === 'admin/lecture-halls') return <AdminRooms key="rooms-halls" initialTab="halls" />;
+    if (cleanPath === 'admin/section-rooms') return <AdminRooms key="rooms-sections" initialTab="rooms" />;
+    if (cleanPath === 'admin/preferences' || cleanPath === 'admin/faculty-preferences') return <AdminPreferences />;
     if (cleanPath === 'screen/98' || cleanPath === 'admin/exam-schedule-management' || cleanPath === 'admin/exam-schedule') return <AdminExamScheduleManagement />;
     if (cleanPath === 'screen/99' || cleanPath === 'admin/fee-definitions' || cleanPath === 'admin/fees') return <AdminFeeDefinitions />;
     if (cleanPath === 'screen/100' || cleanPath === 'admin/student-fee-generation') return <AdminStudentFeeGeneration />;

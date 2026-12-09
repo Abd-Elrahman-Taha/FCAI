@@ -4,6 +4,7 @@
  */
 
 import type { PaginationMetadata } from './common.types';
+import type { TimetableSlotSummaryDto } from './phase4.types';
 
 export interface AcademicLevelDto {
   id: number;
@@ -1518,6 +1519,7 @@ export interface MyEnrollmentListItemDto {
   isWithdrawn: boolean;
   gradeSymbol: string | null;
   enrollmentDate: string;
+  scheduleSlots?: TimetableSlotSummaryDto[] | null;
 }
 
 export interface MyEnrollmentListItemDtoPagedResult {
@@ -1558,6 +1560,7 @@ export interface MyEnrollmentDto {
   isWithdrawn: boolean;
   gradeSymbol: string | null;
   enrollmentDate: string;
+  scheduleSlots?: TimetableSlotSummaryDto[] | null;
 }
 
 export interface AdminEnrollStudentRequest {
@@ -1589,6 +1592,7 @@ export interface AdminEnrollmentListItemDto {
   isWithdrawn: boolean;
   gradeSymbol: string | null;
   enrollmentDate: string;
+  scheduleSlots?: TimetableSlotSummaryDto[] | null;
 }
 
 export interface AdminEnrollmentListItemDtoPagedResult {

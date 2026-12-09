@@ -13,6 +13,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../../services/api';
+import { getErrorCodes, getPhase4CodeLabel } from '../../services/phase4Errors';
 import type { SemesterOptionItem } from '../../services/semesterService';
 import type {
   AcademicYear,
@@ -86,10 +87,13 @@ export const AdminCourseOfferings: React.FC = () => {
   const [newDoctorId, setNewDoctorId] = useState('');
   const [savingDoctor, setSavingDoctor] = useState(false);
   const [doctorError, setDoctorError] = useState<string | null>(null);
+  const [doctorErrorCodes, setDoctorErrorCodes] = useState<string[]>([]);
 
   // Delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<CourseOfferingListItemDto | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteErrorCodes, setDeleteErrorCodes] = useState<string[]>([]);
 
   // Enrolled students roster modal
   const [rosterOffering, setRosterOffering] = useState<CourseOfferingListItemDto | null>(null);
@@ -316,6 +320,7 @@ export const AdminCourseOfferings: React.FC = () => {
     e.preventDefault();
     if (!doctorModalOffering || !newDoctorId) return;
     setDoctorError(null);
+    setDoctorErrorCodes([]);
     setSavingDoctor(true);
     try {
       const res = await api.courseOfferings.admin.assignDoctor(doctorModalOffering.id, {
@@ -326,6 +331,7 @@ export const AdminCourseOfferings: React.FC = () => {
       await loadOfferings(page);
     } catch (err: unknown) {
       setDoctorError(err instanceof Error ? err.message : 'Failed to reassign doctor.');
+      setDoctorErrorCodes(getErrorCodes(err));
     } finally {
       setSavingDoctor(false);
     }
@@ -334,13 +340,18 @@ export const AdminCourseOfferings: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
+    setDeleteError(null);
+    setDeleteErrorCodes([]);
     try {
       const msg = await api.courseOfferings.admin.remove(deleteTarget.id);
       showToast('Course Offering Deleted', msg, 'success');
       setDeleteTarget(null);
       await loadOfferings(page);
     } catch (err: unknown) {
-      showToast('Delete Failed', err instanceof Error ? err.message : 'Cannot delete this offering.', 'error');
+      const msg = err instanceof Error ? err.message : 'Cannot delete this offering.';
+      setDeleteError(msg);
+      setDeleteErrorCodes(getErrorCodes(err));
+      showToast('Delete Failed', msg, 'error');
     } finally {
       setDeleting(false);
     }
@@ -699,7 +710,11 @@ export const AdminCourseOfferings: React.FC = () => {
                         <button
                           type="button"
                           className="btn btn-danger btn-xs"
-                          onClick={() => setDeleteTarget(o)}
+                          onClick={() => {
+                            setDeleteError(null);
+                            setDeleteErrorCodes([]);
+                            setDeleteTarget(o);
+                          }}
                         >
                           Delete
                         </button>
@@ -1038,9 +1053,20 @@ export const AdminCourseOfferings: React.FC = () => {
       >
         <form id="reassign-doctor-form" onSubmit={handleAssignDoctor} className="space-y-3">
           {doctorError && (
-            <div className="alert alert-danger">
+            <div className="alert alert-danger" role="alert">
               <Icon name="alertCircle" size="sm" />
-              <p>{doctorError}</p>
+              <div className="space-y-1">
+                {doctorErrorCodes.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {doctorErrorCodes.map(c => (
+                      <span key={c} className="badge badge-danger text-[10px] font-mono">
+                        {c} · {getPhase4CodeLabel(c, language)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <p>{doctorError}</p>
+              </div>
             </div>
           )}
           <div className="field">
@@ -1095,13 +1121,32 @@ export const AdminCourseOfferings: React.FC = () => {
         }
       >
         {deleteTarget && (
-          <p className="text-sm">
-            Are you sure you want to delete{' '}
-            <strong>
-              {deleteTarget.courseCode} — {pickLocalized(deleteTarget.courseName, deleteTarget.courseNameAr, language)}
-            </strong>{' '}
-            for <strong>{deleteTarget.semesterName}</strong>?
-          </p>
+          <div className="space-y-3">
+            <p className="text-sm">
+              Are you sure you want to delete{' '}
+              <strong>
+                {deleteTarget.courseCode} — {pickLocalized(deleteTarget.courseName, deleteTarget.courseNameAr, language)}
+              </strong>{' '}
+              for <strong>{deleteTarget.semesterName}</strong>?
+            </p>
+            {deleteError && (
+              <div className="alert alert-danger" role="alert">
+                <Icon name="alertCircle" size="sm" />
+                <div className="space-y-1 text-xs">
+                  {deleteErrorCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {deleteErrorCodes.map(c => (
+                        <span key={c} className="badge badge-danger text-[10px] font-mono">
+                          {c} · {getPhase4CodeLabel(c, language)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p>{deleteError}</p>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </Modal>
 

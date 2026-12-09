@@ -247,19 +247,7 @@ let DB_AVAILABLE_OFFERINGS: Course[] = [
   }
 ];
 
-let DB_TIMETABLE: TimetableSession[] = [
-  { id: 'tt1', courseCode: 'CS301', courseName: 'Design & Analysis of Algorithms', sessionType: 'Lecture', instructor: 'Dr. Mona Abdelrahman', room: 'Hall A-101', day: 'Sunday', startTime: '10:00', endTime: '12:00', colorClass: 'ev-1' },
-  { id: 'tt2', courseCode: 'IS305', courseName: 'Database Systems II', sessionType: 'Lecture', instructor: 'Dr. Hanan Fouad', room: 'Hall A-203', day: 'Sunday', startTime: '13:00', endTime: '15:00', colorClass: 'ev-3' },
-  { id: 'tt3', courseCode: 'AI302', courseName: 'Machine Learning', sessionType: 'Lecture', instructor: 'Dr. Khaled Elsayed', room: 'Hall B-204', day: 'Monday', startTime: '09:00', endTime: '11:00', colorClass: 'ev-2' },
-  { id: 'tt4', courseCode: 'IT311', courseName: 'Computer Networks', sessionType: 'Lecture', instructor: 'Dr. Rania Mostafa', room: 'Hall B-102', day: 'Monday', startTime: '12:00', endTime: '14:00', colorClass: 'ev-5' },
-  { id: 'tt5', courseCode: 'CS305', courseName: 'Operating Systems', sessionType: 'Lecture', instructor: 'Dr. Amr Shaker', room: 'Hall C-110', day: 'Tuesday', startTime: '09:00', endTime: '11:00', colorClass: 'ev-4' },
-  { id: 'tt6', courseCode: 'CS301', courseName: 'Algorithms Lab Section', sessionType: 'Section', instructor: 'Eng. Youssef Khaled', room: 'Lab 3-West', day: 'Tuesday', startTime: '12:00', endTime: '14:00', colorClass: 'ev-1' },
-  { id: 'tt7', courseCode: 'HU301', courseName: 'Technical Writing', sessionType: 'Lecture', instructor: 'Dr. Noha Galal', room: 'Hall D-001', day: 'Wednesday', startTime: '09:00', endTime: '11:00', colorClass: 'ev-7' },
-  { id: 'tt8', courseCode: 'AI302', courseName: 'Machine Learning Lab', sessionType: 'Section', instructor: 'Eng. Nour Hesham', room: 'Lab AI-1', day: 'Wednesday', startTime: '11:00', endTime: '13:00', colorClass: 'ev-2' },
-  { id: 'tt9', courseCode: 'CS305', courseName: 'Operating Systems Lab', sessionType: 'Section', instructor: 'Eng. Mariam Adel', room: 'Lab 2-East', day: 'Wednesday', startTime: '14:00', endTime: '16:00', colorClass: 'ev-4' },
-  { id: 'tt10', courseCode: 'IS305', courseName: 'Database Section', sessionType: 'Section', instructor: 'Eng. Omar Tamer', room: 'Lab 4-North', day: 'Thursday', startTime: '09:00', endTime: '11:00', colorClass: 'ev-3' },
-  { id: 'tt11', courseCode: 'IT311', courseName: 'Networks Lab Section', sessionType: 'Section', instructor: 'Eng. Karim Ashraf', room: 'Lab 1-South', day: 'Thursday', startTime: '12:00', endTime: '14:00', colorClass: 'ev-5' }
-];
+// Phase 4 static timetable & rooms datasets removed — all timetable, rooms, preferences, and official exams are live backend APIs.
 
 let DB_ATTENDANCE_SESSIONS: AttendanceSession[] = [
   { id: 'as1', courseCode: 'CS301', courseName: 'Algorithms', date: 'Oct 11, 2026', sessionType: 'Lecture', time: '10:00 - 12:00', status: 'Present', checkInTime: '10:04 AM', room: 'Hall A-101' },
@@ -662,13 +650,7 @@ const DB_DEPARTMENTS: Department[] = [
   { id: 'EX', code: 'EX', name: 'Examinations Control', type: 'Administrative', description: 'Control Unit, Exams Scheduling & Tabulation', head: 'Prof. Dr. Tarek Amin', officeLocation: 'Building C, Control Center', staffCount: 5, employeesCount: 5, permissions: ['Exams.Schedule', 'Grades.Audit'] }
 ];
 
-const DB_ROOMS: Room[] = [
-  { id: 'r1', name: 'Lecture Hall A-101', type: 'Hall', capacity: 150, building: 'Faculty Main', floor: 'Floor 1', equipment: ['Smart Projector', 'Mic System', 'Air Conditioned', 'Tiered Seating'], mapCoordinates: { x: 45, y: 35 }, latitude: 29.0768, longitude: 31.0975, active: true },
-  { id: 'r2', name: 'Lecture Hall B-204', type: 'Hall', capacity: 120, building: 'Faculty Main', floor: 'Floor 2', equipment: ['Laser Display', 'Audio System', 'Podium PC'], mapCoordinates: { x: 145, y: 35 }, latitude: 29.0772, longitude: 31.0981, active: true },
-  { id: 'r3', name: 'Lecture Hall C-110', type: 'Hall', capacity: 100, building: 'Building C', floor: 'Floor 1', equipment: ['4K Projector', 'Surround Audio'], mapCoordinates: { x: 45, y: 85 }, latitude: 29.0765, longitude: 31.0969, active: true },
-  { id: 'r4', name: 'AI Lab 3-West', type: 'Lab', capacity: 40, building: 'Faculty Main', floor: 'Floor 3', equipment: ['40x RTX 4080 Workstations', 'Dual Monitors', 'Fiber 1Gbps', 'Interactive Whiteboard'], mapCoordinates: { x: 145, y: 85 }, latitude: 29.0775, longitude: 31.0972, active: true },
-  { id: 'r5', name: 'Software Lab 2-East', type: 'Lab', capacity: 40, building: 'Faculty Main', floor: 'Floor 2', equipment: ['40x Core i7 Workstations', 'Local Git Server', 'Dual Projectors'], mapCoordinates: { x: 95, y: 60 }, latitude: 29.0778, longitude: 31.0976, active: true }
-];
+// Phase 4 static DB_ROOMS removed — live backend `/api/admin/lecture-halls` & `/api/admin/section-rooms` used instead.
 
 const DB_GRADE_SCALE: GradeScaleRow[] = [
   { letter: 'A+', points: 4.0, minPercent: 95, maxPercent: 100, minMarks: 95, maxMarks: 100, description: 'Distinction / Excellent' },
@@ -727,7 +709,7 @@ export const mockDataApi = {
         unpaidFees: DB_STUDENT_FEES.filter(f => f.status === 'Unpaid').length,
         unreadNotifs: DB_NOTIFICATIONS.filter(n => n.unread).length
       },
-      todaySchedule: DB_TIMETABLE.slice(0, 2),
+      todaySchedule: [] as TimetableSession[],
       pendingAssignments: DB_ASSIGNMENTS.filter(a => a.status === 'Pending').slice(0, 3),
       attendanceAlerts: DB_COURSES.filter(c => c.attendancePercent < 75),
       recentNotifs: DB_NOTIFICATIONS.slice(0, 3)
@@ -848,15 +830,7 @@ export const mockDataApi = {
     return { success: false, message: 'Course not found in registered courses.' };
   },
 
-  async getTimetable(): Promise<TimetableSession[]> {
-    await delay(160);
-    return [...DB_TIMETABLE];
-  },
-
-  async getExamSchedule(): Promise<Exam[]> {
-    await delay(180);
-    return [...DB_EXAMS];
-  },
+  // Phase 4: getTimetable() and getExamSchedule() removed — replaced by live backend timetableService & examScheduleService.
 
   async getAttendanceOverview() {
     await delay(200);
@@ -1443,10 +1417,7 @@ export const mockDataApi = {
     return [...DB_DEPARTMENTS];
   },
 
-  async getAdminRooms(): Promise<Room[]> {
-    await delay(160);
-    return [...DB_ROOMS];
-  },
+  // Phase 4: getAdminRooms() removed — replaced by live backend roomService.
 
   async getAdminGradePackages(): Promise<GradePackage[]> {
     await delay(180);
@@ -1905,14 +1876,7 @@ export const mockDataApi = {
     ];
   },
 
-  async getInstructorSchedule() {
-    await delay(150);
-    return [
-      { day: 'Sunday', time: '10:00 – 12:00', course: 'CS301 · Algorithms', room: 'Hall A-101', type: 'Lecture' },
-      { day: 'Tuesday', time: '10:00 – 12:00', course: 'AI302 · Machine Learning', room: 'Hall A-101', type: 'Lecture' },
-      { day: 'Wednesday', time: '12:00 – 14:00', course: 'CS305 · Operating Systems', room: 'Hall C-303', type: 'Lecture' }
-    ];
-  },
+  // Phase 4: getInstructorSchedule() removed — replaced by live backend timetableService.doctor.getMine().
 
   // ---- Screens 102-106: SuperAdmin & System Configuration ----
   async getSuperAdminRoles() {

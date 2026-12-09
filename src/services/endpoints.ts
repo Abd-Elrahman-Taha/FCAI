@@ -1,5 +1,5 @@
 /**
- * Centralized API Endpoints Catalog — All 172 Confirmed Swagger Endpoints (Phases 1–3)
+ * Centralized API Endpoints Catalog — All 208 Confirmed Swagger Endpoints (Phases 1–4)
  *
  * Verified against https://fcaibsu.runasp.net/swagger/v1/swagger.json (FCAI BSU Platform API v1).
  * All paths are relative to VITE_API_BASE_URL (which includes the /api prefix).
@@ -38,6 +38,8 @@ export const STUDENT_ME_ENDPOINTS = {
   CREDIT_LOAD: '/students/me/credit-load',
   ENROLLMENTS: '/students/me/enrollments',
   ENROLLMENT_BY_ID: (id: number) => `/students/me/enrollments/${id}`,
+  TIMETABLE: '/students/me/timetable',
+  EXAM_SCHEDULE: '/students/me/exam-schedule',
 } as const;
 
 export const STUDENT_OFFERING_ENDPOINTS = {
@@ -53,12 +55,19 @@ export const DOCTOR_ME_ENDPOINTS = {
   COURSE_OFFERINGS: '/doctor/course-offerings',
   COURSE_OFFERING_BY_ID: (id: number) => `/doctor/course-offerings/${id}`,
   COURSE_OFFERING_STUDENTS: (id: number) => `/doctor/course-offerings/${id}/students`,
+  TIMETABLE: '/doctors/me/timetable',
+  EXAM_SCHEDULE: '/doctors/me/exam-schedule',
 } as const;
 
 export const TA_ME_ENDPOINTS = {
   ME: '/teaching-assistants/me',
   SECTIONS: '/teaching-assistants/me/sections',
   SECTION_STUDENTS: (id: number) => `/teaching-assistants/me/sections/${id}/students`,
+  TIMETABLE: '/teaching-assistants/me/timetable',
+} as const;
+
+export const PREFERENCES_ME_ENDPOINTS = {
+  ME: '/preferences/me',
 } as const;
 
 export const EMPLOYEE_ME_ENDPOINTS = {
@@ -198,4 +207,34 @@ export const ADMIN_ENDPOINTS = {
   SECTION_STUDENT_BY_ENROLLMENT: (id: number, enrollmentId: number) =>
     `/admin/sections/${id}/students/${enrollmentId}`,
   SECTIONS_SWAP: '/admin/sections/swap',
+
+  // Phase 4: Physical Rooms — Lecture Halls (5) & Section Rooms (5)
+  LECTURE_HALLS: '/admin/lecture-halls',
+  LECTURE_HALL_BY_ID: (id: number) => `/admin/lecture-halls/${id}`,
+  SECTION_ROOMS: '/admin/section-rooms',
+  SECTION_ROOM_BY_ID: (id: number) => `/admin/section-rooms/${id}`,
+
+  // Phase 4: Faculty Availability Preferences (4)
+  PREFERENCES: '/admin/preferences',
+  PREFERENCES_STATUS: '/admin/preferences/status',
+  PREFERENCE_BY_USER_ID: (userId: number) => `/admin/preferences/${userId}`,
+
+  // Phase 4: Weekly Timetable Builder & Conflict Engine (5)
+  TIMETABLE: '/admin/timetable',
+  TIMETABLE_ENTRIES_VALIDATE: '/admin/timetable-entries/validate',
+  TIMETABLE_ENTRIES: '/admin/timetable-entries',
+  TIMETABLE_ENTRY_BY_ID: (id: number) => `/admin/timetable-entries/${id}`,
+
+  // Phase 4: Official Exam Schedules & Committees (10)
+  EXAM_SCHEDULES: '/admin/exam-schedules',
+  EXAM_SCHEDULE_BY_ID: (id: number) => `/admin/exam-schedules/${id}`,
+  EXAM_SCHEDULE_DISTRIBUTE: (id: number) => `/admin/exam-schedules/${id}/distribute`,
+  EXAM_SCHEDULE_COMMITTEE_STUDENTS: (id: number, committeeId: number) =>
+    `/admin/exam-schedules/${id}/committees/${committeeId}/students`,
+  EXAM_SCHEDULE_COMMITTEE_PRINT_SHEET: (id: number, committeeId: number) =>
+    `/admin/exam-schedules/${id}/committees/${committeeId}/print-sheet`,
+  EXAM_SCHEDULE_MOVE_STUDENT_COMMITTEE: (id: number, enrollmentId: number) =>
+    `/admin/exam-schedules/${id}/students/${enrollmentId}/committee`,
+  SEMESTER_EXAM_SCHEDULES_PUBLISH: (semesterId: number) =>
+    `/admin/semesters/${semesterId}/exam-schedules/publish`,
 } as const;

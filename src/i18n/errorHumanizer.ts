@@ -21,6 +21,12 @@ const TECHNICAL_JARGON_PATTERN =
 
 /** Known entity names for friendly 404/409 messages */
 const ENTITY_MAP: { pattern: RegExp; en: string; ar: string }[] = [
+  { pattern: /lecture\s*hall/i, en: 'lecture hall', ar: 'مدرج المحاضرات' },
+  { pattern: /section\s*room/i, en: 'section room', ar: 'قاعة السكشن' },
+  { pattern: /exam\s*schedule/i, en: 'exam schedule', ar: 'جدول الامتحان' },
+  { pattern: /committee/i, en: 'exam committee', ar: 'لجنة الامتحان' },
+  { pattern: /timetable/i, en: 'timetable entry', ar: 'حصة الجدول الدراسي' },
+  { pattern: /preference/i, en: 'availability preferences', ar: 'رغبات المواعيد' },
   { pattern: /academic\s*year/i, en: 'academic year', ar: 'العام الدراسي' },
   { pattern: /academic\s*level/i, en: 'academic levels', ar: 'المستويات الدراسية' },
   { pattern: /semester/i, en: 'semester', ar: 'الفصل الدراسي' },

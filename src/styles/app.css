@@ -4443,6 +4443,58 @@ html[lang="ar"] body {
   font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
+/* Phase 4 — Clean Print Stylesheet (Timetables & Official Committee Print Sheets) */
+@media print {
+  .sidebar,
+  .topbar,
+  .mobile-drawer-overlay,
+  .no-print,
+  .toast-stack {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .app-shell,
+  .main-col,
+  .page-wrap {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* When Official Exam Committee Print Sheet modal is open, isolate and print it cleanly */
+  body:has(#exam-print-sheet-root) .page-head,
+  body:has(#exam-print-sheet-root) .card:not(#exam-print-sheet-root *) {
+    display: none !important;
+  }
+
+  #exam-print-sheet-root {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  #exam-print-sheet-root table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 11px !important;
+  }
+
+  #exam-print-sheet-root th,
+  #exam-print-sheet-root td {
+    border: 1px solid #475569 !important;
+    padding: 6px 8px !important;
+    color: #0f172a !important;
+  }
+}
+
 
 
 

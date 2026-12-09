@@ -1,5 +1,5 @@
 /**
- * Real Backend API Facade — All 172 Confirmed Swagger Endpoints (Phases 1–3)
+ * Real Backend API Facade — All 208 Confirmed Swagger Endpoints (Phases 1–4)
  *
  * Single unified entry point exposing the shared API client, auth session,
  * and every Swagger-confirmed domain service. Zero mock fallbacks.
@@ -21,6 +21,10 @@ import { profileService } from './profileService';
 import { courseOfferingService } from './courseOfferingService';
 import { enrollmentService } from './enrollmentService';
 import { sectionService } from './sectionService';
+import { roomService } from './roomService';
+import { preferenceService } from './preferenceService';
+import { timetableService } from './timetableService';
+import { examScheduleService } from './examScheduleService';
 
 export const api = {
   config,
@@ -39,6 +43,10 @@ export const api = {
   courseOfferings: courseOfferingService,
   enrollments: enrollmentService,
   sections: sectionService,
+  rooms: roomService,
+  preferences: preferenceService,
+  timetable: timetableService,
+  examSchedules: examScheduleService,
 } as const;
 
 export {
@@ -58,6 +66,10 @@ export {
   courseOfferingService,
   enrollmentService,
   sectionService,
+  roomService,
+  preferenceService,
+  timetableService,
+  examScheduleService,
 };
 
 export default api;

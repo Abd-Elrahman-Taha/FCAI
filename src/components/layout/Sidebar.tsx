@@ -38,8 +38,8 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
           { label: 'Course Catalog', path: 'courses', icon: 'book', live: true },
           { label: 'Course Registration', path: 'registration', icon: 'plusSquare', live: true },
           { label: 'My Enrollments', path: 'enrollments', icon: 'bookOpen', live: true },
-          { label: 'Timetable', path: 'timetable', icon: 'calendar' },
-          { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck' },
+          { label: 'Timetable', path: 'timetable', icon: 'calendar', live: true },
+          { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck', live: true },
           { label: 'Attendance', path: 'attendance', icon: 'userCheck' },
           { label: 'Assignments', path: 'assignments', icon: 'clipboard' },
           { label: 'Exams', path: 'exams', icon: 'fileText' },
@@ -62,7 +62,10 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
           { label: 'My Course Offerings', path: 'offerings', icon: 'layers', live: true },
-          { label: 'Enrolled Students', path: 'students', icon: 'users', live: true }
+          { label: 'Enrolled Students', path: 'students', icon: 'users', live: true },
+          { label: 'Availability Preferences', path: 'preferences', icon: 'sliders', live: true },
+          { label: 'My Timetable', path: 'schedule', icon: 'calendar', live: true },
+          { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck', live: true }
         ]
       },
       {
@@ -91,7 +94,9 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
           { label: 'Assigned Sections', path: 'sections', icon: 'layers', live: true },
-          { label: 'Section Roster', path: 'section-enrolled', icon: 'users', live: true }
+          { label: 'Section Roster', path: 'section-enrolled', icon: 'users', live: true },
+          { label: 'Availability Preferences', path: 'preferences', icon: 'sliders', live: true },
+          { label: 'My Timetable', path: 'schedule', icon: 'calendar', live: true }
         ]
       },
       {
@@ -140,8 +145,10 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
           { label: 'Courses', path: 'courses', icon: 'book', live: true },
           { label: 'Course Offerings', path: 'offerings', icon: 'bookOpen', live: true },
           { label: 'Sections', path: 'sections', icon: 'grid', live: true },
-          { label: 'Rooms', path: 'rooms', icon: 'door' },
-          { label: 'Timetable', path: 'timetable', icon: 'clock' }
+          { label: 'Rooms', path: 'rooms', icon: 'door', live: true },
+          { label: 'Faculty Preferences', path: 'preferences', icon: 'sliders', live: true },
+          { label: 'Timetable', path: 'timetable', icon: 'clock', live: true },
+          { label: 'Official Exams', path: 'exam-management', icon: 'calendarCheck', live: true }
         ]
       },
       {
@@ -236,7 +243,11 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
     if (target === 'question-banks' && clean.includes('question')) return true;
     if (target === 'submissions' && clean.includes('submission')) return true;
     if (target === 'students' && (clean.includes('student') && !clean.includes('create-student'))) return true;
-    if (target === 'sections' && clean.includes('section')) return true;
+    if (target === 'sections' && clean.includes('section') && !clean.includes('section-rooms')) return true;
+    if (target === 'rooms' && (clean.includes('room') || clean.includes('lecture-halls'))) return true;
+    if (target === 'schedule' && (clean.includes('schedule') || clean.includes('timetable')) && !clean.includes('exam-schedule')) return true;
+    if (target === 'preferences' && clean.includes('preference')) return true;
+    if (target === 'exam-management' && (clean.includes('exam-management') || clean.includes('exam-schedule'))) return true;
 
     // 5. Screen number mapping
     const screenMatch = clean.match(/^screen\/(\d+)$/);

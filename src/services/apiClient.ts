@@ -27,8 +27,19 @@ function extractErrorCode(payload: unknown): string | null {
   if (typeof payload.code === 'string' && payload.code.trim()) {
     return payload.code.trim();
   }
-  if (isRecord(payload.data) && typeof payload.data.code === 'string' && payload.data.code.trim()) {
-    return payload.data.code.trim();
+  if (isRecord(payload.data)) {
+    if (typeof payload.data.errorCode === 'string' && payload.data.errorCode.trim()) {
+      return payload.data.errorCode.trim();
+    }
+    if (typeof payload.data.code === 'string' && payload.data.code.trim()) {
+      return payload.data.code.trim();
+    }
+  }
+  // Inspect structured error dictionaries such as { errors: { CONFIRMATION_REQUIRED: [...] } }
+  if (isRecord(payload.errors)) {
+    const keys = Object.keys(payload.errors);
+    const machineKey = keys.find(k => /^[A-Z][A-Z0-9_]{2,}$/.test(k));
+    if (machineKey) return machineKey;
   }
   return null;
 }

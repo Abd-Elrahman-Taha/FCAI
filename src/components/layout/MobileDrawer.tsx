@@ -73,8 +73,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
           { label: 'Course Catalog', path: 'courses', icon: 'book', live: true },
           { label: 'Course Registration', path: 'registration', icon: 'plusSquare', live: true },
           { label: 'My Enrollments', path: 'enrollments', icon: 'bookOpen', live: true },
-          { label: 'Timetable', path: 'timetable', icon: 'calendar' },
-          { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck' },
+          { label: 'Timetable', path: 'timetable', icon: 'calendar', live: true },
+          { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck', live: true },
           { label: 'Attendance & QR', path: 'attendance', icon: 'userCheck' },
           { label: 'Assignments', path: 'assignments', icon: 'clipboard' },
           { label: 'Exams & Quizzes', path: 'exams', icon: 'fileText' },
@@ -97,7 +97,10 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
           { label: 'My Course Offerings', path: 'offerings', icon: 'layers', live: true },
-          { label: 'Enrolled Students', path: 'students', icon: 'users', live: true }
+          { label: 'Enrolled Students', path: 'students', icon: 'users', live: true },
+          { label: 'Availability Preferences', path: 'preferences', icon: 'sliders', live: true },
+          { label: 'My Timetable', path: 'schedule', icon: 'calendar', live: true },
+          { label: 'Exam Schedule', path: 'exam-schedule', icon: 'calendarCheck', live: true }
         ]
       },
       {
@@ -125,7 +128,9 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
         items: [
           { label: 'Dashboard', path: 'dashboard', icon: 'dashboard', live: true },
           { label: 'Assigned Sections', path: 'sections', icon: 'layers', live: true },
-          { label: 'Section Roster', path: 'section-enrolled', icon: 'users', live: true }
+          { label: 'Section Roster', path: 'section-enrolled', icon: 'users', live: true },
+          { label: 'Availability Preferences', path: 'preferences', icon: 'sliders', live: true },
+          { label: 'My Timetable', path: 'schedule', icon: 'calendar', live: true }
         ]
       },
       {
@@ -171,7 +176,10 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
           { label: 'Grade Scale', path: 'grade-scale', icon: 'scale', live: true },
           { label: 'College Regulations', path: 'regulations', icon: 'gavel', live: true },
           { label: 'Grade Approvals', path: 'grades', icon: 'award' },
-          { label: 'Rooms & Labs', path: 'rooms', icon: 'mapPin' },
+          { label: 'Rooms & Labs', path: 'rooms', icon: 'door', live: true },
+          { label: 'Faculty Preferences', path: 'preferences', icon: 'sliders', live: true },
+          { label: 'Timetable', path: 'timetable', icon: 'clock', live: true },
+          { label: 'Official Exams', path: 'exam-management', icon: 'calendarCheck', live: true },
           { label: 'Service Petitions', path: 'requests', icon: 'inbox' }
         ]
       },
