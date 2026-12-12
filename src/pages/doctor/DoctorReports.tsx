@@ -30,7 +30,7 @@ export const DoctorReports: React.FC = () => {
           { label: 'Reports' }
         ]}
         actions={
-          <div className="row gap-2">
+          <div className="row wrap gap-2">
             <button className="btn btn-secondary" onClick={() => showToast('Exporting Excel report...', 'info')}>
               <Icon name="table" /> Export Excel
             </button>
@@ -44,11 +44,11 @@ export const DoctorReports: React.FC = () => {
       {/* Course filter pill */}
       <div className="card p-4 mb-5">
         <div className="row-between wrap gap-2">
-          <div className="row gap-2">
+          <div className="row wrap gap-2 max-w-full">
             <span className="sub">Select CourseOffering:</span>
             <select
               className="select"
-              style={{ width: 'auto' }}
+              style={{ width: 'auto', maxWidth: '100%' }}
               value={selectedCourse}
               onChange={e => { setLoading(true); setSelectedCourse(e.target.value); }}
             >

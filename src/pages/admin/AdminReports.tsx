@@ -31,7 +31,7 @@ export const AdminReports: React.FC = () => {
           { label: 'Analytics & Reports' }
         ]}
         actions={
-          <div className="row gap-2">
+          <div className="row wrap gap-2">
             <button className="btn btn-secondary" onClick={() => showToast('Exporting Excel report...', 'info')}>
               <Icon name="table" /> Export Excel
             </button>

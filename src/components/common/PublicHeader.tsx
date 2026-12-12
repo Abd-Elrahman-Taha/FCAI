@@ -61,22 +61,22 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
         <a
           href="#/home"
           onClick={handleLogoClick}
-          className="flex items-center gap-3 group cursor-pointer text-decoration-none select-none"
+          className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer text-decoration-none select-none min-w-0"
           title={detectedNav === 'home' ? 'Scroll to Top' : 'Return to Home Landing Page'}
         >
           <div className="relative flex-shrink-0">
-            <FCAILogo size={38} />
+            <FCAILogo size={36} />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white group-hover:text-cyan-400 transition-colors">
+              <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white group-hover:text-cyan-400 transition-colors whitespace-nowrap">
                 FCAI BSU
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-600 border border-cyan-500/30 dark:bg-cyan-500/20 dark:text-cyan-300 whitespace-nowrap">
+              <span className="hidden md:inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-600 border border-cyan-500/30 dark:bg-cyan-500/20 dark:text-cyan-300 whitespace-nowrap">
                 2026/2027
               </span>
             </div>
-            <span className="text-[11px] text-slate-600 dark:text-white block -mt-0.5 hidden sm:block font-medium">
+            <span className="text-[11px] text-slate-600 dark:text-white -mt-0.5 hidden md:block font-medium">
               Faculty of Computers &amp; Artificial Intelligence
             </span>
           </div>
@@ -131,11 +131,13 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
         </nav>
 
         {/* Right Action Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Language Switcher Dropdown (English / العربية) */}
-          <LanguageDropdown />
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Language Switcher Dropdown — desktop/tablet only (in MobileDrawer sidebar on small screens) */}
+          <div className="hidden md:block">
+            <LanguageDropdown />
+          </div>
 
-          {/* Theme Toggle Button (Light / Dark) */}
+          {/* Theme Toggle Button (Light / Dark) — visible on all screens */}
           <button
             type="button"
             className="icon-btn theme-toggle-btn shadow-xs bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 backdrop-blur-md rounded-xl text-slate-700 dark:text-amber-400 cursor-pointer"
@@ -146,9 +148,21 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size="md" />
           </button>
 
-          {/* Launch Portal or Login CTA Button */}
+          {/* Small-screen Profile Icon only (Enter Portal & Language live inside MobileDrawer sidebar) */}
+          <div className="md:hidden">
+            <a
+              href={isAuthenticated ? `#/${role}/profile` : '#/login'}
+              className="icon-btn shadow-xs bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 backdrop-blur-md rounded-xl text-slate-700 dark:text-cyan-300 cursor-pointer"
+              aria-label={isAuthenticated ? 'My Profile' : 'Sign In'}
+              title={isAuthenticated ? 'My Profile' : 'Sign In'}
+            >
+              <Icon name="user" size="md" />
+            </a>
+          </div>
+
+          {/* Launch Portal or Login CTA Button — desktop/tablet only (in MobileDrawer sidebar on small screens) */}
           {isAuthenticated ? (
-            <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2">
               <a
                 href={`#/${role}/dashboard`}
                 className="btn-secondary inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
@@ -157,11 +171,10 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
                 <Icon name="arrowRight" size="sm" />
               </a>
 
-              {/* Sign Out button: Visible ONLY on large screens (hidden on phones; on phones it is in the mobile drawer list) */}
               <button
                 type="button"
                 onClick={logout}
-                className="hidden md:inline-flex signout-nav-btn items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+                className="inline-flex signout-nav-btn items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
                 title="Sign Out of Account"
               >
                 <Icon name="logout" size="sm" />
@@ -169,17 +182,16 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
               </button>
             </div>
           ) : (
-            <a
-              href="#/login"
-              className="btn-secondary inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
-            >
-              <Icon name="user" size="sm" />
-              <span>Login</span>
-            </a>
+            <div className="hidden md:flex">
+              <a
+                href="#/login"
+                className="btn-secondary inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
+              >
+                <Icon name="user" size="sm" />
+                <span>Login</span>
+              </a>
+            </div>
           )}
-
-          {/* Mobile & Tablet hamburger menu toggle — ONLY on phones and tablets, strictly hidden on big screens */}
-        
         </div>
       </div>
     </header>

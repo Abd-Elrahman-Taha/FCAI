@@ -8,7 +8,6 @@ import { ScrollToTop } from '../../components/common/ScrollToTop';
 import { BottomNav } from '../../components/layout/BottomNav';
 import { MobileDrawer } from '../../components/layout/MobileDrawer';
 import { AmbientMotionAura } from '../../components/common/AmbientMotionAura';
-import type { Role } from '../../types';
 
 export const HomePage: React.FC = () => {
   const { role, isAuthenticated } = useAuth();
@@ -215,16 +214,20 @@ export const HomePage: React.FC = () => {
 
             {/* ===== 3D FCAI NEURAL CORE MODEL (centerpiece) ===== */}
             <div className="relative z-10 scale-[0.82] sm:scale-100" aria-hidden="true">
-              {/* Outer orbit with the 4 departments */}
-              <div className="badge-orbit">
+              {/* Outer orbit with the 5 departments (always kept in English: CS, AI, IS, IT, MM) */}
+              <div className="badge-orbit" data-no-translate="true">
                 {[
-                  { code: 'CS', color: '#0284c7', pos: { top: '0%', left: '50%' } },
-                  { code: 'AI', color: '#38bdf8', pos: { top: '50%', left: '100%' } },
-                  { code: 'IS', color: '#5483B3', pos: { top: '100%', left: '50%' } },
-                  { code: 'IT', color: '#7DA0CA', pos: { top: '50%', left: '0%' } }
+                  { code: 'CS', label: 'Computer Science', color: '#0284c7', pos: { top: '0%', left: '50%' } },
+                  { code: 'AI', label: 'Artificial Intelligence', color: '#38bdf8', pos: { top: '34.55%', left: '97.55%' } },
+                  { code: 'IS', label: 'Information Systems', color: '#5483B3', pos: { top: '90.45%', left: '79.39%' } },
+                  { code: 'IT', label: 'Information Technology', color: '#7DA0CA', pos: { top: '90.45%', left: '20.61%' } },
+                  { code: 'MM', label: 'Multimedia', color: '#a855f7', pos: { top: '34.55%', left: '2.45%' } }
                 ].map(b => (
-                  <div key={b.code} className="badge-orbit-item" style={b.pos}>
-                    <span style={{ color: b.color, border: `1.5px solid ${b.color}88`, boxShadow: `0 0 18px ${b.color}45` }}>
+                  <div key={b.code} className="badge-orbit-item" style={b.pos} data-no-translate="true" title={b.label}>
+                    <span
+                      data-no-translate="true"
+                      style={{ color: b.color, border: `1.5px solid ${b.color}88`, boxShadow: `0 0 18px ${b.color}45` }}
+                    >
                       {b.code}
                     </span>
                   </div>

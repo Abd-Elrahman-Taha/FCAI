@@ -113,10 +113,12 @@ export const Topbar: React.FC = () => {
           <span className="text-black dark:text-white">Home</span>
         </a>
 
-        {/* Language Switcher Dropdown (English / العربية) */}
-        <LanguageDropdown />
+        {/* Language Switcher Dropdown (English / العربية) — hidden on small screens (lives in MobileDrawer) */}
+        <div className="hidden md:block">
+          <LanguageDropdown />
+        </div>
 
-        {/* Theme Mode Toggle (Light / Dark) */}
+        {/* Theme Mode Toggle (Light / Dark) — always visible */}
         <button
           type="button"
           className="icon-btn theme-toggle-btn"
@@ -127,8 +129,8 @@ export const Topbar: React.FC = () => {
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} size="md" />
         </button>
 
-        {/* Notifications Popover */}
-        <div style={{ position: 'relative' }} ref={notifRef}>
+        {/* Notifications Popover — hidden on small screens (accessible inside MobileDrawer) */}
+        <div className="hidden md:block" style={{ position: 'relative' }} ref={notifRef}>
           <button
             type="button"
             className="icon-btn"
@@ -287,13 +289,27 @@ export const Topbar: React.FC = () => {
             </button>
           </>
         ) : (
-          <a
-            href="#/login"
-            className="cta-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all shadow-md cursor-pointer whitespace-nowrap"
-          >
-            <Icon name="user" size="sm" />
-            <span>Sign In</span>
-          </a>
+          <>
+            <div className="md:hidden">
+              <a
+                href="#/login"
+                className="icon-btn"
+                aria-label="Sign In"
+                title="Sign In"
+              >
+                <Icon name="user" size="md" />
+              </a>
+            </div>
+            <div className="hidden md:flex">
+              <a
+                href="#/login"
+                className="cta-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all shadow-md cursor-pointer whitespace-nowrap"
+              >
+                <Icon name="user" size="sm" />
+                <span>Sign In</span>
+              </a>
+            </div>
+          </>
         )}
 
         {/* Mobile & Tablet hamburger menu toggle — Positioned on the FAR RIGHT */}

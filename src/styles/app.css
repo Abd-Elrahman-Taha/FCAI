@@ -2051,7 +2051,7 @@ svg.icon ellipse {
   .auth { grid-template-columns: 1fr; }
   .auth-art { display: none; }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .show-m { display: inline-flex !important; align-items: center !important; justify-content: center !important; }
   .hide-m { display: none !important; }
   html, body {
@@ -2066,15 +2066,9 @@ svg.icon ellipse {
   }
   .app { display: flex !important; flex-direction: column !important; }
   .sidebar { display: none !important; }
-  .topbar { padding: 0 10px; gap: 8px; height: 60px; width: 100% !important; max-width: 100vw !important; box-sizing: border-box !important; }
+  .topbar { padding: 0 12px; gap: 8px; height: 60px; width: 100% !important; max-width: 100vw !important; box-sizing: border-box !important; justify-content: space-between; }
   .topbar .search {
-    display: flex !important;
-    flex: 1 1 auto !important;
-    min-width: 90px !important;
-    height: 36px !important;
-    padding: 0 10px !important;
-    gap: 6px !important;
-    border-radius: 10px !important;
+    display: none !important;
   }
   .topbar .search input {
     font-size: 12px !important;
@@ -2094,6 +2088,19 @@ svg.icon ellipse {
   .user-chip > div.hide-m { display: none; }
   .content { padding: 12px 14px 120px !important; width: 100% !important; max-width: 100vw !important; box-sizing: border-box !important; }
   .card { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .card .row,
+  .card .row-between,
+  .page-head .row,
+  .page-head .actions {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+  .card .select,
+  .card .input,
+  .card .input-search {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
   .page-head h1 { font-size: 21px; }
   .g-2, .g-3 { grid-template-columns: 1fr; }
   .g-4, .g-5, .g-6 { grid-template-columns: 1fr; }
@@ -2821,7 +2828,7 @@ body {
   box-shadow: 0 0 10px 3px rgba(193, 232, 255, 0.9), 0 0 22px 6px rgba(193, 232, 255, 0.4);
 }
 
-/* Outer orbit carrying the 4 department badges (badges stay upright) */
+/* Outer orbit carrying the 5 department badges (CS, AI, IS, IT, MM — stay upright) */
 .badge-orbit {
   position: absolute;
   inset: -34px;
@@ -3587,22 +3594,39 @@ body {
 [data-theme="dark"] :focus-visible,
 .dark :focus-visible { outline-color: #00e5ff; }
 
-.content::-webkit-scrollbar,
+/* Hide vertical page & sidebar scrollbars on the right while preserving full scrolling */
+html,
+body,
+#root,
+.app,
+.main,
+.content,
+.sb-nav,
+.mobile-nav-scroll {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#root::-webkit-scrollbar,
+.app::-webkit-scrollbar,
 .main::-webkit-scrollbar,
-.table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
-.content::-webkit-scrollbar-thumb,
-.main::-webkit-scrollbar-thumb,
+.content::-webkit-scrollbar,
+.sb-nav::-webkit-scrollbar,
+.mobile-nav-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
 .table-wrap::-webkit-scrollbar-thumb {
   background: rgba(84, 131, 179, 0.35);
   border-radius: 99px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-[data-theme="dark"] .content::-webkit-scrollbar-thumb,
-[data-theme="dark"] .main::-webkit-scrollbar-thumb,
 [data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb,
-.dark .content::-webkit-scrollbar-thumb,
-.dark .main::-webkit-scrollbar-thumb,
 .dark .table-wrap::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); background-clip: padding-box; }
 
 @media (prefers-reduced-motion: reduce) {

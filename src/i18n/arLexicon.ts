@@ -912,6 +912,7 @@ export const PHRASE_REPLACEMENTS: [RegExp, string][] = [
  */
 export const WORD_LEXICON: Record<string, string> = {
   // Academic Core
+  multimedia: 'الوسائط المتعددة',
   student: 'طالب',
   students: 'طلاب',
   course: 'مقرر',

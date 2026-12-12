@@ -58,7 +58,7 @@ export const AdminServiceRequests: React.FC = () => {
       {/* Filter Tabs */}
       <div className="card p-4 mb-5">
         <div className="row-between wrap gap-2">
-          <div className="row gap-2">
+          <div className="row wrap gap-2">
             {['All', 'Pending', 'In Progress', 'Resolved', 'Rejected'].map(s => (
               <button
                 key={s}
@@ -174,7 +174,7 @@ export const AdminServiceRequests: React.FC = () => {
 
               <div className="form-group mb-4">
                 <label className="form-label">Set Lifecycle Status</label>
-                <div className="row gap-2">
+                <div className="row wrap gap-2">
                   {(['In Progress', 'Resolved', 'Rejected'] as const).map(act => (
                     <button
                       key={act}

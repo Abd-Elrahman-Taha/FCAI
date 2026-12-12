@@ -315,6 +315,23 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
               </div>
             </div>
 
+            {/* Enter Portal Primary Action inside Mobile Sidebar */}
+            <a
+              href={`#/${role}/dashboard`}
+              onClick={closeMobileMenu}
+              className="mt-3 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer"
+              style={{
+                background: 'linear-gradient(135deg, #38bdf8, #0284c7)',
+                color: '#020b17',
+                textDecoration: 'none',
+                boxShadow: '0 4px 14px rgba(56, 189, 248, 0.3)',
+              }}
+            >
+              <Icon name="dashboard" size="sm" />
+              <span>Enter Portal</span>
+              <Icon name="arrowRight" size="sm" />
+            </a>
+
             {/* Dedicated Action Row - Eliminates any text collision or overlap */}
             <div
               className="row-between align-center mt-3 pt-2.5"
@@ -395,8 +412,11 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
         </div>
 
         {/* Language Dropdown Row */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-          <span className="text-xs font-bold text-slate-700 dark:text-slate-200" data-no-translate="true">
+        <div
+          className="relative z-30 flex items-center justify-between px-4 py-3"
+          style={{ borderBottom: '1px solid rgba(193, 232, 255, 0.14)' }}
+        >
+          <span className="text-xs font-bold" style={{ color: '#e2e8f0' }} data-no-translate="true">
             {language === 'ar' ? 'اللغة' : 'Language'}
           </span>
           <LanguageDropdown />
