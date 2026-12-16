@@ -8,6 +8,7 @@ import { ScrollToTop } from '../../components/common/ScrollToTop';
 import { BottomNav } from '../../components/layout/BottomNav';
 import { MobileDrawer } from '../../components/layout/MobileDrawer';
 import { AmbientMotionAura } from '../../components/common/AmbientMotionAura';
+import { getDepartmentCssVars } from '../../utils/departmentColors';
 
 export const HomePage: React.FC = () => {
   const { role, isAuthenticated } = useAuth();
@@ -18,7 +19,6 @@ export const HomePage: React.FC = () => {
       code: 'CS',
       name: 'Computer Science',
       icon: 'cpu',
-      color: '#0284c7',
       desc: 'Advanced algorithms, operating systems, distributed architectures, compiler design, and software engineering.',
       skills: ['Distributed Systems', 'POSIX Operating Systems', 'Algorithm Design', 'High-Performance Computing'],
       stats: '1,420 Students · 42 Credit Hours'
@@ -27,7 +27,6 @@ export const HomePage: React.FC = () => {
       code: 'AI',
       name: 'Artificial Intelligence',
       icon: 'sparkles',
-      color: '#38bdf8',
       desc: 'Machine learning, deep neural networks, computer vision, natural language processing, and autonomous robotics.',
       skills: ['Deep Learning', 'PyTorch & TensorFlow', 'Computer Vision', 'Reinforcement Learning'],
       stats: '1,150 Students · 45 Credit Hours'
@@ -36,7 +35,6 @@ export const HomePage: React.FC = () => {
       code: 'IS',
       name: 'Information Systems',
       icon: 'database',
-      color: '#5483B3',
       desc: 'Enterprise database engines, big data engineering, business intelligence, cloud warehouses, and ERP management.',
       skills: ['PostgreSQL & Oracle', 'Data Warehousing', 'Business Intelligence', 'Enterprise Architecture'],
       stats: '890 Students · 38 Credit Hours'
@@ -45,7 +43,6 @@ export const HomePage: React.FC = () => {
       code: 'IT',
       name: 'Information Technology',
       icon: 'shieldCheck',
-      color: '#d97706',
       desc: 'Network infrastructure, cybersecurity protocols, ethical hacking, cloud microservices, and IoT sensory systems.',
       skills: ['Network Security', 'Penetration Testing', 'Cloud Infrastructure', 'Cyber Defense'],
       stats: '780 Students · 40 Credit Hours'
@@ -217,16 +214,17 @@ export const HomePage: React.FC = () => {
               {/* Outer orbit with the 5 departments (always kept in English: CS, AI, IS, IT, MM) */}
               <div className="badge-orbit" data-no-translate="true">
                 {[
-                  { code: 'CS', label: 'Computer Science', color: '#0284c7', pos: { top: '0%', left: '50%' } },
-                  { code: 'AI', label: 'Artificial Intelligence', color: '#38bdf8', pos: { top: '34.55%', left: '97.55%' } },
-                  { code: 'IS', label: 'Information Systems', color: '#5483B3', pos: { top: '90.45%', left: '79.39%' } },
-                  { code: 'IT', label: 'Information Technology', color: '#7DA0CA', pos: { top: '90.45%', left: '20.61%' } },
-                  { code: 'MM', label: 'Multimedia', color: '#a855f7', pos: { top: '34.55%', left: '2.45%' } }
+                  { code: 'CS', label: 'Computer Science', pos: { top: '0%', left: '50%' } },
+                  { code: 'AI', label: 'Artificial Intelligence', pos: { top: '34.55%', left: '97.55%' } },
+                  { code: 'IS', label: 'Information Systems', pos: { top: '90.45%', left: '79.39%' } },
+                  { code: 'IT', label: 'Information Technology', pos: { top: '90.45%', left: '20.61%' } },
+                  { code: 'MM', label: 'Multimedia', pos: { top: '34.55%', left: '2.45%' } }
                 ].map(b => (
                   <div key={b.code} className="badge-orbit-item" style={b.pos} data-no-translate="true" title={b.label}>
                     <span
+                      className="dept-neon-orbit"
                       data-no-translate="true"
-                      style={{ color: b.color, border: `1.5px solid ${b.color}88`, boxShadow: `0 0 18px ${b.color}45` }}
+                      style={getDepartmentCssVars(b.code)}
                     >
                       {b.code}
                     </span>
@@ -419,16 +417,15 @@ export const HomePage: React.FC = () => {
                 className="group relative rounded-2xl p-6 glass-panel transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div 
-                      className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md"
-                      style={{ background: `${dept.color}15`, border: `1.5px solid ${dept.color}40`, color: dept.color }}
+                  <div className="flex items-center justify-between mb-4" style={getDepartmentCssVars(dept.code)}>
+                    <div
+                      className="w-12 h-12 rounded-xl flex items-center justify-center dept-neon-icon"
                     >
                       <Icon name={dept.icon} size="lg" />
                     </div>
-                    <span 
-                      className="font-mono text-sm font-black px-2.5 py-1 rounded-lg"
-                      style={{ background: `${dept.color}15`, color: dept.color, border: `1px solid ${dept.color}35` }}
+                    <span
+                      className="dept-neon-badge dept-neon-code dept-neon-sm"
+                      data-no-translate="true"
                     >
                       {dept.code}
                     </span>
@@ -441,10 +438,10 @@ export const HomePage: React.FC = () => {
                     {dept.desc}
                   </p>
 
-                  <div className="space-y-1.5 mb-6">
+                  <div className="space-y-1.5 mb-6" style={getDepartmentCssVars(dept.code)}>
                     {dept.skills.map((s, i) => (
                       <div key={i} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: dept.color }} />
+                        <span className="dept-neon-dot" />
                         <span>{s}</span>
                       </div>
                     ))}

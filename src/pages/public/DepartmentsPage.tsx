@@ -18,6 +18,7 @@ import { ScrollToTop } from '../../components/common/ScrollToTop';
 import { Icon } from '../../components/icons/Icon';
 import { useAuth } from '../../context/AuthContext';
 import { pickLocalized } from '../../i18n/localize';
+import { getDepartmentCssVars } from '../../utils/departmentColors';
 
 export const DepartmentsPage: React.FC = () => {
   const { isAuthenticated, role, language } = useAuth();
@@ -126,12 +127,12 @@ export const DepartmentsPage: React.FC = () => {
                     key={d.id}
                     type="button"
                     onClick={() => handleSelect(d.id)}
-                    className={`px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all cursor-pointer ${
-                      isCurrent
-                        ? 'cta-primary scale-105 shadow-lg'
-                        : 'bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white border border-slate-300 dark:border-cyan-500/25 hover:border-cyan-400/50'
+                    style={getDepartmentCssVars(d)}
+                    className={`px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all cursor-pointer dept-neon-btn ${
+                      isCurrent ? 'is-active scale-105' : ''
                     }`}
                   >
+                    {!isCurrent && <span className="dept-neon-dot" aria-hidden="true" />}
                     <Icon name="building" size="sm" />
                     <span>{d.code || `#${d.id}`} · {pickLocalized(d.nameEn, d.nameAr, language)}</span>
                   </button>
@@ -154,7 +155,11 @@ export const DepartmentsPage: React.FC = () => {
             >
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-cyan-500/20">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-[#38bdf8] flex items-center justify-center text-[#021024] shadow-lg font-black text-xl">
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl dept-neon-tile"
+                    style={getDepartmentCssVars(selectedDetail ?? activeLookup)}
+                    data-no-translate="true"
+                  >
                     {selectedDetail?.code || activeLookup.code || 'DEPT'}
                   </div>
                   <div>

@@ -4519,6 +4519,147 @@ html[lang="ar"] body {
   }
 }
 
+/* =========================================================
+   NEON DEPARTMENT BADGE COLOR SYSTEM
+   CS: Neon Green · IS: Neon Purple · MM: Neon Orange ·
+   IT: Neon Red · AI: Neon Blue (+ unique neon per dept)
+   ========================================================= */
+.dept-neon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  max-width: 100%;
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.11);
+  color: var(--dept-ink-light, #0077cc);
+  border: 1.5px solid rgba(var(--dept-rgb, 0, 191, 255), 0.65);
+  box-shadow:
+    0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.25),
+    inset 0 0 8px rgba(var(--dept-rgb, 0, 191, 255), 0.08);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="dark"] .dept-neon-badge,
+.dark .dept-neon-badge {
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.14);
+  color: var(--dept-neon, #00bfff);
+  border-color: rgba(var(--dept-rgb, 0, 191, 255), 0.78);
+  box-shadow:
+    0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.45),
+    0 0 28px rgba(var(--dept-rgb, 0, 191, 255), 0.18),
+    inset 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.14);
+  text-shadow: 0 0 8px rgba(var(--dept-rgb, 0, 191, 255), 0.65);
+}
+
+.dept-neon-sm {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.dept-neon-code {
+  border-radius: 8px;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.dept-neon-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--dept-neon, #00bfff);
+  box-shadow:
+    0 0 6px var(--dept-neon, #00bfff),
+    0 0 12px rgba(var(--dept-rgb, 0, 191, 255), 0.85);
+}
+
+/* Neon department icon tile (HomePage cards) */
+.dept-neon-icon {
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.12);
+  color: var(--dept-ink-light, #0077cc);
+  border: 1.5px solid rgba(var(--dept-rgb, 0, 191, 255), 0.62);
+  box-shadow:
+    0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.25),
+    inset 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.08);
+}
+
+[data-theme="dark"] .dept-neon-icon,
+.dark .dept-neon-icon {
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.14);
+  color: var(--dept-neon, #00bfff);
+  border-color: rgba(var(--dept-rgb, 0, 191, 255), 0.78);
+  box-shadow:
+    0 0 18px rgba(var(--dept-rgb, 0, 191, 255), 0.48),
+    inset 0 0 12px rgba(var(--dept-rgb, 0, 191, 255), 0.14);
+}
+
+/* Solid neon department code tile (DepartmentsPage detail badge) */
+.dept-neon-tile {
+  background: var(--dept-neon, #00bfff);
+  color: var(--dept-on-neon, #021024);
+  border: 1.5px solid var(--dept-neon, #00bfff);
+  box-shadow:
+    0 0 18px rgba(var(--dept-rgb, 0, 191, 255), 0.68),
+    0 0 36px rgba(var(--dept-rgb, 0, 191, 255), 0.32);
+}
+
+/* Neon department selector badge button (DepartmentsPage) */
+.dept-neon-btn {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--dept-ink-light, #0077cc);
+  border: 1.5px solid rgba(var(--dept-rgb, 0, 191, 255), 0.5);
+  box-shadow: 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.16);
+}
+
+.dept-neon-btn:hover {
+  border-color: var(--dept-neon, #00bfff);
+  box-shadow: 0 0 18px rgba(var(--dept-rgb, 0, 191, 255), 0.38);
+}
+
+[data-theme="dark"] .dept-neon-btn,
+.dark .dept-neon-btn {
+  background: rgba(6, 18, 38, 0.86);
+  color: var(--dept-neon, #00bfff);
+  border-color: rgba(var(--dept-rgb, 0, 191, 255), 0.55);
+  box-shadow: 0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.26);
+  text-shadow: 0 0 8px rgba(var(--dept-rgb, 0, 191, 255), 0.5);
+}
+
+[data-theme="dark"] .dept-neon-btn:hover,
+.dark .dept-neon-btn:hover {
+  border-color: var(--dept-neon, #00bfff);
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.16);
+  box-shadow: 0 0 22px rgba(var(--dept-rgb, 0, 191, 255), 0.52);
+}
+
+.dept-neon-btn.is-active,
+[data-theme="dark"] .dept-neon-btn.is-active,
+.dark .dept-neon-btn.is-active {
+  background: var(--dept-neon, #00bfff);
+  color: var(--dept-on-neon, #021024);
+  border-color: var(--dept-neon, #00bfff);
+  box-shadow:
+    0 0 20px rgba(var(--dept-rgb, 0, 191, 255), 0.72),
+    0 0 40px rgba(var(--dept-rgb, 0, 191, 255), 0.35);
+  text-shadow: none;
+}
+
+/* Neon orbit badge glow (HomePage 3D neural core orbit) */
+.badge-orbit-item > span.dept-neon-orbit {
+  color: var(--dept-neon, #00bfff);
+  border: 1.5px solid var(--dept-neon, #00bfff);
+  box-shadow:
+    0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.78),
+    0 0 28px rgba(var(--dept-rgb, 0, 191, 255), 0.42),
+    inset 0 0 12px rgba(var(--dept-rgb, 0, 191, 255), 0.26);
+  text-shadow: 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.95);
+}
+
+
 
 
 
