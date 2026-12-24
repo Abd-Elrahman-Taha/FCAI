@@ -6553,22 +6553,15 @@ select optgroup {
     filter: none !important;
   }
 
-  /* 5. Pause continuous decorative idle animations on phones to keep CPU/GPU cool & scrolling silky */
+  /* 5. Pause non-hero decorative idle animations on phones (keep the Home 3D Neural Core moving like desktop) */
   .animate-ping,
   .animate-pulse,
-  .animate-float,
+  .animate-float:not(.core-stage),
   .animate-float-slow,
   .animate-float-delayed,
   .animate-pulse-glow,
   .dot-live,
   .portal-hero-pulse,
-  .core-3d,
-  .core-globe,
-  .core-orbit,
-  .core-sphere,
-  .core-spark,
-  .badge-orbit,
-  .badge-orbit-item > span,
   .btn-shine::after {
     animation: none !important;
   }
