@@ -1,8 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
 import { LanguageDropdown } from '../common/LanguageDropdown';
 import { pickLocalized } from '../../i18n/localize';
+
+interface PopoverCoords {
+  top: number;
+  right: number;
+}
 
 export const Topbar: React.FC = () => {
   const {
@@ -24,27 +30,69 @@ export const Topbar: React.FC = () => {
     toggleTheme
   } = useAuth();
 
-
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [notifCoords, setNotifCoords] = useState<PopoverCoords>({ top: 72, right: 24 });
+  const [userCoords, setUserCoords] = useState<PopoverCoords>({ top: 72, right: 24 });
 
-  const notifRef = useRef<HTMLDivElement>(null);
-  const userRef = useRef<HTMLDivElement>(null);
+  const notifTriggerRef = useRef<HTMLDivElement>(null);
+  const notifPortalRef = useRef<HTMLDivElement>(null);
+  const userTriggerRef = useRef<HTMLDivElement>(null);
+  const userPortalRef = useRef<HTMLDivElement>(null);
 
-  // Close popovers on click outside
+  const computeCoords = useCallback((el: HTMLElement | null): PopoverCoords => {
+    if (!el) return { top: 72, right: 16 };
+    const rect = el.getBoundingClientRect();
+    const right = Math.max(12, Math.round(window.innerWidth - rect.right));
+    const top = Math.round(rect.bottom + 8);
+    return { top, right };
+  }, []);
+
+  // Keep portaled popover anchored cleanly on resize or scroll
   useEffect(() => {
+    if (!isNotifOpen && !isUserMenuOpen) return;
+    const sync = () => {
+      if (isNotifOpen) setNotifCoords(computeCoords(notifTriggerRef.current));
+      if (isUserMenuOpen) setUserCoords(computeCoords(userTriggerRef.current));
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    window.addEventListener('scroll', sync, true);
+    return () => {
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('scroll', sync, true);
+    };
+  }, [isNotifOpen, isUserMenuOpen, computeCoords]);
+
+  // Close popovers on click outside or Escape
+  useEffect(() => {
+    if (!isNotifOpen && !isUserMenuOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inNotif =
+        notifTriggerRef.current?.contains(target) ||
+        notifPortalRef.current?.contains(target);
+      const inUser =
+        userTriggerRef.current?.contains(target) ||
+        userPortalRef.current?.contains(target);
+
+      if (isNotifOpen && !inNotif) setIsNotifOpen(false);
+      if (isUserMenuOpen && !inUser) setIsUserMenuOpen(false);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
         setIsNotifOpen(false);
-      }
-      if (userRef.current && !userRef.current.contains(e.target as Node)) {
         setIsUserMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isNotifOpen, isUserMenuOpen]);
 
   const displayName = pickLocalized(profile?.fullNameEn || currentUser?.name, profile?.fullNameAr, language);
 
@@ -53,16 +101,13 @@ export const Topbar: React.FC = () => {
       {/* Desktop sidebar toggle - Big screens only */}
       <button
         type="button"
-        className="hidden lg:inline-grid hover:border-cyan-400/50 transition-all text-decoration-none group cursor-pointer"
+        className="icon-btn hidden lg:inline-grid hover:border-cyan-400/50 transition-all text-decoration-none group cursor-pointer"
         onClick={toggleSidebar}
         aria-label="Toggle sidebar"
         title="Toggle sidebar"
       >
         <Icon name="sidebar" />
       </button>
-
-      {/* Desktop Brand Pill on Big Screens — ONLY appears when sidebar is collapsed (closed) */}
-    
 
       {/* Brand Identity in Topbar:
           - Small screens (< 1024px): Shows Logo + "FCAI BSU"
@@ -106,11 +151,11 @@ export const Topbar: React.FC = () => {
         {/* Quick Home Landing Link */}
         <a
           href="#/home"
-          className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-white hover:text-white dark:hover:text-cyan-300 bg-slate-100 dark:bg-slate-900/60 hover:bg-slate-200 dark:hover:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 transition-all mr-1"
+          className="btn-secondary hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all mr-1"
           title="Return to Home Landing Page"
         >
-          <Icon name="home" size="sm" className="text-black dark:text-white" />
-          <span className="text-black dark:text-white">Home</span>
+          <Icon name="home" size="sm" />
+          <span>Home</span>
         </a>
 
         {/* Language Switcher Dropdown (English / العربية) — hidden on small screens (lives in MobileDrawer) */}
@@ -129,13 +174,18 @@ export const Topbar: React.FC = () => {
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} size="md" />
         </button>
 
-        {/* Notifications Popover — hidden on small screens (accessible inside MobileDrawer) */}
-        <div className="hidden md:block" style={{ position: 'relative' }} ref={notifRef}>
+        {/* Notifications Popover Trigger — hidden on small screens (accessible inside MobileDrawer) */}
+        <div className="hidden md:block" style={{ position: 'relative' }} ref={notifTriggerRef}>
           <button
             type="button"
             className="icon-btn"
-            onClick={() => setIsNotifOpen(prev => !prev)}
+            onClick={() => {
+              setIsUserMenuOpen(false);
+              setNotifCoords(computeCoords(notifTriggerRef.current));
+              setIsNotifOpen(prev => !prev);
+            }}
             aria-label="Notifications"
+            aria-expanded={isNotifOpen}
             title="Notifications"
           >
             <Icon name="bell" />
@@ -144,9 +194,19 @@ export const Topbar: React.FC = () => {
             )}
           </button>
 
-
-          {isNotifOpen && (
-            <div className="popover" style={{ width: '380px' }}>
+          {isNotifOpen && createPortal(
+            <div
+              ref={notifPortalRef}
+              className="popover portal-popover notif-portal-popover"
+              style={{
+                position: 'fixed',
+                top: `${notifCoords.top}px`,
+                right: `${notifCoords.right}px`,
+                left: 'auto',
+                width: 'min(388px, calc(100vw - 24px))',
+                zIndex: 1250,
+              }}
+            >
               <div className="row-between" style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
                 <div className="row gap-2">
                   <b style={{ fontSize: '14px' }}>Notifications</b>
@@ -187,7 +247,7 @@ export const Topbar: React.FC = () => {
                 ))}
               </div>
 
-              <div style={{ padding: '10px 14px', textAlign: 'center', borderTop: '1px solid var(--border)', background: 'var(--surface-2)' }}>
+              <div className="portal-popover-foot" style={{ padding: '10px 14px', textAlign: 'center', borderTop: '1px solid var(--border)' }}>
                 <a
                   className="card-link"
                   href={`#/${role}/notifications`}
@@ -196,20 +256,25 @@ export const Topbar: React.FC = () => {
                   View all alerts in Center <Icon name="arrowRight" size="sm" />
                 </a>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </div>
-
 
         {/* User Avatar Menu or Sign In Button */}
         {isAuthenticated ? (
           <>
-            <div style={{ position: 'relative' }} ref={userRef}>
+            <div style={{ position: 'relative' }} ref={userTriggerRef}>
               <button
                 type="button"
                 className="user-chip"
-                onClick={() => setIsUserMenuOpen(prev => !prev)}
+                onClick={() => {
+                  setIsNotifOpen(false);
+                  setUserCoords(computeCoords(userTriggerRef.current));
+                  setIsUserMenuOpen(prev => !prev);
+                }}
                 aria-label="User account menu"
+                aria-expanded={isUserMenuOpen}
               >
                 <div className="avatar">{currentUser?.short || 'U'}</div>
                 <div className="hide-m">
@@ -219,8 +284,19 @@ export const Topbar: React.FC = () => {
                 <Icon name="chevronDown" size="sm" className="hide-m muted" />
               </button>
 
-              {isUserMenuOpen && (
-                <div className="popover menu user-menu-popover">
+              {isUserMenuOpen && createPortal(
+                <div
+                  ref={userPortalRef}
+                  className="popover menu user-menu-popover portal-popover"
+                  style={{
+                    position: 'fixed',
+                    top: `${userCoords.top}px`,
+                    right: `${userCoords.right}px`,
+                    left: 'auto',
+                    width: 'min(268px, calc(100vw - 24px))',
+                    zIndex: 1250,
+                  }}
+                >
                   <div style={{ padding: '10px 12px 12px', borderBottom: '1px solid var(--border)', marginBottom: '6px' }}>
                     <b style={{ fontSize: '13.5px', display: 'block' }}>{displayName}</b>
                     <span className="text-xs muted" style={{ display: 'block' }}>{currentUser?.meta}</span>
@@ -272,7 +348,8 @@ export const Topbar: React.FC = () => {
                   >
                     <Icon name="logout" size="sm" /> Sign out
                   </button>
-                </div>
+                </div>,
+                document.body
               )}
             </div>
 
@@ -311,9 +388,6 @@ export const Topbar: React.FC = () => {
             </div>
           </>
         )}
-
-        {/* Mobile & Tablet hamburger menu toggle — Positioned on the FAR RIGHT */}
-       
       </div>
     </header>
   );

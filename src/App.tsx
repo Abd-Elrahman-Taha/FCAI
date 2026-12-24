@@ -221,6 +221,24 @@ const RouterView: React.FC = () => {
   const isPublic = isPublicRoute(cleanPath);
   const isFirstLoginRoute = cleanPath === 'first-login' || cleanPath === 'screen/2';
 
+  // Always start at the top of the page whenever navigating between routes
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      document.querySelectorAll('.main, .content, #content, #root, .app').forEach(el => {
+        el.scrollTop = 0;
+      });
+    };
+    resetScroll();
+    const rafId = window.requestAnimationFrame(resetScroll);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [cleanPath]);
+
   const handleLoginNavigation = (result: { routeRole: Role; requiresPasswordChange: boolean }) => {
     if (result.requiresPasswordChange) {
       window.location.hash = '#/first-login';

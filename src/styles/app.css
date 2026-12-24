@@ -2242,14 +2242,14 @@ svg.icon ellipse {
   .toasts { right: 14px; left: 14px; bottom: 84px; }
   .steps { overflow-x: auto; }
   .step { min-width: 90px; }
-  .popover {
-    position: fixed;
-    left: 10px;
-    right: 10px;
-    top: 66px;
+  .popover:not(.lang-dropdown-menu) {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: 66px !important;
     width: auto !important;
     max-width: none !important;
-    max-height: calc(100vh - 80px);
+    max-height: calc(100vh - 84px);
     overflow-y: auto;
   }
 }
@@ -4360,19 +4360,11 @@ select optgroup {
 }
 
 .lang-dropdown-menu {
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
-  right: 0 !important;
-  left: auto !important;
-  width: 172px !important;
+  position: fixed;
+  width: 176px;
   min-width: 160px;
   padding: 6px !important;
-  z-index: 120;
-}
-
-.lang-dropdown-menu.align-start {
-  left: 0 !important;
-  right: auto !important;
+  z-index: 1350;
 }
 
 .lang-dropdown-option {
@@ -5034,34 +5026,244 @@ html.dark,
   border-top: 1px solid rgba(193, 232, 255, 0.20) !important;
 }
 
-.mobile-drawer-content {
-  background: linear-gradient(
-    180deg,
-    rgba(3, 18, 44, 0.74) 0%,
-    rgba(6, 34, 78, 0.66) 55%,
-    rgba(2, 14, 34, 0.78) 100%
-  ) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
-  backdrop-filter: blur(32px) saturate(195%) !important;
-  border-right: 1px solid rgba(193, 232, 255, 0.28) !important;
+/* Mobile Drawer, Bottom Dock & Phone Liquid Glass (Light & Dark Modes) */
+.mobile-drawer-overlay {
+  background: rgba(15, 35, 70, 0.22) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
-.mobile-user-card {
-  background: rgba(193, 232, 255, 0.10) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
-  backdrop-filter: blur(16px) saturate(175%) !important;
-  border: 1px solid rgba(193, 232, 255, 0.28) !important;
-}
-.mobile-drawer-foot {
-  background: rgba(2, 14, 34, 0.56) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
-  backdrop-filter: blur(16px) saturate(175%) !important;
+[data-theme="dark"] .mobile-drawer-overlay,
+.dark .mobile-drawer-overlay {
+  background: rgba(1, 5, 14, 0.42) !important;
 }
 
+.mobile-drawer-content {
+  background: linear-gradient(
+    165deg,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.34)) 0%,
+    rgb(232 245 255 / calc(var(--glass-alpha) + 0.24)) 55%,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.30)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 16px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 16px)) saturate(195%) !important;
+  color: #021024 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.90),
+    16px 0 48px -10px rgba(5, 38, 89, 0.28) !important;
+}
+[data-theme="dark"] .mobile-drawer-content,
+.dark .mobile-drawer-content {
+  background: linear-gradient(
+    165deg,
+    rgb(16 42 84 / calc(var(--glass-alpha) + 0.16)) 0%,
+    rgb(6 18 42 / calc(var(--glass-alpha) + 0.20)) 55%,
+    rgb(2 10 26 / calc(var(--glass-alpha) + 0.26)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 18px)) saturate(200%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 18px)) saturate(200%) !important;
+  color: #f8fafc !important;
+  border-right: 1px solid rgba(193, 232, 255, 0.30) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.14),
+    16px 0 54px -8px rgba(0, 0, 0, 0.78) !important;
+}
+
+.mobile-drawer-head {
+  background: rgb(255 255 255 / calc(var(--glass-alpha) * 0.7)) !important;
+  border-bottom: 1px solid rgba(84, 131, 179, 0.20) !important;
+}
+[data-theme="dark"] .mobile-drawer-head,
+.dark .mobile-drawer-head {
+  background: rgba(193, 232, 255, 0.06) !important;
+  border-bottom: 1px solid rgba(193, 232, 255, 0.16) !important;
+}
+
+.mobile-drawer-brand-title {
+  color: #021024 !important;
+}
+.mobile-drawer-brand-sub {
+  color: #3b5578 !important;
+}
+[data-theme="dark"] .mobile-drawer-brand-title,
+.dark .mobile-drawer-brand-title {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .mobile-drawer-brand-sub,
+.dark .mobile-drawer-brand-sub {
+  color: #a6c4e4 !important;
+}
+
+.mobile-user-card,
+.mobile-theme-row {
+  background: rgb(255 255 255 / calc(var(--glass-alpha) + 0.16)) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+  backdrop-filter: blur(16px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  color: #021024 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 6px 20px -6px rgba(5, 38, 89, 0.12) !important;
+}
+[data-theme="dark"] .mobile-user-card,
+[data-theme="dark"] .mobile-theme-row,
+.dark .mobile-user-card,
+.dark .mobile-theme-row {
+  background: rgb(193 232 255 / calc(var(--glass-alpha) * 0.45)) !important;
+  border: 1px solid rgba(193, 232, 255, 0.24) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -6px rgba(0, 0, 0, 0.48) !important;
+}
+
+.mobile-lang-row {
+  border-bottom: 1px solid rgba(84, 131, 179, 0.18) !important;
+}
+[data-theme="dark"] .mobile-lang-row,
+.dark .mobile-lang-row {
+  border-bottom: 1px solid rgba(193, 232, 255, 0.16) !important;
+}
+
+.mobile-group-title {
+  color: #355784 !important;
+}
+[data-theme="dark"] .mobile-group-title,
+.dark .mobile-group-title {
+  color: #7dd3fc !important;
+}
+
+.mobile-nav-item {
+  color: #0b2244 !important;
+  border: 1px solid transparent !important;
+}
+.mobile-nav-item:hover,
+.mobile-nav-item:active {
+  background: rgb(255 255 255 / calc(var(--glass-alpha) + 0.18)) !important;
+  border-color: rgba(255, 255, 255, 0.76) !important;
+  color: #021024 !important;
+}
+.mobile-nav-item.active {
+  background: linear-gradient(135deg, rgba(5, 38, 89, 0.14) 0%, rgba(56, 189, 248, 0.20) 100%) !important;
+  border-color: rgba(14, 165, 233, 0.42) !important;
+  color: #052659 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.mobile-nav-item.active .icon {
+  color: #0284c7 !important;
+  filter: none !important;
+}
+.mobile-nav-item .sb-live-tag {
+  color: #15803d !important;
+}
+
+[data-theme="dark"] .mobile-nav-item,
+.dark .mobile-nav-item {
+  color: #dbeafe !important;
+}
+[data-theme="dark"] .mobile-nav-item:hover,
+[data-theme="dark"] .mobile-nav-item:active,
+.dark .mobile-nav-item:hover,
+.dark .mobile-nav-item:active {
+  background: rgba(193, 232, 255, 0.12) !important;
+  border-color: rgba(193, 232, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .mobile-nav-item.active,
+.dark .mobile-nav-item.active {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.24) 0%, rgba(193, 232, 255, 0.12) 100%) !important;
+  border-color: rgba(193, 232, 255, 0.42) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+[data-theme="dark"] .mobile-nav-item.active .icon,
+.dark .mobile-nav-item.active .icon {
+  color: #38bdf8 !important;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)) !important;
+}
+[data-theme="dark"] .mobile-nav-item .sb-live-tag,
+.dark .mobile-nav-item .sb-live-tag {
+  color: #4ade80 !important;
+}
+
+.mobile-drawer-foot {
+  background: rgb(255 255 255 / calc(var(--glass-alpha) + 0.12)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  border-top: 1px solid rgba(84, 131, 179, 0.20) !important;
+}
+[data-theme="dark"] .mobile-drawer-foot,
+.dark .mobile-drawer-foot {
+  background: rgb(4 16 38 / calc(var(--glass-alpha) + 0.20)) !important;
+  border-top: 1px solid rgba(193, 232, 255, 0.18) !important;
+}
+
+/* Mobile Floating Frosted Glass Bottom Dock (Light & Dark Modes) */
 .bottom-nav {
-  background: rgba(4, 18, 44, 0.62) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
-  backdrop-filter: blur(32px) saturate(195%) !important;
+  background: rgb(255 255 255 / calc(var(--glass-alpha) + 0.24)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 14px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 14px)) saturate(195%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 -10px 30px -8px rgba(5, 38, 89, 0.18) !important;
+}
+.bottom-nav-btn {
+  color: #334e73 !important;
+}
+.bottom-nav-btn:hover {
+  color: #021024 !important;
+}
+.bottom-nav-btn.active {
+  color: #052659 !important;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.18) 0%, rgba(255, 255, 255, 0.42) 100%) !important;
+  border-color: rgba(14, 165, 233, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 14px rgba(14, 165, 233, 0.18) !important;
+}
+.bottom-nav-btn.active .icon {
+  color: #0284c7 !important;
+  filter: none !important;
+}
+
+[data-theme="dark"] .bottom-nav,
+.dark .bottom-nav {
+  background: rgb(4 16 38 / calc(var(--glass-alpha) + 0.22)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 16px)) saturate(200%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 16px)) saturate(200%) !important;
   border-top: 1px solid rgba(193, 232, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 -12px 34px -6px rgba(0, 0, 0, 0.72) !important;
+}
+[data-theme="dark"] .bottom-nav-btn,
+.dark .bottom-nav-btn {
+  color: #9ec0e0 !important;
+}
+[data-theme="dark"] .bottom-nav-btn:hover,
+.dark .bottom-nav-btn:hover {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .bottom-nav-btn.active,
+.dark .bottom-nav-btn.active {
+  color: #ffffff !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(193, 232, 255, 0.10) 100%) !important;
+  border-color: rgba(193, 232, 255, 0.38) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 0 16px rgba(56, 189, 248, 0.22) !important;
+}
+[data-theme="dark"] .bottom-nav-btn.active .icon,
+.dark .bottom-nav-btn.active .icon {
+  color: #38bdf8 !important;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9)) !important;
+}
+
+/* Portrait Phone Background Framing so the Glowing 3D Wave Sits Behind Mobile Glass Cards & Drawer */
+@media (max-width: 767px) {
+  .fcai-sculpture-img {
+    object-position: 62% center;
+  }
+  .mobile-close-btn {
+    color: #052659 !important;
+  }
+  [data-theme="dark"] .mobile-close-btn,
+  .dark .mobile-close-btn {
+    color: #C1E8FF !important;
+  }
 }
 
 /* 7. Deep Frosted Floating Modals, Drawers, Popovers, Dropdown Menus & Toasts (driven by --glass-alpha-modal) */
@@ -5659,6 +5861,111 @@ select optgroup {
   border: 1px solid rgba(193, 232, 255, 0.48) !important;
   color: #ffffff !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 16px -4px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* High-Readability Portaled Popovers (Notifications List, Profile Account Menu & Language Menu)
+   Rendered via React Portal onto document.body so backdrop-filter genuinely blurs the live page behind them! */
+.portal-popover {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(238, 247, 255, 0.78) 55%,
+    rgba(255, 255, 255, 0.82) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(200%) !important;
+  backdrop-filter: blur(36px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  color: #021024 !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.98),
+    0 24px 60px -12px rgba(5, 38, 89, 0.32),
+    0 6px 20px -4px rgba(5, 38, 89, 0.14) !important;
+}
+.portal-popover .notif {
+  border-bottom: 1px solid rgba(84, 131, 179, 0.16) !important;
+}
+.portal-popover .notif b,
+.portal-popover b {
+  color: #021024 !important;
+}
+.portal-popover .notif p,
+.portal-popover .menu a,
+.portal-popover .menu button,
+.portal-popover.menu a,
+.portal-popover.menu button {
+  color: #162c4d !important;
+}
+.portal-popover .notif time {
+  color: #4f6789 !important;
+}
+.portal-popover .notif.unread {
+  background: rgba(14, 165, 233, 0.10) !important;
+}
+.portal-popover .notif:hover {
+  background: rgba(14, 165, 233, 0.14) !important;
+}
+.portal-popover-foot {
+  background: rgba(235, 246, 255, 0.55) !important;
+}
+
+[data-theme="dark"] .portal-popover,
+.dark .portal-popover {
+  background: linear-gradient(
+    155deg,
+    rgba(12, 32, 68, 0.80) 0%,
+    rgba(6, 18, 42, 0.82) 55%,
+    rgba(3, 12, 30, 0.86) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(210%) !important;
+  backdrop-filter: blur(38px) saturate(210%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.34) !important;
+  color: #f8fafc !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.14),
+    0 28px 68px -12px rgba(0, 0, 0, 0.86),
+    0 0 32px rgba(56, 189, 248, 0.16) !important;
+}
+[data-theme="dark"] .portal-popover .notif,
+.dark .portal-popover .notif {
+  border-bottom: 1px solid rgba(193, 232, 255, 0.14) !important;
+}
+[data-theme="dark"] .portal-popover .notif b,
+[data-theme="dark"] .portal-popover b,
+.dark .portal-popover .notif b,
+.dark .portal-popover b {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .portal-popover .notif p,
+[data-theme="dark"] .portal-popover.menu a,
+[data-theme="dark"] .portal-popover.menu button,
+.dark .portal-popover .notif p,
+.dark .portal-popover.menu a,
+.dark .portal-popover.menu button {
+  color: #e2ecf8 !important;
+}
+[data-theme="dark"] .portal-popover .notif time,
+.dark .portal-popover .notif time {
+  color: #93b4d8 !important;
+}
+[data-theme="dark"] .portal-popover .notif.unread,
+.dark .portal-popover .notif.unread {
+  background: rgba(56, 189, 248, 0.12) !important;
+}
+[data-theme="dark"] .portal-popover .notif:hover,
+.dark .portal-popover .notif:hover {
+  background: rgba(56, 189, 248, 0.18) !important;
+}
+[data-theme="dark"] .portal-popover-foot,
+.dark .portal-popover-foot {
+  background: rgba(4, 14, 34, 0.55) !important;
+}
+[data-theme="dark"] .portal-popover.menu a:hover,
+[data-theme="dark"] .portal-popover.menu button:hover,
+.dark .portal-popover.menu a:hover,
+.dark .portal-popover.menu button:hover {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #ffffff !important;
 }
 
 /* Clean Print Override — Remove Aurora & Glass Blur when Printing Official Sheets */

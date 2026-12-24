@@ -240,8 +240,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
           <a href="#/home" onClick={closeMobileMenu} className="row gap-3 cursor-pointer" style={{ textDecoration: 'none' }} title="Go to FCAI BSU Home">
             <FCAILogo size={38} />
             <div>
-              <b style={{ color: '#fff', fontSize: '15px', display: 'block', lineHeight: 1.2 }}>FCAI BSU</b>
-              <span style={{ color: '#8fb0d6', fontSize: '11px' }}>Faculty of Computers &amp; AI</span>
+              <b className="mobile-drawer-brand-title" style={{ fontSize: '15px', display: 'block', lineHeight: 1.2 }}>FCAI BSU</b>
+              <span className="mobile-drawer-brand-sub" style={{ fontSize: '11px' }}>Faculty of Computers &amp; AI</span>
             </div>
           </a>
           <button
@@ -276,8 +276,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <strong
-                  style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700, display: 'block', lineHeight: 1.25 }}
-                  className="truncate"
+                  style={{ fontSize: '14px', fontWeight: 700, display: 'block', lineHeight: 1.25 }}
+                  className="mobile-drawer-brand-title truncate"
                 >
                   {pickLocalized(profile?.fullNameEn || currentUser?.name, profile?.fullNameAr, language) || 'Authenticated User'}
                 </strong>
@@ -319,13 +319,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
             <a
               href={`#/${role}/dashboard`}
               onClick={closeMobileMenu}
-              className="mt-3 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer"
-              style={{
-                background: 'linear-gradient(135deg, #38bdf8, #0284c7)',
-                color: '#020b17',
-                textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(56, 189, 248, 0.3)',
-              }}
+              className="btn btn-ice mt-3 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer"
+              style={{ textDecoration: 'none' }}
             >
               <Icon name="dashboard" size="sm" />
               <span>Enter Portal</span>
@@ -356,11 +351,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 type="button"
                 onClick={handleSignOut}
                 title="Sign Out of Session"
-                className="cursor-pointer"
+                className="signout-nav-btn cursor-pointer"
                 style={{
-                  background: 'rgba(239, 68, 68, 0.18)',
-                  color: '#fca5a5',
-                  border: '1px solid rgba(239, 68, 68, 0.45)',
                   fontSize: '11.5px',
                   fontWeight: 700,
                   height: '28px',
@@ -378,11 +370,11 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
             </div>
           </div>
         ) : (
-          <div className="mobile-user-card" style={{ background: '#071933', border: '1px solid rgba(56, 189, 248, 0.35)' }}>
+          <div className="mobile-user-card">
             <div className="row-between align-center gap-3">
               <div>
-                <b style={{ color: '#fff', fontSize: '13.5px', display: 'block' }}>Guest Visitor</b>
-                <span style={{ color: '#C1E8FF', fontSize: '11px' }}>Sign in to access your portal</span>
+                <b className="mobile-drawer-brand-title" style={{ fontSize: '13.5px', display: 'block' }}>Guest Visitor</b>
+                <span className="mobile-drawer-brand-sub" style={{ fontSize: '11px' }}>Sign in to access your portal</span>
               </div>
               <a
                 href="#/login"
@@ -412,11 +404,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
         </div>
 
         {/* Language Dropdown Row */}
-        <div
-          className="relative z-30 flex items-center justify-between px-4 py-3"
-          style={{ borderBottom: '1px solid rgba(193, 232, 255, 0.14)' }}
-        >
-          <span className="text-xs font-bold" style={{ color: '#e2e8f0' }} data-no-translate="true">
+        <div className="mobile-lang-row relative z-30 flex items-center justify-between px-4 py-3">
+          <span className="mobile-drawer-brand-title text-xs font-bold" data-no-translate="true">
             {language === 'ar' ? 'اللغة' : 'Language'}
           </span>
           <LanguageDropdown />

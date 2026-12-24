@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { Language } from '../../i18n/languageStore';
 import { Icon } from '../icons/Icon';
@@ -22,14 +23,47 @@ export interface LanguageDropdownProps {
 export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end' }) => {
   const { language, setLanguage } = useAuth();
   const [open, setOpen] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const selected = LANGUAGE_OPTIONS.find(o => o.code === language) ?? LANGUAGE_OPTIONS[0];
 
+  const updateMenuPosition = useCallback(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const top = Math.round(rect.bottom + 6);
+    if (align === 'start') {
+      setMenuStyle({
+        position: 'fixed',
+        top: `${top}px`,
+        left: `${Math.max(10, Math.round(rect.left))}px`,
+        right: 'auto',
+        width: '176px',
+        zIndex: 1350,
+      });
+    } else {
+      setMenuStyle({
+        position: 'fixed',
+        top: `${top}px`,
+        right: `${Math.max(10, Math.round(window.innerWidth - rect.right))}px`,
+        left: 'auto',
+        width: '176px',
+        zIndex: 1350,
+      });
+    }
+  }, [align]);
+
   useEffect(() => {
     if (!open) return;
+    updateMenuPosition();
     const handleOutsideClick = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !rootRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -38,11 +72,15 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end
     };
     document.addEventListener('mousedown', handleOutsideClick);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', updateMenuPosition);
+    window.addEventListener('scroll', updateMenuPosition, true);
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', updateMenuPosition);
+      window.removeEventListener('scroll', updateMenuPosition, true);
     };
-  }, [open]);
+  }, [open, updateMenuPosition]);
 
   return (
     <div
@@ -53,7 +91,10 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end
       <button
         type="button"
         className={`lang-dropdown-trigger ${open ? 'is-open' : ''}`}
-        onClick={() => setOpen(prev => !prev)}
+        onClick={() => {
+          updateMenuPosition();
+          setOpen(prev => !prev);
+        }}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={language === 'ar' ? `اللغة المختارة: ${selected.label}` : `Selected language: ${selected.label}`}
@@ -68,10 +109,13 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end
         />
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
-          className={`popover menu lang-dropdown-menu ${align === 'start' ? 'align-start' : 'align-end'}`}
+          ref={menuRef}
+          className={`popover menu lang-dropdown-menu portal-popover ${align === 'start' ? 'align-start' : 'align-end'}`}
+          style={menuStyle}
           role="listbox"
+          data-no-translate="true"
           aria-label={language === 'ar' ? 'اختر اللغة' : 'Choose language'}
         >
           {LANGUAGE_OPTIONS.map(opt => {
@@ -96,7 +140,8 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end
               </button>
             );
           })}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
