@@ -7,7 +7,6 @@ import { PublicFooter } from '../../components/common/PublicFooter';
 import { ScrollToTop } from '../../components/common/ScrollToTop';
 import { BottomNav } from '../../components/layout/BottomNav';
 import { MobileDrawer } from '../../components/layout/MobileDrawer';
-import { AmbientMotionAura } from '../../components/common/AmbientMotionAura';
 import { getDepartmentCssVars } from '../../utils/departmentColors';
 
 export const HomePage: React.FC = () => {
@@ -100,10 +99,7 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#020b17] text-slate-800 dark:text-slate-100 overflow-x-clip selection:bg-sky-400 selection:text-slate-950 pb-20 md:pb-0 transition-colors duration-300">
-      {/* Ambient Motion Aura: Subtle Cyber-Grid & Floating Neural Orbs */}
-      <AmbientMotionAura />
-
+    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 overflow-x-clip selection:bg-sky-400 selection:text-slate-950 pb-20 md:pb-0 transition-colors duration-300">
       {/* Sticky Glassmorphic Top Navigation Header with Logo Scroll-to-Top */}
       <PublicHeader activeNav="home" />
 
@@ -113,9 +109,9 @@ export const HomePage: React.FC = () => {
           
           {/* Left Column: Vision & Big Typography */}
           <motion.div
-            initial={{ opacity: 0, y: 35 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 18 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7 space-y-6"
           >
             {/* Live Campus Radar Pill */}
@@ -128,15 +124,15 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Hero Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] text-slate-900 dark:text-white">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] text-slate-950 dark:text-white">
               Engineering the Future of{' '}
-              <span className="bg-gradient-to-r from-[#00f0ff] via-[#38bdf8] to-[#0284c7] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#052659] via-[#0369a1] to-[#0284c7] dark:from-[#00f0ff] dark:via-[#38bdf8] dark:to-[#0284c7] bg-clip-text text-transparent">
                 Intelligent Education
               </span>
             </h1>
 
             {/* Sub-headline */}
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl font-normal">
+            <p className="text-base sm:text-lg text-slate-800 dark:text-slate-200 leading-relaxed max-w-2xl font-normal">
               The flagship institutional operating system for the Faculty of Computers &amp; Artificial Intelligence. 
               Grounded AI lecture assistance, anti-fraud geofenced QR attendance, automated credit advising, and unified SIS operations.
             </p>
@@ -174,7 +170,7 @@ export const HomePage: React.FC = () => {
               {!isAuthenticated && (
                 <a
                   href="#/signup"
-                  className="inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl text-xs font-bold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/40 border border-sky-300 dark:border-sky-500/30 transition-all cursor-pointer shadow-sm"
+                  className="btn-secondary inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl text-xs font-bold transition-all cursor-pointer"
                 >
                   <Icon name="user" size="sm" />
                   <span>New Student Enrollment</span>
@@ -183,7 +179,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Key Quick Badges */}
-            <div className="flex flex-wrap items-center gap-6 pt-4 text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <div className="flex flex-wrap items-center gap-6 pt-4 text-xs text-slate-800 dark:text-slate-300 font-semibold">
               <span className="flex items-center gap-2">
                 <Icon name="shieldCheck" size="sm" className="text-sky-500 dark:text-sky-400" />
                 Anti-Proxy Geofence
@@ -201,9 +197,9 @@ export const HomePage: React.FC = () => {
 
           {/* Right Column: 3D Neural Core Model + Floating Glass Cards */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 16 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5 relative w-full max-w-[520px] mx-auto min-h-[400px] sm:min-h-[620px] flex items-center justify-center"
           >
             {/* Ambient halo behind the model */}
@@ -356,7 +352,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* PLATFORM NUMBERS COUNTER BAR - Scroll Animated */}
-      <section id="metrics" className="relative z-10 py-12 border-y border-slate-200 dark:border-cyan-500/15 bg-white/80 dark:bg-slate-950/70 backdrop-blur-md px-4 sm:px-6 lg:px-14">
+      <section id="metrics" className="relative z-10 py-12 border-y border-white/60 dark:border-sky-200/20 bg-white/35 dark:bg-[#071c3d]/35 backdrop-blur-2xl px-4 sm:px-6 lg:px-14">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           {[
             { num: '106', label: 'Active Platform Screens', grad: 'from-blue-600 to-cyan-600 dark:from-cyan-400 dark:to-blue-400' },
@@ -409,10 +405,10 @@ export const HomePage: React.FC = () => {
             {departments.map((dept, idx) => (
               <motion.div
                 key={dept.code}
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ y: 18 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.42, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -6 }}
                 className="group relative rounded-2xl p-6 glass-panel transition-all duration-300 flex flex-col justify-between"
               >
@@ -464,7 +460,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* FLAGSHIP SMART FEATURES - Scroll Animated */}
-      <section id="features" className="relative z-10 py-20 bg-slate-100/70 dark:bg-slate-950/50 border-t border-slate-200 dark:border-slate-900 px-4 sm:px-6 lg:px-14">
+      <section id="features" className="relative z-10 py-20 bg-white/20 dark:bg-[#04142c]/25 backdrop-blur-xl border-t border-white/50 dark:border-sky-200/15 px-4 sm:px-6 lg:px-14">
         <div className="max-w-7xl mx-auto">
           {/* Section Header */}
           <motion.div
@@ -490,10 +486,10 @@ export const HomePage: React.FC = () => {
             {features.map((f, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ y: 18 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.42, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5 }}
                 className="rounded-2xl p-6 glass-panel group"
               >
@@ -516,11 +512,11 @@ export const HomePage: React.FC = () => {
       {/* AI ASSISTANT SPOTLIGHT BANNER - Scroll Animated */}
       <section id="assistant" className="relative z-10 py-20 px-4 sm:px-6 lg:px-14">
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-7xl mx-auto rounded-3xl p-8 sm:p-12 relative overflow-hidden bg-gradient-to-br from-white via-sky-50/40 to-blue-50/50 dark:from-[#041a38]/80 dark:via-[#020e20] dark:to-[#032042]/70 border border-sky-500/30 dark:border-sky-500/30 shadow-xl dark:shadow-2xl"
+          initial={{ y: 18 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-7xl mx-auto rounded-3xl p-8 sm:p-12 relative overflow-hidden glass-panel"
         >
           <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-sky-400/20 dark:bg-sky-500/15 blur-3xl pointer-events-none" />
 
@@ -540,7 +536,7 @@ export const HomePage: React.FC = () => {
               <div className="pt-2">
                 <a
                   href="#/student/study-assistant"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-black text-[#021024] bg-[#38bdf8] hover:bg-[#C1E8FF] transition-all shadow-md shadow-sky-500/25 cursor-pointer"
+                  className="btn-ice inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-black transition-all cursor-pointer"
                 >
                   <Icon name="sparkles" size="sm" />
                   <span>Try AI Study Assistant Now</span>
@@ -573,7 +569,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* FREQUENTLY ASKED QUESTIONS (Accordion) - Scroll Animated */}
-      <section id="faq" className="relative z-10 py-20 bg-slate-100/60 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-900 px-4 sm:px-6 lg:px-14">
+      <section id="faq" className="relative z-10 py-20 bg-white/20 dark:bg-[#04142c]/25 backdrop-blur-xl border-t border-white/50 dark:border-sky-200/15 px-4 sm:px-6 lg:px-14">
         <div className="max-w-4xl mx-auto space-y-12">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
@@ -599,10 +595,10 @@ export const HomePage: React.FC = () => {
               return (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.45, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ y: 14 }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{ duration: 0.36, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden transition-all hover:border-sky-400/40 glass-panel"
                 >
                   <button
@@ -638,11 +634,11 @@ export const HomePage: React.FC = () => {
       {/* BOTTOM FUTURISTIC LAUNCH BANNER - Scroll Animated */}
       <section className="relative z-10 py-20 px-4 sm:px-6 lg:px-14">
         <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-5xl mx-auto text-center rounded-3xl p-10 sm:p-16 bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 dark:from-blue-950/50 dark:via-[#031e40]/40 dark:to-slate-900/80 border border-sky-400/40 dark:border-sky-400/30 shadow-xl dark:shadow-2xl space-y-6"
+          initial={{ y: 16 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-5xl mx-auto text-center rounded-3xl p-10 sm:p-16 glass-panel space-y-6"
         >
           <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100/80 dark:bg-sky-950/80 border border-sky-400/40 dark:border-sky-500/40 text-sky-800 dark:text-sky-300 text-xs font-bold">
             <Icon name="sparkles" size="sm" /> READY FOR FALL SEMESTER 2026

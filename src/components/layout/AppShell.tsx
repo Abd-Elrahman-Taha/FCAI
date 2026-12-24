@@ -1,12 +1,12 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BottomNav } from './BottomNav';
 import { MobileDrawer } from './MobileDrawer';
 import { ToastContainer } from '../common/ToastContainer';
-import { AmbientMotionAura } from '../common/AmbientMotionAura';
 import { CampusLiveTicker } from '../common/CampusLiveTicker';
 import { ScrollToTop } from '../common/ScrollToTop';
 import { AICopilotWidget } from '../common/AICopilotWidget';
@@ -19,11 +19,12 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({ currentPath, isFullShell = true, children }) => {
   const { isSidebarCollapsed } = useAuth();
+  const mainContentRef = useRef<HTMLElement | null>(null);
+  useGsapEntrance(mainContentRef, currentPath);
 
   if (!isFullShell) {
     return (
-      <div className="min-h-screen relative overflow-x-clip bg-[#020b17]">
-        <AmbientMotionAura />
+      <div className="min-h-screen relative overflow-x-clip bg-transparent">
         <div className="relative z-10">
           {children}
         </div>
@@ -35,24 +36,21 @@ export const AppShell: React.FC<AppShellProps> = ({ currentPath, isFullShell = t
 
   return (
     <div className={`app ${isSidebarCollapsed ? 'collapsed' : ''}`} id="app">
-      <AmbientMotionAura />
       <Sidebar activePath={currentPath} />
       <div className="main relative z-10">
         <Topbar />
-        <AnimatePresence mode="wait">
-          <motion.main
-            key={currentPath}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="content"
-            id="content"
-          >
-            <CampusLiveTicker />
-            {children}
-          </motion.main>
-        </AnimatePresence>
+        <motion.main
+          ref={mainContentRef}
+          key={currentPath}
+          initial={{ y: 10 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="content"
+          id="content"
+        >
+          <CampusLiveTicker />
+          {children}
+        </motion.main>
       </div>
       <BottomNav activePath={currentPath} />
       <MobileDrawer activePath={currentPath} />

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { PublicHeader } from '../../components/common/PublicHeader';
 import { PublicFooter } from '../../components/common/PublicFooter';
 import { BottomNav } from '../../components/layout/BottomNav';
@@ -11,6 +12,8 @@ import { useAuth } from '../../context/AuthContext';
 export const AIAssistantLandingPage: React.FC = () => {
   const { isAuthenticated, role } = useAuth();
   const [selectedPromptIndex, setSelectedPromptIndex] = useState(0);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  useGsapEntrance(pageRef, 'assistant');
 
   const sampleQueries = [
     {
@@ -45,16 +48,11 @@ export const AIAssistantLandingPage: React.FC = () => {
   const activeQuery = sampleQueries[selectedPromptIndex];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#020b17] text-slate-800 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
+    <div ref={pageRef} className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
       <PublicHeader activeNav="assistant" />
 
       {/* Hero Section */}
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-14 overflow-hidden">
-        {/* Ambient Neon Blue Orbs */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-          <div className="absolute w-[650px] h-[650px] rounded-full blur-[150px] -top-24 left-1/3 bg-cyan-500/15" />
-          <div className="absolute w-[500px] h-[500px] rounded-full blur-[130px] bottom-10 right-10 bg-blue-600/15" />
-        </div>
 
         <div className="max-w-7xl mx-auto relative z-10 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 dark:bg-cyan-950/60 border border-cyan-400/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold backdrop-blur-md">
@@ -118,9 +116,9 @@ export const AIAssistantLandingPage: React.FC = () => {
           {/* Query & Answer Display Box */}
           <motion.div
             key={selectedPromptIndex}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            initial={{ y: 10 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="rounded-2xl p-6 bg-white/80 dark:bg-slate-950/80 border border-cyan-400/30 space-y-6 shadow-xl shadow-cyan-950/20"
           >
             {/* User Question */}

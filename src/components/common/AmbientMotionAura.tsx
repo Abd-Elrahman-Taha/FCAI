@@ -1,63 +1,129 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import fcaiBgDark from '../../assets/fcai-bg-dark.jpg';
+import fcaiBgLight from '../../assets/fcai-bg-light.jpg';
 
 /**
  * AmbientMotionAura
- * Renders smooth floating ambient light orbs in the background
- * providing a living, breathing modern cyber UI feel matching the Home Page.
+ * Renders the FCAI BSU 3D Sculptural Liquid-Glass Background powered by GSAP:
+ * - Continuous silky slow rotation, organic figure-8 floating drift, and gentle
+ *   scale breathing on a dedicated hardware-accelerated layer (`contain: strict`).
+ * - Continuous 360-degree rotating luminous caustic light halo behind the sculpture.
+ * - Buttery mouse-follow parallax (`gsap.quickTo`) for subtle depth as the cursor moves.
+ * - Eagerly decoded images so route navigation never delays `backdrop-filter` blur.
  */
 export const AmbientMotionAura: React.FC = () => {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const parallaxRef = useRef<HTMLDivElement | null>(null);
+  const causticRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const stage = stageRef.current;
+    const parallax = parallaxRef.current;
+    const caustic = causticRef.current;
+    if (!stage || !parallax) return;
+
+    const ctx = gsap.context(() => {
+      // 1. Gentle continuous orbital rotation back-and-forth (keeps framing balanced on both themes)
+      gsap.fromTo(
+        stage,
+        { rotation: -7, scale: 1.04 },
+        {
+          rotation: 8,
+          scale: 1.11,
+          duration: 18,
+          ease: 'sine.inOut',
+          repeat: -1,
+          yoyo: true,
+          force3D: true,
+        }
+      );
+
+      // 2. Uncoupled horizontal floating drift
+      gsap.to(stage, {
+        xPercent: 2.2,
+        duration: 14,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+        force3D: true,
+      });
+
+      // 3. Uncoupled vertical floating drift (creates organic non-repeating figure-8 glide)
+      gsap.to(stage, {
+        yPercent: -2.4,
+        duration: 11.5,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+        force3D: true,
+      });
+
+      // 4. Slow continuous 360-degree rotating luminous caustic halo
+      if (caustic) {
+        gsap.to(caustic, {
+          rotation: 360,
+          duration: 46,
+          ease: 'none',
+          repeat: -1,
+          force3D: true,
+        });
+      }
+    });
+
+    // 5. Silky mouse-parallax sway using gsap.quickTo (zero React re-renders)
+    const quickX = gsap.quickTo(parallax, 'x', { duration: 1.4, ease: 'power3.out' });
+    const quickY = gsap.quickTo(parallax, 'y', { duration: 1.4, ease: 'power3.out' });
+    const quickRot = gsap.quickTo(parallax, 'rotation', { duration: 1.6, ease: 'power3.out' });
+
+    const onPointerMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      quickX(nx * -28);
+      quickY(ny * -20);
+      quickRot(nx * 2.2);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      ctx.revert();
+    };
+  }, []);
+
   return (
-    <div 
-      className="fixed inset-0 pointer-events-none overflow-hidden z-0" 
+    <div
+      className="fcai-aurora-bg fixed inset-0 pointer-events-none overflow-hidden z-0"
       aria-hidden="true"
     >
-      {/* 1. Subtle Slow-Drifting Cyber-Grid Backdrop Mesh (MIT/NASA Tech Aesthetic) */}
-      <div className="cyber-grid-overlay" />
+      {/* Rotating Luminous Caustic Halo */}
+      <div ref={causticRef} className="fcai-sculpture-caustic" />
 
-      {/* 2. Constellation Connection Dots & Crosshairs */}
-      <div className="cyber-nodes-mesh">
-        <span className="cyber-dot" style={{ top: '15%', left: '12%', animationDelay: '0s' }} />
-        <span className="cyber-dot" style={{ top: '28%', left: '84%', animationDelay: '2s' }} />
-        <span className="cyber-dot" style={{ top: '65%', left: '18%', animationDelay: '1.2s' }} />
-        <span className="cyber-dot" style={{ top: '78%', left: '76%', animationDelay: '3.1s' }} />
-        <span className="cyber-dot" style={{ top: '42%', left: '52%', animationDelay: '0.8s' }} />
-        <span className="cyber-dot" style={{ top: '88%', left: '35%', animationDelay: '2.5s' }} />
-        <span className="cyber-crosshair" style={{ top: '20%', left: '70%', animationDelay: '1.5s' }} />
-        <span className="cyber-crosshair" style={{ top: '55%', left: '10%', animationDelay: '3.5s' }} />
-        <span className="cyber-crosshair" style={{ top: '80%', left: '85%', animationDelay: '0.5s' }} />
+      {/* Interactive Parallax Wrapper */}
+      <div ref={parallaxRef} className="absolute inset-0 pointer-events-none">
+        {/* GSAP Continuously Rotating & Floating 3D Sculpture Stage */}
+        <div ref={stageRef} className="fcai-sculpture-stage">
+          <img
+            src={fcaiBgLight}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            className="fcai-sculpture-img fcai-sculpture-img-light"
+          />
+          <img
+            src={fcaiBgDark}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            className="fcai-sculpture-img fcai-sculpture-img-dark"
+          />
+        </div>
       </div>
 
-      {/* Orb 1: Electric Blue Orb - Top Left */}
-      <div 
-        className="absolute w-[580px] h-[580px] rounded-full blur-[130px] -top-32 -left-24 animate-orb-float opacity-30 dark:opacity-25"
-        style={{
-          background: 'radial-gradient(circle, rgba(37, 99, 235, 0.4) 0%, rgba(2, 11, 23, 0) 70%)',
-        }}
-      />
-
-      {/* Orb 2: Neon Cyan Orb - Center Right */}
-      <div 
-        className="absolute w-[520px] h-[520px] rounded-full blur-[120px] top-1/4 -right-20 animate-float-slow opacity-35 dark:opacity-25"
-        style={{
-          background: 'radial-gradient(circle, rgba(34, 211, 238, 0.45) 0%, rgba(56, 189, 248, 0.1) 70%, transparent 100%)',
-        }}
-      />
-
-      {/* Orb 3: Steel Blue Orb - Bottom Left */}
-      <div 
-        className="absolute w-[460px] h-[460px] rounded-full blur-[125px] -bottom-24 left-1/4 animate-float-delayed opacity-25 dark:opacity-20"
-        style={{
-          background: 'radial-gradient(circle, rgba(84, 131, 179, 0.4) 0%, rgba(5, 38, 89, 0.15) 70%, transparent 100%)',
-        }}
-      />
-
-      {/* Orb 4: Ice Blue Glow - Center */}
-      <div 
-        className="absolute w-[400px] h-[400px] rounded-full blur-[140px] top-2/3 right-1/3 animate-float opacity-20 dark:opacity-15"
-        style={{
-          background: 'radial-gradient(circle, rgba(193, 232, 255, 0.3) 0%, transparent 70%)',
-        }}
-      />
+      {/* Subtle Edge Vignette keeping outer negative space clean & deep */}
+      <div className="fcai-aurora-vignette" />
     </div>
   );
 };

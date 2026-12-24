@@ -564,9 +564,9 @@ svg.icon ellipse {
 .btn-icon { width: 40px; padding: 0; }
 .btn-icon.btn-sm { width: 32px; }
 
-/* ---------- Cards & Entrance Animations ---------- */
+/* Smooth page entrance is handled via GPU-accelerated GSAP / Framer Motion without delaying backdrop-filter */
 .content > * {
-  animation: contentFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: none;
 }
 @keyframes contentFadeIn {
   from { opacity: 0; transform: translateY(6px); }
@@ -3806,7 +3806,6 @@ body::-webkit-scrollbar,
     transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.4s ease;
-  will-change: transform;
 }
 
 .auth-sliding-form {
@@ -3823,7 +3822,6 @@ body::-webkit-scrollbar,
     radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 55%),
     #f4f8fc;
   transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 [data-theme="dark"] .auth-sliding-form,
 .dark .auth-sliding-form {
@@ -4658,6 +4656,1026 @@ html[lang="ar"] body {
     inset 0 0 12px rgba(var(--dept-rgb, 0, 191, 255), 0.26);
   text-shadow: 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.95);
 }
+
+/* =========================================================================
+   FCAI BSU VOLUMETRIC DIAGONAL AURORA & UNIVERSAL LIQUID GLASS SYSTEM
+   Matches the sweeping diagonal luminous light-and-shadow aurora aesthetic
+   using FCAI BSU's signature palette (#021024 · #052659 · #2f63a0 · #38bdf8 · #C1E8FF)
+   with full frosted glassmorphism and backdrop blur across the entire site.
+   ========================================================================= */
+
+/* 1. Transparent Canvas Chain so the Fixed 3D Sculptural Wallpaper Flows Beneath Every Route */
+html,
+body {
+  background-color: #f3f8ff;
+}
+html[data-theme="dark"],
+html.dark,
+[data-theme="dark"] body,
+.dark body {
+  background-color: #02050d !important;
+  background: #02050d !important;
+}
+#root,
+.fcai-app-stage,
+.app,
+.main,
+.content,
+.auth,
+.auth-form,
+.auth-sliding-shell,
+.auth-sliding-form,
+[data-theme="dark"] #root,
+.dark #root,
+[data-theme="dark"] .app,
+.dark .app,
+[data-theme="dark"] .main,
+.dark .main,
+[data-theme="dark"] .content,
+.dark .content,
+[data-theme="dark"] .auth,
+.dark .auth,
+[data-theme="dark"] .auth-form,
+.dark .auth-form,
+[data-theme="dark"] .auth-sliding-shell,
+.dark .auth-sliding-shell,
+[data-theme="dark"] .auth-sliding-form,
+.dark .auth-sliding-form {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* 2. Crisp 3D Sculptural Liquid-Glass Ribbon Wallpaper (GSAP Animated, Zero-Delay GPU Layer) */
+.fcai-aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
+  background: #f3f8ff;
+  transition: background-color 0.45s ease;
+}
+
+[data-theme="dark"] .fcai-aurora-bg,
+.dark .fcai-aurora-bg {
+  background: #02050d;
+}
+
+.fcai-sculpture-stage {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.fcai-sculpture-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  user-select: none;
+  pointer-events: none;
+  filter: blur(var(--bg-blur-px, 12px));
+  transition: opacity 0.45s ease, filter 0.35s ease;
+  /* Soft radial fade so rotating/drifting edges blend seamlessly into the dark/light void */
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.55) 72%, transparent 98%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.55) 72%, transparent 98%);
+}
+
+.fcai-sculpture-img-light {
+  opacity: 0.96;
+}
+.fcai-sculpture-img-dark {
+  opacity: 0;
+}
+
+[data-theme="dark"] .fcai-sculpture-img-light,
+.dark .fcai-sculpture-img-light {
+  opacity: 0;
+}
+[data-theme="dark"] .fcai-sculpture-img-dark,
+.dark .fcai-sculpture-img-dark {
+  opacity: 1;
+}
+
+/* Subtle Rotating Caustic Halo Layer Behind the 3D Sculpture */
+.fcai-sculpture-caustic {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  will-change: transform;
+  background: conic-gradient(
+    from 0deg at 52% 50%,
+    transparent 0deg,
+    rgba(56, 189, 248, 0.14) 55deg,
+    transparent 120deg,
+    rgba(29, 78, 216, 0.16) 205deg,
+    transparent 275deg,
+    rgba(193, 232, 255, 0.12) 330deg,
+    transparent 360deg
+  );
+  filter: blur(55px);
+  opacity: 0.45;
+}
+[data-theme="dark"] .fcai-sculpture-caustic,
+.dark .fcai-sculpture-caustic {
+  opacity: 0.62;
+}
+
+.fcai-aurora-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 96% 94% at 50% 50%, transparent 62%, rgba(226, 238, 252, 0.42) 100%);
+}
+[data-theme="dark"] .fcai-aurora-vignette,
+.dark .fcai-aurora-vignette {
+  background: radial-gradient(ellipse 84% 78% at 52% 50%, transparent 40%, rgba(2, 5, 13, 0.78) 100%);
+}
+
+/* 3. Universal Liquid / Frosted Glass Cards & Containers (Light Mode — Controlled via --glass-alpha & --glass-blur-px) */
+:root:not([data-theme="dark"]) .card,
+[data-theme="light"] .card,
+:root:not([data-theme="dark"]) .kpi,
+[data-theme="light"] .kpi,
+:root:not([data-theme="dark"]) .panel,
+[data-theme="light"] .panel,
+:root:not([data-theme="dark"]) .box,
+[data-theme="light"] .box,
+:root:not([data-theme="dark"]) .glass-panel,
+[data-theme="light"] .glass-panel,
+:root:not([data-theme="dark"]) .portal-hero,
+[data-theme="light"] .portal-hero,
+:root:not([data-theme="dark"]) .auth-modern-card,
+[data-theme="light"] .auth-modern-card,
+:root:not([data-theme="dark"]) .auth-card,
+[data-theme="light"] .auth-card,
+:root:not([data-theme="dark"]) .screen-card,
+[data-theme="light"] .screen-card,
+:root:not([data-theme="dark"]) .receipt-box,
+[data-theme="light"] .receipt-box {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.08)) 0%,
+    rgb(235 246 255 / calc(var(--glass-alpha) * 0.85)) 55%,
+    rgb(255 255 255 / var(--glass-alpha)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.80) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(84, 131, 179, 0.14),
+    0 18px 42px -14px rgba(5, 38, 89, 0.22),
+    0 4px 16px -4px rgba(14, 165, 233, 0.14) !important;
+}
+
+:root:not([data-theme="dark"]) .card:hover,
+[data-theme="light"] .card:hover,
+:root:not([data-theme="dark"]) .glass-panel:hover,
+[data-theme="light"] .glass-panel:hover,
+:root:not([data-theme="dark"]) .kpi:hover,
+[data-theme="light"] .kpi:hover {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.16)) 0%,
+    rgb(238 248 255 / calc(var(--glass-alpha) + 0.04)) 55%,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.10)) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.98),
+    0 22px 48px -12px rgba(5, 38, 89, 0.26),
+    0 0 28px rgba(56, 189, 248, 0.28) !important;
+}
+
+/* 4. Universal Liquid / Frosted Glass Cards & Containers (Dark Mode — Controlled via --glass-alpha & --glass-blur-px) */
+[data-theme="dark"] .card,
+.dark .card,
+[data-theme="dark"] .kpi,
+.dark .kpi,
+[data-theme="dark"] .panel,
+.dark .panel,
+[data-theme="dark"] .box,
+.dark .box,
+[data-theme="dark"] .glass-panel,
+.dark .glass-panel,
+[data-theme="dark"] .portal-hero,
+.dark .portal-hero,
+[data-theme="dark"] .auth-modern-card,
+.dark .auth-modern-card,
+[data-theme="dark"] .auth-card,
+.dark .auth-card,
+[data-theme="dark"] .screen-card,
+.dark .screen-card,
+[data-theme="dark"] .tt-card,
+.dark .tt-card,
+[data-theme="dark"] .notif-card,
+.dark .notif-card,
+[data-theme="dark"] .chat-bubble.ai,
+.dark .chat-bubble.ai,
+[data-theme="dark"] .receipt-box,
+.dark .receipt-box {
+  background: linear-gradient(
+    145deg,
+    rgb(193 232 255 / calc(var(--glass-alpha) * 0.34)) 0%,
+    rgb(10 26 56 / var(--glass-alpha)) 48%,
+    rgb(4 12 28 / calc(var(--glass-alpha) + 0.12)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(190%) !important;
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(190%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.12),
+    0 22px 52px -14px rgba(0, 0, 0, 0.80),
+    0 0 22px rgba(56, 189, 248, 0.10) !important;
+}
+
+[data-theme="dark"] .card:hover,
+.dark .card:hover,
+[data-theme="dark"] .glass-panel:hover,
+.dark .glass-panel:hover,
+[data-theme="dark"] .kpi:hover,
+.dark .kpi:hover {
+  background: linear-gradient(
+    145deg,
+    rgb(193 232 255 / calc(var(--glass-alpha) * 0.50)) 0%,
+    rgb(16 44 90 / calc(var(--glass-alpha) + 0.08)) 48%,
+    rgb(6 20 46 / calc(var(--glass-alpha) + 0.18)) 100%
+  ) !important;
+  border-color: rgba(193, 232, 255, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 26px 56px -12px rgba(1, 8, 22, 0.8),
+    0 0 34px rgba(56, 189, 248, 0.26) !important;
+}
+
+/* 5. Frosted Glass Hero Banners & Auth Showcase Panel */
+.hero,
+[data-theme="dark"] .hero,
+.dark .hero {
+  background: linear-gradient(
+    135deg,
+    rgba(5, 38, 89, 0.62) 0%,
+    rgba(18, 68, 134, 0.48) 52%,
+    rgba(56, 189, 248, 0.28) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
+  backdrop-filter: blur(32px) saturate(195%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.36) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 22px 52px -14px rgba(2, 16, 36, 0.48),
+    0 0 32px rgba(56, 189, 248, 0.20) !important;
+}
+
+.auth-sliding-art,
+.auth-art {
+  background: linear-gradient(
+    148deg,
+    rgba(2, 16, 36, 0.58) 0%,
+    rgba(5, 38, 89, 0.46) 55%,
+    rgba(24, 82, 152, 0.36) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
+  backdrop-filter: blur(32px) saturate(195%) !important;
+  border-right: 1px solid rgba(193, 232, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    16px 0 48px -12px rgba(2, 11, 28, 0.42) !important;
+}
+
+.edu-floating-card,
+.auth-switch-banner {
+  background: linear-gradient(
+    145deg,
+    rgba(193, 232, 255, 0.16) 0%,
+    rgba(5, 38, 89, 0.42) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 32px -8px rgba(2, 11, 28, 0.5) !important;
+}
+
+/* 6. Frosted Glass Sidebar, Topbar, Public Header, Footer, BottomNav & Mobile Drawer */
+.sidebar,
+[data-theme="dark"] .sidebar,
+.dark .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgb(2 16 38 / calc(var(--glass-alpha) + 0.24)) 0%,
+    rgb(5 32 74 / calc(var(--glass-alpha) + 0.16)) 55%,
+    rgb(2 14 34 / calc(var(--glass-alpha) + 0.28)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 6px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 6px)) saturate(195%) !important;
+  border-right: 1px solid rgba(193, 232, 255, 0.24) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    8px 0 36px -10px rgba(2, 12, 30, 0.45) !important;
+}
+
+.topbar {
+  background: rgb(255 255 255 / var(--glass-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 8px 28px -10px rgba(5, 38, 89, 0.14) !important;
+}
+
+[data-theme="dark"] .topbar,
+.dark .topbar {
+  background: rgb(6 20 44 / calc(var(--glass-alpha) + 0.12)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  border-bottom: 1px solid rgba(193, 232, 255, 0.22) !important;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 34px -8px rgba(1, 8, 22, 0.62) !important;
+}
+
+.fcai-glass-header {
+  background: rgb(255 255 255 / var(--glass-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 28px -10px rgba(5, 38, 89, 0.15) !important;
+}
+[data-theme="dark"] .fcai-glass-header,
+.dark .fcai-glass-header {
+  background: rgb(5 19 42 / calc(var(--glass-alpha) + 0.12)) !important;
+  border-bottom: 1px solid rgba(193, 232, 255, 0.22) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 12px 34px -8px rgba(1, 8, 22, 0.65) !important;
+}
+
+.fcai-glass-footer {
+  background: rgb(255 255 255 / calc(var(--glass-alpha) * 0.85)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(185%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.68) !important;
+}
+[data-theme="dark"] .fcai-glass-footer,
+.dark .fcai-glass-footer {
+  background: rgb(4 16 38 / calc(var(--glass-alpha) + 0.14)) !important;
+  border-top: 1px solid rgba(193, 232, 255, 0.20) !important;
+}
+
+.mobile-drawer-content {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 18, 44, 0.74) 0%,
+    rgba(6, 34, 78, 0.66) 55%,
+    rgba(2, 14, 34, 0.78) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
+  backdrop-filter: blur(32px) saturate(195%) !important;
+  border-right: 1px solid rgba(193, 232, 255, 0.28) !important;
+}
+.mobile-user-card {
+  background: rgba(193, 232, 255, 0.10) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.28) !important;
+}
+.mobile-drawer-foot {
+  background: rgba(2, 14, 34, 0.56) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+}
+
+.bottom-nav {
+  background: rgba(4, 18, 44, 0.62) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
+  backdrop-filter: blur(32px) saturate(195%) !important;
+  border-top: 1px solid rgba(193, 232, 255, 0.28) !important;
+}
+
+/* 7. Deep Frosted Floating Modals, Drawers, Popovers, Dropdown Menus & Toasts (driven by --glass-alpha-modal) */
+.modal-backdrop > .modal,
+.overlay > .modal,
+.drawer,
+.popover,
+.lang-dropdown-menu {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / calc(var(--glass-alpha-modal) + 0.06)) 0%,
+    rgb(235 246 255 / calc(var(--glass-alpha-modal) * 0.90)) 55%,
+    rgb(255 255 255 / var(--glass-alpha-modal)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(84, 131, 179, 0.16),
+    0 28px 70px -16px rgba(5, 38, 89, 0.30) !important;
+}
+
+[data-theme="dark"] .modal-backdrop > .modal,
+.dark .modal-backdrop > .modal,
+[data-theme="dark"] .overlay > .modal,
+.dark .overlay > .modal,
+[data-theme="dark"] .drawer,
+.dark .drawer,
+[data-theme="dark"] .popover,
+.dark .popover,
+[data-theme="dark"] .lang-dropdown-menu,
+.dark .lang-dropdown-menu,
+.toast {
+  background: linear-gradient(
+    145deg,
+    rgb(193 232 255 / calc(var(--glass-alpha-modal) * 0.30)) 0%,
+    rgb(14 42 86 / var(--glass-alpha-modal)) 48%,
+    rgb(6 22 52 / calc(var(--glass-alpha-modal) + 0.10)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.16),
+    0 28px 72px -14px rgba(1, 8, 22, 0.82),
+    0 0 36px rgba(56, 189, 248, 0.18) !important;
+}
+
+.modal-foot-bar {
+  background: rgba(255, 255, 255, 0.34) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+[data-theme="dark"] .modal-foot-bar,
+.dark .modal-foot-bar {
+  background: rgba(4, 16, 38, 0.38) !important;
+  border-top: 1px solid rgba(193, 232, 255, 0.18) !important;
+}
+
+/* 8. Glass-Inside-Glass Controls (Inputs, Selects, Search, Buttons, Switches, Tables) */
+.input,
+.select,
+.textarea,
+.search,
+.lang-dropdown-trigger,
+.info-tile,
+.radio-card,
+.file-row,
+.upload,
+.option,
+.pages button {
+  background-color: rgba(255, 255, 255, 0.46) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+.input:focus,
+.select:focus,
+.textarea:focus,
+.search:focus-within {
+  background-color: rgba(255, 255, 255, 0.68) !important;
+  border-color: rgba(14, 165, 233, 0.65) !important;
+}
+
+[data-theme="dark"] .input,
+.dark .input,
+[data-theme="dark"] .select,
+.dark .select,
+[data-theme="dark"] .textarea,
+.dark .textarea,
+[data-theme="dark"] .search,
+.dark .search,
+[data-theme="dark"] .lang-dropdown-trigger,
+.dark .lang-dropdown-trigger,
+[data-theme="dark"] .info-tile,
+.dark .info-tile,
+[data-theme="dark"] .radio-card,
+.dark .radio-card,
+[data-theme="dark"] .file-row,
+.dark .file-row,
+[data-theme="dark"] .upload,
+.dark .upload,
+[data-theme="dark"] .option,
+.dark .option,
+[data-theme="dark"] .pages button,
+.dark .pages button {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .input:focus,
+.dark .input:focus,
+[data-theme="dark"] .select:focus,
+.dark .select:focus,
+[data-theme="dark"] .textarea:focus,
+.dark .textarea:focus,
+[data-theme="dark"] .search:focus-within,
+.dark .search:focus-within {
+  background-color: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(125, 211, 252, 0.65) !important;
+}
+
+/* Ensure leading/trailing input icons always sit above blurred glass inputs */
+.input-group .lead,
+.input-group .trail,
+.input-with-icon .icon {
+  z-index: 2;
+}
+
+/* Native <option> menus stay solid for OS dropdown legibility */
+select option,
+select optgroup {
+  background-color: #f0f7ff !important;
+  color: #021024 !important;
+}
+[data-theme="dark"] select option,
+.dark select option,
+[data-theme="dark"] select optgroup,
+.dark select optgroup {
+  background-color: #071936 !important;
+  color: #f8fafc !important;
+}
+
+/* Glassy Secondary / Outline Buttons & Segmented Controls */
+.btn-secondary,
+.cta-secondary,
+.btn-outline {
+  background: rgba(255, 255, 255, 0.50) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 4px 16px -4px rgba(5, 38, 89, 0.14) !important;
+}
+.btn-secondary:hover,
+.cta-secondary:hover,
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(14, 165, 233, 0.55) !important;
+}
+
+[data-theme="dark"] .btn-secondary,
+.dark .btn-secondary,
+[data-theme="dark"] .cta-secondary,
+.dark .cta-secondary,
+[data-theme="dark"] .btn-outline,
+.dark .btn-outline {
+  background: rgba(255, 255, 255, 0.10) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 20px -4px rgba(1, 8, 22, 0.45) !important;
+}
+[data-theme="dark"] .btn-secondary:hover,
+.dark .btn-secondary:hover,
+[data-theme="dark"] .cta-secondary:hover,
+.dark .cta-secondary:hover,
+[data-theme="dark"] .btn-outline:hover,
+.dark .btn-outline:hover {
+  background: rgba(193, 232, 255, 0.18) !important;
+  border-color: rgba(193, 232, 255, 0.55) !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .btn-secondary:hover *,
+.dark .btn-secondary:hover *,
+[data-theme="dark"] .cta-secondary:hover *,
+.dark .cta-secondary:hover * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Primary Buttons: Glossy Translucent Royal Navy Glass with Specular Top Edge */
+.btn-primary,
+.cta-primary {
+  background: linear-gradient(135deg, rgba(5, 38, 89, 0.88) 0%, rgba(14, 72, 148, 0.86) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px -6px rgba(5, 38, 89, 0.52) !important;
+}
+.btn-primary:hover,
+.cta-primary:hover {
+  background: linear-gradient(135deg, rgba(11, 58, 122, 0.94) 0%, rgba(28, 100, 188, 0.92) 100%) !important;
+  border-color: rgba(193, 232, 255, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 10px 28px -4px rgba(56, 189, 248, 0.38) !important;
+}
+
+/* Segmented Switchers & Auth Mode Tabs — Layered Frosted Glass */
+.seg,
+.role-tabs,
+.auth-mode-switcher {
+  background: rgba(255, 255, 255, 0.38) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+}
+[data-theme="dark"] .seg,
+.dark .seg,
+[data-theme="dark"] .role-tabs,
+.dark .role-tabs,
+[data-theme="dark"] .auth-mode-switcher,
+.dark .auth-mode-switcher {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(193, 232, 255, 0.22) !important;
+}
+
+/* Glassy Table Headers, Footers & Hover Row Highlight */
+.table th,
+.card-foot {
+  background: rgba(255, 255, 255, 0.36) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+}
+.table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.42) !important;
+}
+[data-theme="dark"] .table th,
+.dark .table th,
+[data-theme="dark"] .card-foot,
+.dark .card-foot {
+  background: rgba(193, 232, 255, 0.09) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+}
+[data-theme="dark"] .table tbody tr:hover,
+.dark .table tbody tr:hover {
+  background: rgba(193, 232, 255, 0.12) !important;
+}
+
+/* Glassy Alerts & Popover Row Hovers */
+.alert {
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+}
+.menu a:hover,
+.menu button:hover,
+.lang-dropdown-option:hover {
+  background: rgba(56, 189, 248, 0.16) !important;
+}
+
+/* =========================================================================
+   9. UNIVERSAL FROSTED LIQUID GLASS BUTTON SYSTEM (ALL BUTTONS)
+   Applies translucent glass fill, specular 1px rim, inner top light sheen,
+   and real backdrop-filter blur to every button variant in Light & Dark Mode.
+   ========================================================================= */
+
+/* Primary CTA Buttons: Translucent Royal-Sapphire Liquid Glass */
+.btn-primary,
+.cta-primary,
+.auth-mode-btn.active,
+.auth-switch-banner-btn,
+.pages button.active {
+  background: linear-gradient(
+    135deg,
+    rgba(5, 38, 89, 0.72) 0%,
+    rgba(16, 78, 162, 0.62) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(195%) !important;
+  backdrop-filter: blur(18px) saturate(195%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.52) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.22),
+    0 10px 26px -6px rgba(5, 38, 89, 0.42),
+    0 0 18px rgba(56, 189, 248, 0.18) !important;
+}
+.btn-primary:hover,
+.cta-primary:hover,
+.auth-mode-btn.active:hover,
+.auth-switch-banner-btn:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(10, 56, 124, 0.80) 0%,
+    rgba(24, 102, 198, 0.72) 100%
+  ) !important;
+  border-color: rgba(193, 232, 255, 0.82) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 14px 32px -6px rgba(5, 38, 89, 0.52),
+    0 0 26px rgba(56, 189, 248, 0.36) !important;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .cta-primary,
+[data-theme="dark"] .auth-mode-btn.active,
+[data-theme="dark"] .auth-switch-banner-btn,
+[data-theme="dark"] .pages button.active,
+.dark .btn-primary,
+.dark .cta-primary,
+.dark .auth-mode-btn.active,
+.dark .auth-switch-banner-btn,
+.dark .pages button.active {
+  background: linear-gradient(
+    135deg,
+    rgba(14, 72, 152, 0.52) 0%,
+    rgba(56, 189, 248, 0.28) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+  backdrop-filter: blur(20px) saturate(200%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.44) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.24),
+    0 10px 28px -6px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(56, 189, 248, 0.24) !important;
+}
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .cta-primary:hover,
+[data-theme="dark"] .auth-mode-btn.active:hover,
+[data-theme="dark"] .auth-switch-banner-btn:hover,
+.dark .btn-primary:hover,
+.dark .cta-primary:hover,
+.dark .auth-mode-btn.active:hover,
+.dark .auth-switch-banner-btn:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 92, 188, 0.64) 0%,
+    rgba(56, 189, 248, 0.40) 100%
+  ) !important;
+  border-color: rgba(193, 232, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 14px 34px -6px rgba(0, 0, 0, 0.72),
+    0 0 30px rgba(56, 189, 248, 0.42) !important;
+}
+
+/* Secondary / Outline / Soft / White / Light Buttons: Frosted Crystal Glass */
+.btn-secondary,
+.cta-secondary,
+.btn-outline,
+.btn-soft,
+.btn-white,
+.btn-light,
+.q-nav button {
+  background: rgb(255 255 255 / var(--glass-btn-alpha)) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+  backdrop-filter: blur(16px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.80) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 6px 20px -6px rgba(5, 38, 89, 0.16) !important;
+}
+.btn-secondary:hover,
+.cta-secondary:hover,
+.btn-outline:hover,
+.btn-soft:hover,
+.btn-white:hover,
+.btn-light:hover {
+  background: rgb(255 255 255 / calc(var(--glass-btn-alpha) + 0.18)) !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 10px 24px -6px rgba(5, 38, 89, 0.22),
+    0 0 16px rgba(56, 189, 248, 0.20) !important;
+}
+
+[data-theme="dark"] .btn-secondary,
+[data-theme="dark"] .cta-secondary,
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .btn-soft,
+[data-theme="dark"] .btn-white,
+[data-theme="dark"] .btn-light,
+[data-theme="dark"] .q-nav button,
+.dark .btn-secondary,
+.dark .cta-secondary,
+.dark .btn-outline,
+.dark .btn-soft,
+.dark .btn-white,
+.dark .btn-light,
+.dark .q-nav button {
+  background: rgb(193 232 255 / var(--glass-btn-alpha)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
+  backdrop-filter: blur(18px) saturate(190%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.28) !important;
+  color: #f8fafc !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 22px -6px rgba(0, 0, 0, 0.55) !important;
+}
+[data-theme="dark"] .btn-secondary:hover,
+[data-theme="dark"] .cta-secondary:hover,
+[data-theme="dark"] .btn-outline:hover,
+[data-theme="dark"] .btn-soft:hover,
+[data-theme="dark"] .btn-white:hover,
+[data-theme="dark"] .btn-light:hover,
+.dark .btn-secondary:hover,
+.dark .cta-secondary:hover,
+.dark .btn-outline:hover,
+.dark .btn-soft:hover,
+.dark .btn-white:hover,
+.dark .btn-light:hover {
+  background: rgb(193 232 255 / calc(var(--glass-btn-alpha) + 0.12)) !important;
+  border-color: rgba(193, 232, 255, 0.62) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -6px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(56, 189, 248, 0.28) !important;
+}
+
+/* Ice & Hero Glass Buttons */
+.btn-ice {
+  background: linear-gradient(135deg, rgba(193, 232, 255, 0.62) 0%, rgba(125, 211, 252, 0.46) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+  backdrop-filter: blur(16px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 8px 22px -6px rgba(56, 189, 248, 0.36) !important;
+}
+[data-theme="dark"] .btn-ice,
+.dark .btn-ice {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.22) 100%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(195%) !important;
+  backdrop-filter: blur(18px) saturate(195%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.48) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 26px -6px rgba(0, 0, 0, 0.55), 0 0 20px rgba(56, 189, 248, 0.26) !important;
+}
+[data-theme="dark"] .btn-ice:hover,
+.dark .btn-ice:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.46) 0%, rgba(14, 165, 233, 0.34) 100%) !important;
+  border-color: rgba(193, 232, 255, 0.80) !important;
+}
+
+/* Ghost Buttons: Whisper Glass on Idle, Clear Frosted Pill on Hover */
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.14) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+  backdrop-filter: blur(12px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.44) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+[data-theme="dark"] .btn-ghost,
+.dark .btn-ghost {
+  background: rgba(193, 232, 255, 0.06) !important;
+  border: 1px solid rgba(193, 232, 255, 0.14) !important;
+}
+[data-theme="dark"] .btn-ghost:hover,
+.dark .btn-ghost:hover {
+  background: rgba(193, 232, 255, 0.16) !important;
+  border-color: rgba(193, 232, 255, 0.36) !important;
+}
+
+/* Semantic Danger, Success & Sign Out Glass Buttons */
+.btn-danger,
+.mobile-signout-btn {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.68) 0%, rgba(185, 28, 28, 0.56) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+  backdrop-filter: blur(16px) saturate(190%) !important;
+  border: 1px solid rgba(254, 202, 202, 0.48) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 8px 24px -6px rgba(220, 38, 38, 0.45) !important;
+}
+.btn-danger:hover,
+.mobile-signout-btn:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.78) 0%, rgba(185, 28, 28, 0.68) 100%) !important;
+  border-color: rgba(254, 202, 202, 0.78) !important;
+}
+
+.btn-danger-soft,
+.topbar-signout-btn,
+.signout-nav-btn,
+.user-menu-signout {
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, rgba(14, 116, 184, 0.68) 0%, rgba(56, 189, 248, 0.50) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+  backdrop-filter: blur(16px) saturate(190%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -6px rgba(14, 116, 184, 0.40) !important;
+}
+
+/* Icon Buttons, Theme Toggle, Mobile Hamburger, User Chip & Department Buttons */
+.icon-btn,
+.theme-toggle-btn,
+.mobile-hamburger-btn,
+.mobile-close-btn,
+.user-chip,
+.assistant-prompt-btn,
+.dept-neon-btn {
+  background: rgb(255 255 255 / calc(var(--glass-btn-alpha) * 0.92)) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+  backdrop-filter: blur(16px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 14px -4px rgba(5, 38, 89, 0.14) !important;
+}
+.icon-btn:hover,
+.theme-toggle-btn:hover,
+.mobile-hamburger-btn:hover,
+.user-chip:hover {
+  background: rgb(255 255 255 / calc(var(--glass-btn-alpha) + 0.18)) !important;
+  border-color: rgba(56, 189, 248, 0.62) !important;
+}
+
+[data-theme="dark"] .icon-btn,
+[data-theme="dark"] .theme-toggle-btn,
+[data-theme="dark"] .mobile-hamburger-btn,
+[data-theme="dark"] .mobile-close-btn,
+[data-theme="dark"] .user-chip,
+[data-theme="dark"] .assistant-prompt-btn,
+[data-theme="dark"] .dept-neon-btn,
+.dark .icon-btn,
+.dark .theme-toggle-btn,
+.dark .mobile-hamburger-btn,
+.dark .mobile-close-btn,
+.dark .user-chip,
+.dark .assistant-prompt-btn,
+.dark .dept-neon-btn {
+  background: rgb(193 232 255 / calc(var(--glass-btn-alpha) * 0.78)) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+  backdrop-filter: blur(16px) saturate(190%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px -6px rgba(0, 0, 0, 0.5) !important;
+}
+[data-theme="dark"] .icon-btn:hover,
+[data-theme="dark"] .theme-toggle-btn:hover,
+[data-theme="dark"] .mobile-hamburger-btn:hover,
+[data-theme="dark"] .user-chip:hover,
+.dark .icon-btn:hover,
+.dark .theme-toggle-btn:hover,
+.dark .mobile-hamburger-btn:hover,
+.dark .user-chip:hover {
+  background: rgb(193 232 255 / calc(var(--glass-btn-alpha) + 0.10)) !important;
+  border-color: rgba(193, 232, 255, 0.54) !important;
+}
+
+/* Preserve vibrant active neon glow on selected department button while staying glassy */
+.dept-neon-btn.is-active,
+[data-theme="dark"] .dept-neon-btn.is-active,
+.dark .dept-neon-btn.is-active {
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.78) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+  backdrop-filter: blur(16px) saturate(190%) !important;
+  color: var(--dept-on-neon, #021024) !important;
+  border-color: var(--dept-neon, #00bfff) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 20px rgba(var(--dept-rgb, 0, 191, 255), 0.72),
+    0 0 40px rgba(var(--dept-rgb, 0, 191, 255), 0.35) !important;
+}
+
+/* Segmented & Tab Active Pills — Frosted Glass */
+.seg button.active,
+.role-tabs button.active,
+.tab-btn.active {
+  background: rgb(255 255 255 / calc(var(--glass-btn-alpha) + 0.18)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(185%) !important;
+  backdrop-filter: blur(14px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px -4px rgba(5, 38, 89, 0.16) !important;
+}
+[data-theme="dark"] .seg button.active,
+[data-theme="dark"] .role-tabs button.active,
+[data-theme="dark"] .tab-btn.active,
+.dark .seg button.active,
+.dark .role-tabs button.active,
+.dark .tab-btn.active {
+  background: linear-gradient(135deg, rgba(14, 72, 152, 0.56) 0%, rgba(56, 189, 248, 0.30) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(195%) !important;
+  backdrop-filter: blur(16px) saturate(195%) !important;
+  border: 1px solid rgba(193, 232, 255, 0.48) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 16px -4px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Clean Print Override — Remove Aurora & Glass Blur when Printing Official Sheets */
+@media print {
+  .fcai-aurora-bg {
+    display: none !important;
+  }
+  .card,
+  .modal,
+  .receipt-box {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
 
 
 

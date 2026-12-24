@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { PublicHeader } from '../../components/common/PublicHeader';
 import { PublicFooter } from '../../components/common/PublicFooter';
 import { BottomNav } from '../../components/layout/BottomNav';
@@ -17,6 +18,8 @@ interface FaqItem {
 
 export const FaqPage: React.FC = () => {
   const { isAuthenticated, role } = useAuth();
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  useGsapEntrance(pageRef, 'faq');
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [expandedId, setExpandedId] = useState<number | null>(1);
@@ -87,16 +90,11 @@ export const FaqPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#020b17] text-slate-800 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
+    <div ref={pageRef} className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
       <PublicHeader activeNav="faq" />
 
       {/* Hero Section */}
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-14 overflow-hidden">
-        {/* Ambient Neon Blue Orbs */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-          <div className="absolute w-[600px] h-[600px] rounded-full blur-[140px] -top-20 -left-20 bg-cyan-500/15" />
-          <div className="absolute w-[500px] h-[500px] rounded-full blur-[130px] bottom-10 right-10 bg-blue-600/15" />
-        </div>
 
         <div className="max-w-7xl mx-auto relative z-10 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 dark:bg-cyan-950/60 border border-cyan-400/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold backdrop-blur-md">
@@ -141,7 +139,7 @@ export const FaqPage: React.FC = () => {
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   activeCategory === cat
                     ? 'cta-primary font-bold shadow-md'
-                    : 'bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-cyan-500/20'
+                    : 'btn-secondary'
                 }`}
               >
                 {cat}

@@ -3,6 +3,29 @@
    Palette source: #021024 · #052659 · #5483B3 · #7DA0CA · #C1E8FF
    ========================================================= */
 
+/* =========================================================
+   GLASS TRANSPARENCY CONTROL (تحكم في شفافية الزجاج من هنا)
+   Edit --glass-alpha below to control glass transparency site-wide:
+   - Lower value (e.g. 0.14) = more transparent / clearer glass
+   - Higher value (e.g. 0.65) = less transparent / more frosted
+   ========================================================= */
+:root {
+  --glass-alpha: 0.30;         /* Light Mode glass transparency (0.0 -> 1.0) */
+  --glass-alpha-modal: 0.68;   /* Light Mode modals & popovers transparency  */
+  --glass-btn-alpha: 0.42;     /* Light Mode glass buttons transparency      */
+  --glass-blur-px: 5px;       /* Glass cards blur radius (e.g. 16px - 36px) */
+  --bg-blur-px: 10px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
+}
+
+:root[data-theme="dark"],
+.dark {
+  --glass-alpha: 0.20;         /* Dark Mode glass transparency (0.0 -> 1.0)  */
+  --glass-alpha-modal: 0.54;   /* Dark Mode modals & popovers transparency   */
+  --glass-btn-alpha: 0.16;     /* Dark Mode glass buttons transparency       */
+  --glass-blur-px: 5px;       /* Glass cards blur radius (e.g. 16px - 36px) */
+  --bg-blur-px: 10px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
+}
+
 :root {
   /* Brand ramp (from palette) */
   --navy-950: #021024;   /* Midnight  */
@@ -40,23 +63,30 @@
   --violet-600:  #2f63a0; --violet-100:  #ddeefe;
   --teal-600:    #5483B3; --teal-100:    #ddeefe;
 
-  /* Roles */
-  --bg:            #f4f8fc;
-  --bg-tint:       linear-gradient(180deg, #e8f4ff 0%, #f4f8fc 320px);
-  --surface:       var(--white);
-  --surface-2:     var(--gray-50);
-  --surface-sunk:  var(--gray-100);
-  --border:        var(--gray-200);
-  --border-strong: var(--gray-300);
+  /* Roles — Frosted Liquid Glass Light Palette (driven by --glass-alpha) */
+  --bg:            #f3f8ff;
+  --bg-tint:       transparent;
+  --surface:       rgb(255 255 255 / var(--glass-alpha));
+  --surface-2:     rgb(255 255 255 / calc(var(--glass-alpha) * 0.78));
+  --surface-sunk:  rgba(226, 238, 252, 0.42);
+  --border:        rgba(255, 255, 255, 0.82);
+  --border-strong: rgba(84, 131, 179, 0.34);
   --text:          var(--navy-950);
-  --text-2:        var(--gray-700);
-  --text-muted:    var(--gray-600);
-  --text-faint:    var(--gray-500);
+  --text-2:        #162c4d;
+  --text-muted:    #334b6e;
+  --text-faint:    #4f6789;
   --primary:       var(--navy-800);
   --primary-hover: var(--navy-700);
   --primary-press: var(--navy-900);
   --accent:        var(--blue-500);
-  --focus-ring:    0 0 0 3px rgba(84, 131, 179, .45);
+  --focus-ring:    0 0 0 3px rgba(56, 189, 248, .42);
+
+  /* Glassmorphism Blur & Specular Tokens */
+  --glass-blur-sm: blur(14px) saturate(175%);
+  --glass-blur:    blur(22px) saturate(185%);
+  --glass-blur-lg: blur(32px) saturate(195%);
+  --glass-edge:    rgba(255, 255, 255, 0.84);
+  --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(84, 131, 179, 0.14);
 
   /* Signature gradients ("shine") */
   --grad-hero:    linear-gradient(135deg, #021024 0%, #052659 45%, #2f63a0 80%, #5483B3 100%);
@@ -141,22 +171,27 @@
   --violet-600:  #38bdf8; --violet-100:  rgba(56, 189, 248, 0.2);
   --teal-600:    #7DA0CA; --teal-100:    rgba(125, 160, 202, 0.2);
 
-  /* Surfaces & Roles — Aligned with Old Palette */
-  --bg:            #020b17;
-  --bg-tint:       #020b17;
-  --surface:       rgba(10, 25, 47, 0.75);
-  --surface-2:     rgba(15, 36, 68, 0.70);
-  --surface-sunk:  #020b17;
-  --border:        rgba(56, 189, 248, 0.16);
-  --border-strong: rgba(56, 189, 248, 0.32);
+  /* Surfaces & Roles — Frosted Liquid Glass Dark Palette (driven by --glass-alpha) */
+  --bg:            #02050d;
+  --bg-tint:       transparent;
+  --surface:       rgb(8 20 44 / var(--glass-alpha));
+  --surface-2:     rgb(14 34 70 / calc(var(--glass-alpha) * 0.85));
+  --surface-sunk:  rgba(2, 8, 20, 0.52);
+  --border:        rgba(193, 232, 255, 0.22);
+  --border-strong: rgba(193, 232, 255, 0.40);
   --text:          #f8fafc;
-  --text-2:        #cbd5e1;
-  --text-muted:    #94a3b8;
-  --text-faint:    #64748b;
+  --text-2:        #e2ecf8;
+  --text-muted:    #b3cce6;
+  --text-faint:    #8aa8c9;
   --primary:       #38bdf8;
   --primary-hover: #7dd3fc;
   --primary-press: #0284c7;
   --accent:        #C1E8FF;
+  --glass-blur-sm: blur(14px) saturate(180%);
+  --glass-blur:    blur(22px) saturate(190%);
+  --glass-blur-lg: blur(32px) saturate(200%);
+  --glass-edge:    rgba(193, 232, 255, 0.28);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(56, 189, 248, 0.14);
 
   /* Elevations */
   --sh-xs: 0 1px 2px rgba(0, 0, 0, 0.5);

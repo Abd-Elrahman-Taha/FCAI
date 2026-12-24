@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { AppProviders, useAuth } from './context';
 import { AppShell } from './components/layout/AppShell';
+import { AmbientMotionAura } from './components/common/AmbientMotionAura';
 
 // Authentication & Account (1-7)
 import { Login } from './pages/auth/Login';
@@ -559,9 +561,17 @@ const RouterView: React.FC = () => {
 
 export function App() {
   return (
-    <AppProviders>
-      <RouterView />
-    </AppProviders>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.75 }}
+    >
+      <AppProviders>
+        <AmbientMotionAura />
+        <div className="fcai-app-stage relative z-10 min-h-screen w-full">
+          <RouterView />
+        </div>
+      </AppProviders>
+    </MotionConfig>
   );
 }
 

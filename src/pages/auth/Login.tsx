@@ -323,7 +323,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                 </div>
 
                 {/* Account Type Switch: Student vs Staff (Admin, Doctor, TA, Employee) */}
-                <div className="p-1 rounded-xl bg-slate-100 dark:bg-[#041124] border border-slate-200 dark:border-sky-500/25 grid grid-cols-2 gap-1 mb-4" role="tablist" aria-label="Login type">
+                <div className="p-1 rounded-xl bg-white/40 dark:bg-white/8 backdrop-blur-md border border-white/65 dark:border-sky-200/22 grid grid-cols-2 gap-1 mb-4" role="tablist" aria-label="Login type">
                   <button
                     type="button"
                     role="tab"
@@ -382,12 +382,12 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                           National ID (14 Digits)
                         </label>
                         <div className="relative flex items-center">
-                          <span className="absolute left-3 text-slate-400 dark:text-sky-400 pointer-events-none flex items-center">
+                          <span className="absolute left-3 z-10 text-slate-600 dark:text-sky-300 pointer-events-none flex items-center">
                             <Icon name="idCard" size="sm" />
                           </span>
                           <input
                             id="login-national-id"
-                            className="w-full h-10 pl-9 pr-3 rounded-xl bg-white dark:bg-[#041124] border border-slate-300 dark:border-sky-500/30 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500"
+                            className="w-full h-10 pl-9 pr-3 rounded-xl bg-white/55 dark:bg-white/10 backdrop-blur-md border border-white/75 dark:border-sky-200/28 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-sky-200/60 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500 dark:focus:border-sky-300"
                             type="text"
                             inputMode="numeric"
                             maxLength={14}
@@ -408,12 +408,12 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                           Student Code
                         </label>
                         <div className="relative flex items-center">
-                          <span className="absolute left-3 text-slate-400 dark:text-sky-400 pointer-events-none flex items-center">
+                          <span className="absolute left-3 z-10 text-slate-600 dark:text-sky-300 pointer-events-none flex items-center">
                             <Icon name="hash" size="sm" />
                           </span>
                           <input
                             id="login-student-code"
-                            className="w-full h-10 pl-9 pr-3 rounded-xl bg-white dark:bg-[#041124] border border-slate-300 dark:border-sky-500/30 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500"
+                            className="w-full h-10 pl-9 pr-3 rounded-xl bg-white/55 dark:bg-white/10 backdrop-blur-md border border-white/75 dark:border-sky-200/28 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-sky-200/60 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500 dark:focus:border-sky-300"
                             type="text"
                             value={studentCode}
                             onChange={e => setStudentCode(e.target.value)}
@@ -435,12 +435,12 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                         Institutional Email
                       </label>
                       <div className="relative flex items-center">
-                        <span className="absolute left-3 text-slate-400 dark:text-sky-400 pointer-events-none flex items-center">
+                        <span className="absolute left-3 z-10 text-slate-600 dark:text-sky-300 pointer-events-none flex items-center">
                           <Icon name="mail" size="sm" />
                         </span>
                         <input
                           id="login-email"
-                          className="w-full h-10 pl-9 pr-3 rounded-xl bg-white dark:bg-[#041124] border border-slate-300 dark:border-sky-500/30 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500"
+                          className="w-full h-10 pl-9 pr-3 rounded-xl bg-white/55 dark:bg-white/10 backdrop-blur-md border border-white/75 dark:border-sky-200/28 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-sky-200/60 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500 dark:focus:border-sky-300"
                           type="email"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
@@ -465,12 +465,12 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                       </a>
                     </div>
                     <div className="relative flex items-center">
-                      <span className="absolute left-3 text-slate-400 dark:text-sky-400 pointer-events-none flex items-center">
+                      <span className="absolute left-3 z-10 text-slate-600 dark:text-sky-300 pointer-events-none flex items-center">
                         <Icon name="lock" size="sm" />
                       </span>
                       <input
                         id="login-password"
-                        className="w-full h-10 pl-9 pr-10 rounded-xl bg-white dark:bg-[#041124] border border-slate-300 dark:border-sky-500/30 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500"
+                        className="w-full h-10 pl-9 pr-10 rounded-xl bg-white/55 dark:bg-white/10 backdrop-blur-md border border-white/75 dark:border-sky-200/28 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-sky-200/60 text-xs sm:text-sm font-medium focus:outline-none focus:border-sky-500 dark:focus:border-sky-300"
                         type={showPassword ? 'text' : 'password'}
                         value={password}
                         onChange={e => setPassword(e.target.value)}
@@ -480,7 +480,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                       />
                       <button
                         type="button"
-                        className="absolute right-3 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                        className="absolute right-3 z-10 text-slate-600 hover:text-slate-900 dark:text-sky-200 dark:hover:text-white cursor-pointer"
                         onClick={() => setShowPassword(p => !p)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
@@ -544,16 +544,16 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                   </p>
 
                   <div className="mt-4 space-y-2.5 text-xs">
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#041124] border border-slate-200 dark:border-sky-500/20">
+                    <div className="p-3.5 rounded-xl bg-white/42 dark:bg-white/8 backdrop-blur-md border border-white/65 dark:border-sky-200/22">
                       <b className="block text-slate-900 dark:text-white mb-1">Students</b>
-                      <p className="text-slate-600 dark:text-slate-300">
+                      <p className="text-slate-700 dark:text-slate-200">
                         Use your 14-digit Egyptian National ID, assigned Student Code, and initial password issued by Student Affairs. On first login, you will be prompted to set a permanent password.
                       </p>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#041124] border border-slate-200 dark:border-sky-500/20">
+                    <div className="p-3.5 rounded-xl bg-white/42 dark:bg-white/8 backdrop-blur-md border border-white/65 dark:border-sky-200/22">
                       <b className="block text-slate-900 dark:text-white mb-1">Admin, Doctors, TAs &amp; Employees</b>
-                      <p className="text-slate-600 dark:text-slate-300">
+                      <p className="text-slate-700 dark:text-slate-200">
                         Sign in under the Staff tab using your official institutional email and password provisioned by College IT Administration.
                       </p>
                     </div>
@@ -573,7 +573,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
           </AnimatePresence>
         </div>
 
-        <div className="text-center text-xs text-slate-400 dark:text-slate-500 mt-4">
+        <div className="text-center text-xs text-slate-800/80 dark:text-sky-100/75 font-medium mt-4">
           © 2026/2027 Faculty of Computers &amp; Artificial Intelligence · Beni Suef University
         </div>
       </div>

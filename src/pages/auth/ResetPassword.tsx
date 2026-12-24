@@ -151,11 +151,11 @@ export const ResetPassword: React.FC = () => {
   const bannerError = clientError || apiError?.message || null;
 
   return (
-    <div className="auth min-h-screen bg-slate-100 dark:bg-[#020b17] text-slate-800 dark:text-slate-100">
+    <div className="auth min-h-screen bg-transparent text-slate-900 dark:text-slate-100">
       <motion.aside
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ x: -16 }}
+        animate={{ x: 0 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         className="auth-art"
         aria-hidden="false"
       >
@@ -176,12 +176,12 @@ export const ResetPassword: React.FC = () => {
       </motion.aside>
 
       <motion.div
-        initial={{ opacity: 0, y: 22 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        className="auth-form relative bg-slate-100/70 dark:bg-[#020b17] flex items-center justify-center p-6 sm:p-10"
+        initial={{ y: 14 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="auth-form relative bg-transparent flex items-center justify-center p-6 sm:p-10"
       >
-        <div className="auth-card bg-white dark:bg-[#071933]/90 rounded-3xl p-7 sm:p-9 shadow-xl dark:shadow-2xl border border-slate-200/90 dark:border-sky-500/25">
+        <div className="auth-card rounded-3xl p-7 sm:p-9">
           {isSuccess ? (
             <div className="state" style={{ padding: 0 }}>
               <div className="state-art success"><Icon name="checkCircle" size="xl" /></div>

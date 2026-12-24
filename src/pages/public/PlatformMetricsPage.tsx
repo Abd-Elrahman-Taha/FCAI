@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { PublicHeader } from '../../components/common/PublicHeader';
 import { PublicFooter } from '../../components/common/PublicFooter';
 import { BottomNav } from '../../components/layout/BottomNav';
@@ -10,6 +11,8 @@ import { useAuth } from '../../context/AuthContext';
 
 export const PlatformMetricsPage: React.FC = () => {
   const { isAuthenticated, role } = useAuth();
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  useGsapEntrance(pageRef, 'metrics');
 
   const primaryStats = [
     { value: '4,850+', label: 'Active Students', sub: 'Across 4 Academic Levels', icon: 'users', color: 'from-cyan-400 to-blue-500' },
@@ -39,16 +42,11 @@ export const PlatformMetricsPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#020b17] text-slate-800 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
+    <div ref={pageRef} className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
       <PublicHeader activeNav="metrics" />
 
       {/* Hero Section */}
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-14 overflow-hidden">
-        {/* Ambient Neon Blue Orbs */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-          <div className="absolute w-[600px] h-[600px] rounded-full blur-[140px] -top-24 left-10 bg-cyan-500/15" />
-          <div className="absolute w-[500px] h-[500px] rounded-full blur-[130px] bottom-10 right-10 bg-blue-600/15" />
-        </div>
 
         <div className="max-w-7xl mx-auto relative z-10 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 dark:bg-cyan-950/60 border border-cyan-400/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold backdrop-blur-md">
@@ -76,10 +74,11 @@ export const PlatformMetricsPage: React.FC = () => {
             {primaryStats.map((stat, idx) => (
               <motion.div
                 key={idx}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                initial={{ y: 14 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                transition={{ duration: 0.32, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -4 }}
                 className="card p-6 flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between mb-4">

@@ -547,10 +547,8 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
             <a
               href="#/login"
               onClick={closeMobileMenu}
-              className="btn btn-block"
+              className="btn btn-ice btn-block"
               style={{
-                background: '#38bdf8',
-                color: '#020b17',
                 fontWeight: 800,
                 fontSize: '13.5px',
                 borderRadius: '12px',

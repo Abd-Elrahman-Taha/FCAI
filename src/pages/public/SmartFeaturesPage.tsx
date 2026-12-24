@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { PublicHeader } from '../../components/common/PublicHeader';
 import { PublicFooter } from '../../components/common/PublicFooter';
 import { BottomNav } from '../../components/layout/BottomNav';
@@ -10,6 +11,8 @@ import { useAuth } from '../../context/AuthContext';
 
 export const SmartFeaturesPage: React.FC = () => {
   const { isAuthenticated, role } = useAuth();
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  useGsapEntrance(pageRef, 'features');
   const [tokenTimer, setTokenTimer] = useState(5);
   const [demoToken, setDemoToken] = useState('BSU-2026-FCAI-84A1');
 
@@ -74,16 +77,11 @@ export const SmartFeaturesPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#020b17] text-slate-800 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
+    <div ref={pageRef} className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
       <PublicHeader activeNav="features" />
 
       {/* Hero Section */}
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-14 overflow-hidden">
-        {/* Ambient Neon Blue Orbs */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-          <div className="absolute w-[600px] h-[600px] rounded-full blur-[140px] -top-20 -right-20 bg-cyan-500/15" />
-          <div className="absolute w-[500px] h-[500px] rounded-full blur-[130px] bottom-10 -left-20 bg-blue-600/15" />
-        </div>
 
         <div className="max-w-7xl mx-auto relative z-10 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 dark:bg-cyan-950/60 border border-cyan-400/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold backdrop-blur-md">
@@ -195,10 +193,11 @@ export const SmartFeaturesPage: React.FC = () => {
             {features.map((feat, idx) => (
               <motion.div
                 key={feat.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 16 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                transition={{ duration: 0.36, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5 }}
                 className="card p-6 sm:p-8 flex flex-col justify-between"
               >
                 <div>

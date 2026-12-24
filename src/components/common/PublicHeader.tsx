@@ -55,7 +55,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activeNav = 'home' }
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-2xl bg-white/95 dark:bg-[#020b17]/95 border-b border-slate-200/80 dark:border-cyan-500/25 px-4 sm:px-6 lg:px-14 py-3.5 sm:py-4 transition-all shadow-sm dark:shadow-xl dark:shadow-cyan-950/40">
+    <header className="fcai-glass-header sticky top-0 z-50 w-full backdrop-blur-2xl bg-white/45 dark:bg-[#04142c]/40 border-b border-white/65 dark:border-sky-200/20 px-4 sm:px-6 lg:px-14 py-3.5 sm:py-4 transition-all shadow-sm dark:shadow-xl dark:shadow-sky-950/30">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         {/* Brand Identity with Logo */}
         <a

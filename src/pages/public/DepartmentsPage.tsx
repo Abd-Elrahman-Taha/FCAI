@@ -6,9 +6,10 @@
  * - GET /api/departments/{id}
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { api } from '../../services/api';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import type { DepartmentDetailDto, DepartmentLookupDto } from '../../types/api';
 import { PublicHeader } from '../../components/common/PublicHeader';
 import { PublicFooter } from '../../components/common/PublicFooter';
@@ -79,16 +80,14 @@ export const DepartmentsPage: React.FC = () => {
   };
 
   const activeLookup = departments.find(d => d.id === selectedId) ?? null;
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  useGsapEntrance(pageRef, selectedId ?? 'init');
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#020817] text-slate-900 dark:text-white flex flex-col transition-colors duration-300">
+    <div ref={pageRef} className="min-h-screen bg-transparent text-slate-900 dark:text-white flex flex-col transition-colors duration-300">
       <PublicHeader activeNav="departments" />
 
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-14 overflow-hidden">
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-          <div className="absolute w-[600px] h-[600px] rounded-full blur-[140px] -top-28 -left-20 bg-blue-500/15 dark:bg-cyan-500/15" />
-          <div className="absolute w-[500px] h-[500px] rounded-full blur-[130px] top-1/2 -right-20 bg-cyan-400/15 dark:bg-blue-600/15" />
-        </div>
 
         <div className="max-w-7xl mx-auto relative z-10 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 dark:bg-cyan-950/60 border border-cyan-400/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold backdrop-blur-md">
@@ -148,9 +147,9 @@ export const DepartmentsPage: React.FC = () => {
           <div className="max-w-5xl mx-auto">
             <motion.div
               key={activeLookup.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
+              initial={{ y: 12 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="glass-panel rounded-3xl p-6 sm:p-10 border border-cyan-400/30 space-y-6"
             >
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-cyan-500/20">
