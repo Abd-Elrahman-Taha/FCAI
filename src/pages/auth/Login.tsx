@@ -145,26 +145,16 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
           >
             <FCAILogo size={44} />
             <div>
-              <b style={{ fontSize: '16px', display: 'block', color: '#ffffff', letterSpacing: '-0.01em' }}>
+              <b className="auth-art-brand-title" style={{ fontSize: '16px', display: 'block', letterSpacing: '-0.01em' }}>
                 FCAI · Beni Suef University
               </b>
-              <span style={{ fontSize: '12px', color: '#94b8df', fontWeight: 500 }}>
+              <span className="auth-art-brand-sub" style={{ fontSize: '12px', fontWeight: 500 }}>
                 Faculty of Computers &amp; Artificial Intelligence
               </span>
             </div>
           </a>
 
-          <span
-            style={{
-              padding: '5px 12px',
-              borderRadius: '99px',
-              fontSize: '11px',
-              fontWeight: 700,
-              background: 'rgba(5, 38, 89, 0.75)',
-              border: '1px solid rgba(56, 189, 248, 0.35)',
-              color: '#C1E8FF'
-            }}
-          >
+          <span className="auth-art-pill">
             Official Portal
           </span>
         </div>
@@ -186,19 +176,19 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                 <span className="hero-chip" style={{ marginBottom: '12px' }}>
                   <Icon name="shieldCheck" size="sm" /> Official Faculty Academic Platform
                 </span>
-                <h2 style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em', color: '#ffffff', lineHeight: 1.2 }}>
+                <h2 className="auth-art-heading" style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                   Your academic life, unified in one trusted place.
                 </h2>
-                <p style={{ color: '#b8d4f2', marginTop: '8px', fontSize: '14px', lineHeight: 1.55, maxWidth: '480px' }}>
+                <p className="auth-art-copy" style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.55, maxWidth: '480px' }}>
                   Sign in with your verified FCAI BSU institutional credentials. Your role and portal access are assigned securely by the backend.
                 </p>
 
                 <div className="auth-switch-banner">
                   <div>
-                    <b style={{ display: 'block', fontSize: '13.5px', color: '#ffffff' }}>
+                    <b className="auth-switch-banner-title" style={{ display: 'block', fontSize: '13.5px' }}>
                       Need an institutional account?
                     </b>
-                    <span style={{ fontSize: '12px', color: '#94b8df' }}>
+                    <span className="auth-switch-banner-sub" style={{ fontSize: '12px' }}>
                       View account provisioning &amp; enrollment guidance.
                     </span>
                   </div>
@@ -223,19 +213,19 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                 <span className="hero-chip" style={{ marginBottom: '12px' }}>
                   <Icon name="info" size="sm" /> Institutional Account Provisioning
                 </span>
-                <h2 style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em', color: '#ffffff', lineHeight: 1.2 }}>
+                <h2 className="auth-art-heading" style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                   Verified accounts managed by College Administration.
                 </h2>
-                <p style={{ color: '#b8d4f2', marginTop: '8px', fontSize: '14px', lineHeight: 1.55, maxWidth: '480px' }}>
+                <p className="auth-art-copy" style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.55, maxWidth: '480px' }}>
                   Student, Doctor, Teaching Assistant, Admin, and Employee accounts are issued directly by FCAI BSU Administration for institutional security.
                 </p>
 
                 <div className="auth-switch-banner">
                   <div>
-                    <b style={{ display: 'block', fontSize: '13.5px', color: '#ffffff' }}>
+                    <b className="auth-switch-banner-title" style={{ display: 'block', fontSize: '13.5px' }}>
                       Already have your credentials?
                     </b>
-                    <span style={{ fontSize: '12px', color: '#94b8df' }}>
+                    <span className="auth-switch-banner-sub" style={{ fontSize: '12px' }}>
                       Slide back to sign in with your Student Code or institutional email.
                     </span>
                   </div>

@@ -69,14 +69,14 @@ export const ForgotPassword: React.FC = () => {
         <a href="#/home" className="row cursor-pointer" style={{ position: 'relative', zIndex: 2, textDecoration: 'none' }} title="Go to FCAI BSU Home">
           <FCAILogo size={46} />
           <div>
-            <b style={{ fontSize: '16px', display: 'block', color: '#ffffff' }}>FCAI · Beni Suef University</b>
-            <span style={{ fontSize: '12.5px', color: '#c4dbf3', fontWeight: 500 }}>Faculty of Computers &amp; AI</span>
+            <b className="auth-art-brand-title" style={{ fontSize: '16px', display: 'block' }}>FCAI · Beni Suef University</b>
+            <span className="auth-art-brand-sub" style={{ fontSize: '12.5px', fontWeight: 500 }}>Faculty of Computers &amp; AI</span>
           </div>
         </a>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: '440px' }}>
           <span className="hero-chip mb-4"><Icon name="shieldCheck" size="sm" /> Account Recovery</span>
-          <h2 style={{ fontSize: '30px', fontWeight: 750, color: '#fff', marginTop: '12px' }}>Reset your institutional password</h2>
-          <p style={{ color: '#c4dbf3', marginTop: '10px', fontSize: '15px' }}>
+          <h2 className="auth-art-heading" style={{ fontSize: '30px', fontWeight: 750, marginTop: '12px' }}>Reset your institutional password</h2>
+          <p className="auth-art-copy" style={{ marginTop: '10px', fontSize: '15px' }}>
             Submit your registered institutional email address to initiate a backend password reset request.
           </p>
         </div>

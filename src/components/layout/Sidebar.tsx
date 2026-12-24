@@ -305,7 +305,7 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
           <span className="dot"></span>
           <div>
             <b>{roleLabelMap[role]}</b>
-            <div style={{ color: '#8fb0d6', fontSize: '11.5px' }}>
+            <div className="sb-role-sub">
               {isLoadingSemester
                 ? 'Loading active semester…'
                 : activeSemester

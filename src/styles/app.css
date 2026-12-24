@@ -4922,8 +4922,101 @@ html.dark,
     0 0 32px rgba(56, 189, 248, 0.20) !important;
 }
 
+/* Light Mode Auth Showcase Left Panel — Matches Frosted Glacier-Crystal Sidebar */
 .auth-sliding-art,
 .auth-art {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.36)) 0%,
+    rgb(230 244 255 / calc(var(--glass-alpha) + 0.26)) 55%,
+    rgb(244 250 255 / calc(var(--glass-alpha) + 0.34)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 12px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 12px)) saturate(195%) !important;
+  color: #0f294d !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.94),
+    12px 0 42px -12px rgba(5, 38, 89, 0.16) !important;
+}
+.auth-art::before {
+  background: radial-gradient(100% 50% at 30% 0%, rgba(56, 189, 248, 0.14), rgba(255, 255, 255, 0.24) 48%, transparent 72%) !important;
+}
+.auth-sliding-shell.is-signup .auth-sliding-art {
+  border-right: none !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.94),
+    -12px 0 42px -12px rgba(5, 38, 89, 0.16) !important;
+}
+.auth-art-brand-title,
+.auth-art-heading,
+.auth-switch-banner-title {
+  color: #021024 !important;
+}
+.auth-art-brand-sub,
+.auth-switch-banner-sub {
+  color: #355784 !important;
+}
+.auth-art-copy {
+  color: #29466d !important;
+}
+.auth-art-pill {
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(14, 165, 233, 0.34);
+  color: #052659;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 4px 12px -6px rgba(5, 38, 89, 0.14);
+}
+.auth-sliding-art .hero-chip,
+.auth-art .hero-chip {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border: 1px solid rgba(14, 165, 233, 0.34) !important;
+  color: #052659 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 4px 14px -6px rgba(5, 38, 89, 0.12) !important;
+}
+.auth-sliding-art .hero-chip .icon,
+.auth-art .hero-chip .icon {
+  color: #0284c7 !important;
+}
+.edu-art-svg-wrapper {
+  filter: drop-shadow(0 18px 32px rgba(5, 38, 89, 0.22));
+}
+.edu-floating-card,
+.auth-switch-banner {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(222, 240, 255, 0.66) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  color: #021024 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 14px 32px -10px rgba(5, 38, 89, 0.18) !important;
+}
+.edu-card-icon {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(5, 38, 89, 0.12)) !important;
+  border: 1px solid rgba(14, 165, 233, 0.34) !important;
+  color: #052659 !important;
+}
+.edu-card-label {
+  color: #355784 !important;
+}
+.edu-card-title {
+  color: #021024 !important;
+}
+
+/* Dark Mode Auth Showcase Left Panel — Midnight Sapphire Glass */
+[data-theme="dark"] .auth-sliding-art,
+.dark .auth-sliding-art,
+[data-theme="dark"] .auth-art,
+.dark .auth-art {
   background: linear-gradient(
     148deg,
     rgba(2, 16, 36, 0.58) 0%,
@@ -4932,14 +5025,72 @@ html.dark,
   ) !important;
   -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
   backdrop-filter: blur(32px) saturate(195%) !important;
+  color: #ffffff !important;
   border-right: 1px solid rgba(193, 232, 255, 0.28) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.20),
     16px 0 48px -12px rgba(2, 11, 28, 0.42) !important;
 }
-
-.edu-floating-card,
-.auth-switch-banner {
+[data-theme="dark"] .auth-art::before,
+.dark .auth-art::before {
+  background: radial-gradient(100% 60% at 50% 0%, rgba(193, 232, 255, 0.18), transparent 70%) !important;
+}
+[data-theme="dark"] .auth-sliding-shell.is-signup .auth-sliding-art,
+.dark .auth-sliding-shell.is-signup .auth-sliding-art {
+  border-right: none !important;
+  border-left: 1px solid rgba(193, 232, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    -16px 0 48px -12px rgba(2, 11, 28, 0.42) !important;
+}
+[data-theme="dark"] .auth-art-brand-title,
+.dark .auth-art-brand-title,
+[data-theme="dark"] .auth-art-heading,
+.dark .auth-art-heading,
+[data-theme="dark"] .auth-switch-banner-title,
+.dark .auth-switch-banner-title {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .auth-art-brand-sub,
+.dark .auth-art-brand-sub,
+[data-theme="dark"] .auth-switch-banner-sub,
+.dark .auth-switch-banner-sub {
+  color: #94b8df !important;
+}
+[data-theme="dark"] .auth-art-copy,
+.dark .auth-art-copy {
+  color: #b8d4f2 !important;
+}
+[data-theme="dark"] .auth-art-pill,
+.dark .auth-art-pill {
+  background: rgba(5, 38, 89, 0.75) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: #C1E8FF !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .auth-sliding-art .hero-chip,
+.dark .auth-sliding-art .hero-chip,
+[data-theme="dark"] .auth-art .hero-chip,
+.dark .auth-art .hero-chip {
+  background: rgba(193, 232, 255, 0.14) !important;
+  border: 1px solid rgba(193, 232, 255, 0.22) !important;
+  color: #e3f3ff !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .auth-sliding-art .hero-chip .icon,
+.dark .auth-sliding-art .hero-chip .icon,
+[data-theme="dark"] .auth-art .hero-chip .icon,
+.dark .auth-art .hero-chip .icon {
+  color: #C1E8FF !important;
+}
+[data-theme="dark"] .edu-art-svg-wrapper,
+.dark .edu-art-svg-wrapper {
+  filter: drop-shadow(0 20px 36px rgba(2, 16, 36, 0.65));
+}
+[data-theme="dark"] .edu-floating-card,
+.dark .edu-floating-card,
+[data-theme="dark"] .auth-switch-banner,
+.dark .auth-switch-banner {
   background: linear-gradient(
     145deg,
     rgba(193, 232, 255, 0.16) 0%,
@@ -4948,13 +5099,138 @@ html.dark,
   -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
   backdrop-filter: blur(24px) saturate(185%) !important;
   border: 1px solid rgba(193, 232, 255, 0.34) !important;
+  color: #ffffff !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 14px 32px -8px rgba(2, 11, 28, 0.5) !important;
 }
+[data-theme="dark"] .edu-card-icon,
+.dark .edu-card-icon {
+  background: linear-gradient(135deg, rgba(193, 232, 255, 0.25), rgba(84, 131, 179, 0.3)) !important;
+  border: 1px solid rgba(193, 232, 255, 0.4) !important;
+  color: #C1E8FF !important;
+}
+[data-theme="dark"] .edu-card-label,
+.dark .edu-card-label {
+  color: #a6c4e4 !important;
+}
+[data-theme="dark"] .edu-card-title,
+.dark .edu-card-title {
+  color: #ffffff !important;
+}
 
 /* 6. Frosted Glass Sidebar, Topbar, Public Header, Footer, BottomNav & Mobile Drawer */
-.sidebar,
+/* Light Mode Frosted Glacier-Crystal Sidebar with Crisp Royal Navy Typography */
+.sidebar {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / calc(var(--glass-alpha) + 0.36)) 0%,
+    rgb(230 244 255 / calc(var(--glass-alpha) + 0.26)) 55%,
+    rgb(244 250 255 / calc(var(--glass-alpha) + 0.34)) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 12px)) saturate(195%) !important;
+  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 12px)) saturate(195%) !important;
+  color: #0f294d !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.94),
+    8px 0 34px -12px rgba(5, 38, 89, 0.16) !important;
+}
+.sidebar::before {
+  background: radial-gradient(100% 42% at 0% 0%, rgba(56, 189, 248, 0.16), rgba(255, 255, 255, 0.28) 48%, transparent 72%) !important;
+}
+.sidebar .sb-brand-text b {
+  color: #021024 !important;
+}
+.sidebar .sb-brand-text span {
+  color: #3b5980 !important;
+}
+.sidebar .sb-role {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(219, 238, 255, 0.52) 100%) !important;
+  border: 1px solid rgba(84, 131, 179, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 4px 14px -6px rgba(5, 38, 89, 0.12) !important;
+}
+.sidebar .sb-role .dot {
+  background: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22) !important;
+}
+.sidebar .sb-role b {
+  color: #052659 !important;
+}
+.sidebar .sb-role-sub {
+  color: #355784 !important;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.sidebar .sb-nav {
+  scrollbar-color: rgba(84, 131, 179, 0.28) transparent !important;
+}
+.sidebar .sb-section {
+  color: #3b5f8f !important;
+  font-weight: 700 !important;
+}
+.sidebar .sb-link {
+  color: #0f294d !important;
+  font-weight: 550 !important;
+}
+.sidebar .sb-link .icon {
+  color: #35639c !important;
+}
+.sidebar .sb-link:hover {
+  background: rgba(255, 255, 255, 0.68) !important;
+  color: #021024 !important;
+  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.22), 0 4px 12px -6px rgba(5, 38, 89, 0.10) !important;
+}
+.sidebar .sb-link:hover .icon,
+.sidebar .sb-link:not(.active):hover .icon {
+  color: #0284c7 !important;
+}
+.sidebar .sb-link.active {
+  background: linear-gradient(90deg, rgba(5, 38, 89, 0.13) 0%, rgba(14, 165, 233, 0.16) 100%) !important;
+  color: #052659 !important;
+  font-weight: 700 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 0 1px rgba(14, 165, 233, 0.38),
+    0 6px 18px -6px rgba(5, 38, 89, 0.16) !important;
+}
+.sidebar .sb-link.active .icon {
+  color: #0284c7 !important;
+  filter: none !important;
+}
+.sidebar .sb-link.active::before {
+  background: linear-gradient(180deg, #0284c7 0%, #052659 100%) !important;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.42) !important;
+  animation: none !important;
+}
+.sidebar .sb-link .count {
+  background: rgba(5, 38, 89, 0.10) !important;
+  color: #052659 !important;
+  box-shadow: inset 0 0 0 1px rgba(5, 38, 89, 0.16) !important;
+}
+.sidebar .sb-link .sb-live-tag,
+.sidebar .sb-help .sb-live-tag {
+  color: #15803d !important;
+}
+.sidebar .sb-foot {
+  border-top: 1px solid rgba(84, 131, 179, 0.22) !important;
+}
+.sidebar .sb-help {
+  color: #1a3a66 !important;
+  font-weight: 550 !important;
+}
+.sidebar .sb-help .icon {
+  color: #35639c !important;
+}
+.sidebar .sb-help:hover {
+  background: rgba(255, 255, 255, 0.68) !important;
+  color: #021024 !important;
+}
+.sidebar .sb-help:hover .icon {
+  color: #0284c7 !important;
+}
+
+/* Dark Mode Frosted Midnight-Sapphire Sidebar */
 [data-theme="dark"] .sidebar,
 .dark .sidebar {
   background: linear-gradient(
@@ -4965,10 +5241,123 @@ html.dark,
   ) !important;
   -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 6px)) saturate(195%) !important;
   backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 6px)) saturate(195%) !important;
+  color: #cfe0f3 !important;
   border-right: 1px solid rgba(193, 232, 255, 0.24) !important;
   box-shadow:
     inset -1px 0 0 rgba(255, 255, 255, 0.08),
     8px 0 36px -10px rgba(2, 12, 30, 0.45) !important;
+}
+[data-theme="dark"] .sidebar::before,
+.dark .sidebar::before {
+  background: radial-gradient(100% 40% at 0% 0%, rgba(193, 232, 255, 0.14), transparent 60%) !important;
+}
+[data-theme="dark"] .sidebar .sb-brand-text b,
+.dark .sidebar .sb-brand-text b {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .sidebar .sb-brand-text span,
+.dark .sidebar .sb-brand-text span {
+  color: #8fb0d6 !important;
+}
+[data-theme="dark"] .sidebar .sb-role,
+.dark .sidebar .sb-role {
+  background: rgba(193, 232, 255, 0.07) !important;
+  border: 1px solid rgba(193, 232, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .sidebar .sb-role .dot,
+.dark .sidebar .sb-role .dot {
+  background: #C1E8FF !important;
+  box-shadow: 0 0 0 3px rgba(193, 232, 255, 0.25) !important;
+}
+[data-theme="dark"] .sidebar .sb-role b,
+.dark .sidebar .sb-role b {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .sidebar .sb-role-sub,
+.dark .sidebar .sb-role-sub {
+  color: #8fb0d6 !important;
+}
+[data-theme="dark"] .sidebar .sb-nav,
+.dark .sidebar .sb-nav {
+  scrollbar-color: rgba(193, 232, 255, 0.20) transparent !important;
+}
+[data-theme="dark"] .sidebar .sb-section,
+.dark .sidebar .sb-section {
+  color: #6f92bd !important;
+}
+[data-theme="dark"] .sidebar .sb-link,
+.dark .sidebar .sb-link {
+  color: #c4d7ee !important;
+  font-weight: 500 !important;
+}
+[data-theme="dark"] .sidebar .sb-link .icon,
+.dark .sidebar .sb-link .icon {
+  color: #8fb0d6 !important;
+}
+[data-theme="dark"] .sidebar .sb-link:hover,
+.dark .sidebar .sb-link:hover {
+  background: rgba(193, 232, 255, 0.09) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .sidebar .sb-link:hover .icon,
+[data-theme="dark"] .sidebar .sb-link:not(.active):hover .icon,
+.dark .sidebar .sb-link:hover .icon,
+.dark .sidebar .sb-link:not(.active):hover .icon {
+  color: #7dd3fc !important;
+}
+[data-theme="dark"] .sidebar .sb-link.active,
+.dark .sidebar .sb-link.active {
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.20) 0%, rgba(14, 165, 233, 0.12) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 650 !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.40), 0 4px 18px -2px rgba(0, 229, 255, 0.30) !important;
+}
+[data-theme="dark"] .sidebar .sb-link.active .icon,
+.dark .sidebar .sb-link.active .icon {
+  color: #00e5ff !important;
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.9)) !important;
+}
+[data-theme="dark"] .sidebar .sb-link.active::before,
+.dark .sidebar .sb-link.active::before {
+  background: linear-gradient(180deg, #00f0ff, #0284c7) !important;
+  box-shadow: 0 0 12px #00f0ff, 0 0 20px #0284c7 !important;
+  animation: pulseGlow 2.5s infinite alternate ease-in-out !important;
+}
+[data-theme="dark"] .sidebar .sb-link .count,
+.dark .sidebar .sb-link .count {
+  background: rgba(193, 232, 255, 0.18) !important;
+  color: #C1E8FF !important;
+  box-shadow: 0 0 8px rgba(193, 232, 255, 0.25) !important;
+}
+[data-theme="dark"] .sidebar .sb-link .sb-live-tag,
+[data-theme="dark"] .sidebar .sb-help .sb-live-tag,
+.dark .sidebar .sb-link .sb-live-tag,
+.dark .sidebar .sb-help .sb-live-tag {
+  color: #4ade80 !important;
+}
+[data-theme="dark"] .sidebar .sb-foot,
+.dark .sidebar .sb-foot {
+  border-top: 1px solid rgba(193, 232, 255, 0.10) !important;
+}
+[data-theme="dark"] .sidebar .sb-help,
+.dark .sidebar .sb-help {
+  color: #8fb0d6 !important;
+  font-weight: 500 !important;
+}
+[data-theme="dark"] .sidebar .sb-help .icon,
+.dark .sidebar .sb-help .icon {
+  color: #8fb0d6 !important;
+}
+[data-theme="dark"] .sidebar .sb-help:hover,
+.dark .sidebar .sb-help:hover {
+  background: rgba(193, 232, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .sidebar .sb-help:hover .icon,
+.dark .sidebar .sb-help:hover .icon {
+  color: #C1E8FF !important;
 }
 
 .topbar {
@@ -5125,6 +5514,22 @@ html.dark,
   color: #0b2244 !important;
   border: 1px solid transparent !important;
 }
+.mobile-nav-item .icon {
+  color: #35639c !important;
+}
+.mobile-nav-item .count {
+  background: rgba(5, 38, 89, 0.10) !important;
+  color: #052659 !important;
+}
+.mobile-user-meta {
+  color: #355784 !important;
+}
+.mobile-session-label {
+  color: #0284c7 !important;
+}
+.mobile-user-actions {
+  border-top: 1px solid rgba(84, 131, 179, 0.22) !important;
+}
 .mobile-nav-item:hover,
 .mobile-nav-item:active {
   background: rgb(255 255 255 / calc(var(--glass-alpha) + 0.18)) !important;
@@ -5148,6 +5553,27 @@ html.dark,
 [data-theme="dark"] .mobile-nav-item,
 .dark .mobile-nav-item {
   color: #dbeafe !important;
+}
+[data-theme="dark"] .mobile-nav-item .icon,
+.dark .mobile-nav-item .icon {
+  color: #8fb0d6 !important;
+}
+[data-theme="dark"] .mobile-nav-item .count,
+.dark .mobile-nav-item .count {
+  background: rgba(193, 232, 255, 0.20) !important;
+  color: #C1E8FF !important;
+}
+[data-theme="dark"] .mobile-user-meta,
+.dark .mobile-user-meta {
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .mobile-session-label,
+.dark .mobile-session-label {
+  color: #7dd3fc !important;
+}
+[data-theme="dark"] .mobile-user-actions,
+.dark .mobile-user-actions {
+  border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
 }
 [data-theme="dark"] .mobile-nav-item:hover,
 [data-theme="dark"] .mobile-nav-item:active,

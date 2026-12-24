@@ -297,10 +297,10 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                   </span>
                   {(currentUser?.department || currentUser?.studentCode) && (
                     <span
+                      className="mobile-user-meta"
                       style={{
-                        color: '#93c5fd',
                         fontSize: '11px',
-                        fontWeight: 500,
+                        fontWeight: 600,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -329,8 +329,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
 
             {/* Dedicated Action Row - Eliminates any text collision or overlap */}
             <div
-              className="row-between align-center mt-3 pt-2.5"
-              style={{ borderTop: '1px solid rgba(56, 189, 248, 0.16)' }}
+              className="mobile-user-actions row-between align-center mt-3 pt-2.5"
             >
               <div className="row align-center gap-1.5">
                 <span
@@ -338,11 +337,11 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                     width: '7px',
                     height: '7px',
                     borderRadius: '50%',
-                    backgroundColor: '#38bdf8',
-                    boxShadow: '0 0 8px #38bdf8'
+                    backgroundColor: '#0ea5e9',
+                    boxShadow: '0 0 8px rgba(14, 165, 233, 0.65)'
                   }}
                 />
-                <span style={{ fontSize: '11px', color: '#7dd3fc', fontWeight: 600 }}>
+                <span className="mobile-session-label" style={{ fontSize: '11px', fontWeight: 600 }}>
                   Active Session
                 </span>
               </div>

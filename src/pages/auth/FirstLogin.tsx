@@ -88,10 +88,10 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
         <a href="#/home" className="row cursor-pointer" style={{ position: 'relative', zIndex: 2, textDecoration: 'none' }} title="Go to FCAI BSU Home">
           <FCAILogo size={46} />
           <div>
-            <b style={{ fontSize: '16px', display: 'block', color: '#ffffff' }}>
+            <b className="auth-art-brand-title" style={{ fontSize: '16px', display: 'block' }}>
               FCAI · Beni Suef University
             </b>
-            <span style={{ fontSize: '12.5px', color: '#c4dbf3', fontWeight: 500 }}>
+            <span className="auth-art-brand-sub" style={{ fontSize: '12.5px', fontWeight: 500 }}>
               Faculty of Computers &amp; Artificial Intelligence
             </span>
           </div>
@@ -100,10 +100,10 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
           <span className="hero-chip mb-4">
             <Icon name="key" size="sm" /> Mandatory Security Initialization
           </span>
-          <h2 style={{ fontSize: '30px', fontWeight: 750, color: '#fff', marginTop: '12px' }}>
+          <h2 className="auth-art-heading" style={{ fontSize: '30px', fontWeight: 750, marginTop: '12px' }}>
             Secure your institutional account.
           </h2>
-          <p style={{ color: '#c4dbf3', marginTop: '10px', fontSize: '15px' }}>
+          <p className="auth-art-copy" style={{ marginTop: '10px', fontSize: '15px' }}>
             Your account requires a password change before you can access your portal dashboard or academic services.
           </p>
         </div>
