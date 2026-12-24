@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useGsapEntrance } from '../../hooks/useGsapEntrance';
+import { shouldUseMobileLiteMode } from '../../utils/devicePerformance';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BottomNav } from './BottomNav';
@@ -21,6 +22,7 @@ export const AppShell: React.FC<AppShellProps> = ({ currentPath, isFullShell = t
   const { isSidebarCollapsed } = useAuth();
   const mainContentRef = useRef<HTMLElement | null>(null);
   useGsapEntrance(mainContentRef, currentPath);
+  const liteMode = shouldUseMobileLiteMode();
 
   if (!isFullShell) {
     return (
@@ -42,9 +44,9 @@ export const AppShell: React.FC<AppShellProps> = ({ currentPath, isFullShell = t
         <motion.main
           ref={mainContentRef}
           key={currentPath}
-          initial={{ y: 10 }}
+          initial={liteMode ? false : { y: 10 }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          transition={liteMode ? { duration: 0.14 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="content"
           id="content"
         >

@@ -4743,19 +4743,11 @@ html.dark,
   mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.55) 72%, transparent 98%);
 }
 
-.fcai-sculpture-img-light {
+.fcai-sculpture-img-active {
   opacity: 0.96;
 }
-.fcai-sculpture-img-dark {
-  opacity: 0;
-}
-
-[data-theme="dark"] .fcai-sculpture-img-light,
-.dark .fcai-sculpture-img-light {
-  opacity: 0;
-}
-[data-theme="dark"] .fcai-sculpture-img-dark,
-.dark .fcai-sculpture-img-dark {
+[data-theme="dark"] .fcai-sculpture-img-active,
+.dark .fcai-sculpture-img-active {
   opacity: 1;
 }
 
@@ -5966,6 +5958,220 @@ select optgroup {
 .dark .portal-popover.menu button:hover {
   background: rgba(56, 189, 248, 0.18) !important;
   color: #ffffff !important;
+}
+
+/* =========================================================================
+   10. MOBILE & WEAK-DEVICE PERFORMANCE ENGINE (<= 767px & Touch Devices)
+   Preserves the exact frosted liquid-glass identity while slashing GPU fill
+   rate, blur pixel-sampling (~85% lighter), nested blurs, and idle animations
+   so budget phones scroll and navigate at a steady, cool 60fps.
+   ========================================================================= */
+@media (max-width: 767px) {
+  /* Zero 300ms tap delay on mobile buttons & links */
+  a,
+  button,
+  input,
+  select,
+  .sb-link,
+  .mobile-nav-item,
+  .bottom-nav-btn {
+    touch-action: manipulation;
+  }
+
+  /* 1. Lightweight static GPU backdrop — no oversized 128% canvas or extra alpha-mask pass */
+  .fcai-sculpture-stage {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    will-change: auto !important;
+  }
+  .fcai-sculpture-img {
+    object-position: 62% center;
+    filter: blur(min(var(--bg-blur-px, 10px), 7px)) !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    transition: none !important;
+  }
+  .fcai-sculpture-caustic {
+    display: none !important;
+  }
+
+  /* 2. Fast, crisp single-pass mobile glass blur (~9x cheaper than 24-38px blur on weak GPUs) */
+  .card,
+  .kpi,
+  .panel,
+  .box,
+  .glass-panel,
+  .portal-hero,
+  .auth-modern-card,
+  .auth-card,
+  .hero,
+  .topbar,
+  .fcai-glass-header,
+  .fcai-glass-footer,
+  .bottom-nav,
+  .mobile-drawer-content,
+  [data-theme="dark"] .card,
+  .dark .card,
+  [data-theme="dark"] .kpi,
+  .dark .kpi,
+  [data-theme="dark"] .glass-panel,
+  .dark .glass-panel,
+  [data-theme="dark"] .portal-hero,
+  .dark .portal-hero,
+  [data-theme="dark"] .auth-modern-card,
+  .dark .auth-modern-card,
+  [data-theme="dark"] .topbar,
+  .dark .topbar,
+  [data-theme="dark"] .fcai-glass-header,
+  .dark .fcai-glass-header,
+  [data-theme="dark"] .bottom-nav,
+  .dark .bottom-nav,
+  [data-theme="dark"] .mobile-drawer-content,
+  .dark .mobile-drawer-content {
+    -webkit-backdrop-filter: blur(8px) saturate(145%) !important;
+    backdrop-filter: blur(8px) saturate(145%) !important;
+  }
+
+  /* Portaled dropdowns & modals keep slightly stronger 14px blur for effortless text legibility */
+  .portal-popover,
+  .modal-backdrop > .modal,
+  .overlay > .modal,
+  [data-theme="dark"] .portal-popover,
+  .dark .portal-popover,
+  [data-theme="dark"] .modal-backdrop > .modal,
+  .dark .modal-backdrop > .modal {
+    -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+    backdrop-filter: blur(14px) saturate(160%) !important;
+  }
+
+  /* 3. Eliminate expensive nested backdrop-filter passes on small inner controls while keeping glassy translucency + rims */
+  .btn-primary,
+  .cta-primary,
+  .btn-secondary,
+  .cta-secondary,
+  .btn-outline,
+  .btn-soft,
+  .btn-ghost,
+  .btn-ice,
+  .btn-danger,
+  .btn-success,
+  .icon-btn,
+  .theme-toggle-btn,
+  .mobile-hamburger-btn,
+  .mobile-close-btn,
+  .mobile-user-card,
+  .mobile-theme-row,
+  .mobile-drawer-foot,
+  .input,
+  .select,
+  .textarea,
+  .search,
+  .lang-dropdown-trigger,
+  .info-tile,
+  .table th,
+  .card-foot,
+  .alert,
+  .seg,
+  .seg button.active,
+  .auth-mode-switcher,
+  .auth-mode-btn.active,
+  [data-theme="dark"] .btn-primary,
+  .dark .btn-primary,
+  [data-theme="dark"] .cta-primary,
+  .dark .cta-primary,
+  [data-theme="dark"] .btn-secondary,
+  .dark .btn-secondary,
+  [data-theme="dark"] .cta-secondary,
+  .dark .cta-secondary,
+  [data-theme="dark"] .btn-ice,
+  .dark .btn-ice,
+  [data-theme="dark"] .icon-btn,
+  .dark .icon-btn,
+  [data-theme="dark"] .theme-toggle-btn,
+  .dark .theme-toggle-btn,
+  [data-theme="dark"] .mobile-user-card,
+  .dark .mobile-user-card,
+  [data-theme="dark"] .mobile-theme-row,
+  .dark .mobile-theme-row,
+  [data-theme="dark"] .input,
+  .dark .input,
+  [data-theme="dark"] .select,
+  .dark .select,
+  [data-theme="dark"] .lang-dropdown-trigger,
+  .dark .lang-dropdown-trigger {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* 4. Trim heavy multi-pass glow shadows & drop-shadow filters for crisp 60fps fill-rate */
+  .card,
+  .glass-panel,
+  .kpi,
+  .auth-modern-card,
+  [data-theme="dark"] .card,
+  .dark .card,
+  [data-theme="dark"] .glass-panel,
+  .dark .glass-panel,
+  [data-theme="dark"] .kpi,
+  .dark .kpi,
+  [data-theme="dark"] .auth-modern-card,
+  .dark .auth-modern-card {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 10px 24px -10px rgba(0, 0, 0, 0.45) !important;
+  }
+  .bottom-nav-btn.active .icon,
+  .mobile-nav-item.active .icon,
+  .nav-link-active {
+    filter: none !important;
+  }
+
+  /* 5. Pause continuous decorative idle animations on phones to keep CPU/GPU cool & scrolling silky */
+  .animate-ping,
+  .animate-pulse,
+  .animate-float,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-pulse-glow,
+  .dot-live,
+  .portal-hero-pulse,
+  .core-3d,
+  .core-globe,
+  .core-orbit,
+  .core-sphere,
+  .core-spark,
+  .badge-orbit,
+  .badge-orbit-item > span,
+  .btn-shine::after {
+    animation: none !important;
+  }
+
+  /* 6. Lazy-paint off-screen landing sections until scrolled into view */
+  #metrics,
+  #departments,
+  #features,
+  #assistant,
+  #faq {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 380px;
+  }
+
+  /* Fast crisp drawer slide-in */
+  .mobile-drawer-content {
+    animation-duration: 0.18s !important;
+  }
+}
+
+/* Disable sticky hover lifts on touchscreens */
+@media (hover: none) {
+  .card:hover,
+  .glass-panel:hover,
+  .kpi:hover,
+  .btn:hover,
+  .sb-link:hover {
+    transform: none !important;
+  }
 }
 
 /* Clean Print Override — Remove Aurora & Glass Blur when Printing Official Sheets */
