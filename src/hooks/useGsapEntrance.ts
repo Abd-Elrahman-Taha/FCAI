@@ -24,21 +24,27 @@ export function useGsapEntrance(
     const isMobile = isMobileViewport();
 
     const ctx = gsap.context(() => {
+      const viewportLimit = (window.innerHeight || 900) + 180;
       const allTargets = Array.from(
         root.querySelectorAll('.portal-hero, .hero, .kpi, .card, .glass-panel, [data-gsap-card]')
-      );
+      ).filter(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.top < viewportLimit;
+      });
       if (!allTargets.length) return;
 
-      const targets = isMobile ? allTargets.slice(0, 4) : allTargets;
+      const targets = isMobile ? allTargets.slice(0, 4) : allTargets.slice(0, 12);
 
       gsap.fromTo(
         targets,
-        { y: isMobile ? 8 : 14 },
+        { y: isMobile ? 8 : 12, scale: isMobile ? 1 : 0.992 },
         {
           y: 0,
-          duration: isMobile ? 0.22 : 0.42,
-          stagger: isMobile ? 0.025 : { amount: 0.16, from: 'start' },
-          ease: 'power3.out',
+          scale: 1,
+          duration: isMobile ? 0.22 : 0.48,
+          stagger: isMobile ? 0.025 : { amount: 0.14, from: 'start' },
+          ease: isMobile ? 'power3.out' : 'expo.out',
+          force3D: true,
           clearProps: 'transform',
           overwrite: 'auto',
         }

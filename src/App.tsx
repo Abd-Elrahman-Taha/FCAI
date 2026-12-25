@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { AppProviders, useAuth } from './context';
 import { AppShell } from './components/layout/AppShell';
 import { AmbientMotionAura } from './components/common/AmbientMotionAura';
+import { DesktopGlassSheen } from './components/common/DesktopGlassSheen';
 
 // Authentication & Account (1-7)
 import { Login } from './pages/auth/Login';
@@ -227,7 +228,7 @@ const RouterView: React.FC = () => {
       window.history.scrollRestoration = 'manual';
     }
     const resetScroll = () => {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
       document.querySelectorAll('.main, .content, #content, #root, .app').forEach(el => {
@@ -585,6 +586,7 @@ export function App() {
     >
       <AppProviders>
         <AmbientMotionAura />
+        <DesktopGlassSheen />
         <div className="fcai-app-stage relative z-10 min-h-screen w-full">
           <RouterView />
         </div>

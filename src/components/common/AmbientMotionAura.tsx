@@ -33,7 +33,7 @@ export const AmbientMotionAura: React.FC = () => {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Desktop-only silky GSAP sculptural motion & pointer parallax
+  // Desktop-only silky GSAP sculptural motion & RAF-coalesced pointer parallax
   useEffect(() => {
     if (isLiteMode) return;
 
@@ -43,14 +43,14 @@ export const AmbientMotionAura: React.FC = () => {
     if (!stage || !parallax) return;
 
     const ctx = gsap.context(() => {
-      // 1. Gentle continuous orbital rotation & scale breathing
+      // 1. Gentle continuous orbital rotation & scale breathing (single GPU-composited layer)
       gsap.fromTo(
         stage,
-        { rotation: -7, scale: 1.04 },
+        { rotation: -6, scale: 1.04 },
         {
-          rotation: 8,
-          scale: 1.11,
-          duration: 18,
+          rotation: 7,
+          scale: 1.1,
+          duration: 20,
           ease: 'sine.inOut',
           repeat: -1,
           yoyo: true,
@@ -60,27 +60,27 @@ export const AmbientMotionAura: React.FC = () => {
 
       // 2. Uncoupled organic figure-8 drift
       gsap.to(stage, {
-        xPercent: 2.2,
-        duration: 14,
+        xPercent: 2,
+        duration: 15,
         ease: 'sine.inOut',
         repeat: -1,
         yoyo: true,
         force3D: true,
       });
       gsap.to(stage, {
-        yPercent: -2.4,
-        duration: 11.5,
+        yPercent: -2.2,
+        duration: 12.5,
         ease: 'sine.inOut',
         repeat: -1,
         yoyo: true,
         force3D: true,
       });
 
-      // 3. Slow continuous 360-degree rotating luminous caustic halo
+      // 3. Slow continuous 360-degree rotating luminous caustic aura (blur-free pre-feathered radial lobes)
       if (caustic) {
         gsap.to(caustic, {
           rotation: 360,
-          duration: 46,
+          duration: 52,
           ease: 'none',
           repeat: -1,
           force3D: true,
@@ -88,22 +88,44 @@ export const AmbientMotionAura: React.FC = () => {
       }
     });
 
-    // 4. Silky cursor parallax sway via gsap.quickTo
-    const quickX = gsap.quickTo(parallax, 'x', { duration: 1.4, ease: 'power3.out' });
-    const quickY = gsap.quickTo(parallax, 'y', { duration: 1.4, ease: 'power3.out' });
-    const quickRot = gsap.quickTo(parallax, 'rotation', { duration: 1.6, ease: 'power3.out' });
+    // 4. Silky RAF-coalesced cursor parallax sway via gsap.quickTo
+    const quickX = gsap.quickTo(parallax, 'x', { duration: 1.8, ease: 'power3.out' });
+    const quickY = gsap.quickTo(parallax, 'y', { duration: 1.8, ease: 'power3.out' });
+    const quickRot = gsap.quickTo(parallax, 'rotation', { duration: 2.0, ease: 'power3.out' });
+
+    let pendingX = 0;
+    let pendingY = 0;
+    let rafId = 0;
+
+    const flushParallax = () => {
+      rafId = 0;
+      const nx = pendingX / (window.innerWidth || 1) - 0.5;
+      const ny = pendingY / (window.innerHeight || 1) - 0.5;
+      quickX(nx * -24);
+      quickY(ny * -18);
+      quickRot(nx * 1.8);
+    };
 
     const onPointerMove = (e: PointerEvent) => {
-      const nx = e.clientX / window.innerWidth - 0.5;
-      const ny = e.clientY / window.innerHeight - 0.5;
-      quickX(nx * -28);
-      quickY(ny * -20);
-      quickRot(nx * 2.2);
+      pendingX = e.clientX;
+      pendingY = e.clientY;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(flushParallax);
+      }
+    };
+
+    // Pause background timelines whenever the tab is hidden to save GPU power
+    const onVisibilityChange = () => {
+      const paused = document.hidden;
+      gsap.getTweensOf([stage, caustic]).forEach(t => (paused ? t.pause() : t.resume()));
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (rafId) window.cancelAnimationFrame(rafId);
       ctx.revert();
     };
   }, [isLiteMode]);

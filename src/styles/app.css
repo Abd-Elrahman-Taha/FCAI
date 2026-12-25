@@ -4725,6 +4725,7 @@ html.dark,
   pointer-events: none;
   transform-origin: center center;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .fcai-sculpture-img {
@@ -4738,6 +4739,8 @@ html.dark,
   pointer-events: none;
   filter: blur(var(--bg-blur-px, 12px));
   transition: opacity 0.45s ease, filter 0.35s ease;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
   /* Soft radial fade so rotating/drifting edges blend seamlessly into the dark/light void */
   -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.55) 72%, transparent 98%);
   mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.55) 72%, transparent 98%);
@@ -4751,28 +4754,24 @@ html.dark,
   opacity: 1;
 }
 
-/* Subtle Rotating Caustic Halo Layer Behind the 3D Sculpture */
+/* Pre-feathered Luminous Caustic Aura Behind the 3D Sculpture (Zero Live Gaussian Blur Cost) */
 .fcai-sculpture-caustic {
   position: absolute;
-  inset: -20%;
+  inset: -18%;
   pointer-events: none;
   will-change: transform;
-  background: conic-gradient(
-    from 0deg at 52% 50%,
-    transparent 0deg,
-    rgba(56, 189, 248, 0.14) 55deg,
-    transparent 120deg,
-    rgba(29, 78, 216, 0.16) 205deg,
-    transparent 275deg,
-    rgba(193, 232, 255, 0.12) 330deg,
-    transparent 360deg
-  );
-  filter: blur(55px);
-  opacity: 0.45;
+  backface-visibility: hidden;
+  contain: strict;
+  background:
+    radial-gradient(46% 38% at 28% 30%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.04) 48%, transparent 74%),
+    radial-gradient(42% 44% at 74% 66%, rgba(29, 78, 216, 0.18) 0%, rgba(29, 78, 216, 0.05) 48%, transparent 74%),
+    radial-gradient(36% 36% at 62% 24%, rgba(193, 232, 255, 0.14) 0%, transparent 68%);
+  filter: none;
+  opacity: 0.65;
 }
 [data-theme="dark"] .fcai-sculpture-caustic,
 .dark .fcai-sculpture-caustic {
-  opacity: 0.62;
+  opacity: 0.78;
 }
 
 .fcai-aurora-vignette {
@@ -6590,6 +6589,265 @@ select optgroup {
   .btn:hover,
   .sb-link:hover {
     transform: none !important;
+  }
+}
+
+/* =========================================================================
+   11. DESKTOP LIQUID GLASS OPTICS & SILKY 120HZ SMOOTHNESS (>= 1024px)
+   Elevates large screens with real bevel-cut glass reflections, cursor-tracked
+   optical sheen, fluid liquid-spring motion curves, and zero nested-blur lag.
+   ========================================================================= */
+@media (min-width: 1024px) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Promote fixed glass shells onto dedicated GPU compositor layers for zero-jank scroll */
+  .sidebar,
+  .topbar,
+  .fcai-glass-header {
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Eliminate redundant nested backdrop-filter passes INSIDE already-blurred glass shells
+     while keeping translucent glass fills & crisp specular rims (cuts desktop blur load ~75%) */
+  :is(.card, .glass-panel, .kpi, .portal-hero, .hero, .auth-modern-card, .auth-card, .modal, .topbar, .sidebar, .fcai-glass-header)
+    :is(
+      .btn-primary,
+      .cta-primary,
+      .btn-secondary,
+      .cta-secondary,
+      .btn-outline,
+      .btn-soft,
+      .btn-ghost,
+      .btn-ice,
+      .btn-danger,
+      .btn-success,
+      .icon-btn,
+      .theme-toggle-btn,
+      .user-chip,
+      .lang-dropdown-trigger,
+      .input,
+      .select,
+      .textarea,
+      .search,
+      .info-tile,
+      .table th,
+      .card-foot,
+      .alert,
+      .seg,
+      .seg button.active,
+      .role-tabs,
+      .role-tabs button.active,
+      .auth-mode-switcher,
+      .auth-mode-btn.active,
+      .pages button
+    ) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Silky liquid-glass deceleration physics (replaces costly transition: all) */
+  .card,
+  .kpi,
+  .glass-panel,
+  .portal-hero,
+  .auth-modern-card,
+  .auth-card {
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.36s ease !important;
+  }
+
+  .btn,
+  .cta-primary,
+  .cta-secondary,
+  .icon-btn,
+  .theme-toggle-btn,
+  .user-chip,
+  .lang-dropdown-trigger,
+  .auth-switch-banner-btn {
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.28s ease,
+      background-color 0.28s ease,
+      color 0.22s ease !important;
+  }
+
+  .sb-link {
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.28s ease,
+      box-shadow 0.28s ease,
+      color 0.22s ease !important;
+  }
+
+  /* Tactile liquid-glass lift & press micro-physics */
+  .card:hover,
+  .glass-panel:hover,
+  .kpi:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+  .btn:hover:not([disabled]),
+  .cta-primary:hover:not([disabled]),
+  .cta-secondary:hover:not([disabled]),
+  .auth-switch-banner-btn:hover {
+    transform: translate3d(0, -1.5px, 0);
+  }
+  .btn:active:not([disabled]),
+  .cta-primary:active:not([disabled]),
+  .cta-secondary:active:not([disabled]),
+  .auth-switch-banner-btn:active {
+    transform: translate3d(0, 0, 0) scale(0.985) !important;
+    transition-duration: 0.12s !important;
+  }
+
+  /* Multi-angle bevel-cut crystal rim on desktop Light Mode glass panels */
+  :root:not([data-theme="dark"]) .card,
+  [data-theme="light"] .card,
+  :root:not([data-theme="dark"]) .kpi,
+  [data-theme="light"] .kpi,
+  :root:not([data-theme="dark"]) .glass-panel,
+  [data-theme="light"] .glass-panel,
+  :root:not([data-theme="dark"]) .portal-hero,
+  [data-theme="light"] .portal-hero,
+  :root:not([data-theme="dark"]) .auth-modern-card,
+  [data-theme="light"] .auth-modern-card,
+  :root:not([data-theme="dark"]) .auth-card,
+  [data-theme="light"] .auth-card {
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+      inset 1px 0 0 rgba(255, 255, 255, 0.72),
+      inset 0 -1px 0 rgba(84, 131, 179, 0.18),
+      0 20px 46px -16px rgba(5, 38, 89, 0.20),
+      0 3px 12px -4px rgba(14, 165, 233, 0.12) !important;
+  }
+
+  /* Multi-angle bevel-cut obsidian crystal rim on desktop Dark Mode glass panels */
+  [data-theme="dark"] .card,
+  .dark .card,
+  [data-theme="dark"] .kpi,
+  .dark .kpi,
+  [data-theme="dark"] .glass-panel,
+  .dark .glass-panel,
+  [data-theme="dark"] .portal-hero,
+  .dark .portal-hero,
+  [data-theme="dark"] .auth-modern-card,
+  .dark .auth-modern-card,
+  [data-theme="dark"] .auth-card,
+  .dark .auth-card {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      inset 1px 0 0 rgba(193, 232, 255, 0.14),
+      inset 0 -1px 0 rgba(56, 189, 248, 0.16),
+      0 24px 54px -16px rgba(0, 0, 0, 0.82),
+      0 0 26px rgba(56, 189, 248, 0.11) !important;
+  }
+}
+
+/* Cursor-Reactive Specular Light Reflection Across Desktop Glass Surfaces */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root:not([data-theme="dark"]) .card[data-glass-hover="true"],
+  [data-theme="light"] .card[data-glass-hover="true"],
+  :root:not([data-theme="dark"]) .kpi[data-glass-hover="true"],
+  [data-theme="light"] .kpi[data-glass-hover="true"],
+  :root:not([data-theme="dark"]) .glass-panel[data-glass-hover="true"],
+  [data-theme="light"] .glass-panel[data-glass-hover="true"],
+  :root:not([data-theme="dark"]) .portal-hero[data-glass-hover="true"],
+  [data-theme="light"] .portal-hero[data-glass-hover="true"],
+  :root:not([data-theme="dark"]) .auth-modern-card[data-glass-hover="true"],
+  [data-theme="light"] .auth-modern-card[data-glass-hover="true"],
+  :root:not([data-theme="dark"]) .auth-card[data-glass-hover="true"],
+  [data-theme="light"] .auth-card[data-glass-hover="true"] {
+    background:
+      radial-gradient(
+        420px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(193, 232, 255, 0.18) 34%,
+        transparent 68%
+      ),
+      linear-gradient(
+        145deg,
+        rgb(255 255 255 / calc(var(--glass-alpha) + 0.14)) 0%,
+        rgb(236 247 255 / calc(var(--glass-alpha) + 0.02)) 55%,
+        rgb(255 255 255 / calc(var(--glass-alpha) + 0.08)) 100%
+      ) !important;
+  }
+
+  [data-theme="dark"] .card[data-glass-hover="true"],
+  .dark .card[data-glass-hover="true"],
+  [data-theme="dark"] .kpi[data-glass-hover="true"],
+  .dark .kpi[data-glass-hover="true"],
+  [data-theme="dark"] .glass-panel[data-glass-hover="true"],
+  .dark .glass-panel[data-glass-hover="true"],
+  [data-theme="dark"] .portal-hero[data-glass-hover="true"],
+  .dark .portal-hero[data-glass-hover="true"],
+  [data-theme="dark"] .auth-modern-card[data-glass-hover="true"],
+  .dark .auth-modern-card[data-glass-hover="true"],
+  [data-theme="dark"] .auth-card[data-glass-hover="true"],
+  .dark .auth-card[data-glass-hover="true"] {
+    background:
+      radial-gradient(
+        420px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        rgba(193, 232, 255, 0.18) 0%,
+        rgba(56, 189, 248, 0.08) 36%,
+        transparent 70%
+      ),
+      linear-gradient(
+        145deg,
+        rgb(193 232 255 / calc(var(--glass-alpha) * 0.46)) 0%,
+        rgb(14 38 80 / calc(var(--glass-alpha) + 0.06)) 48%,
+        rgb(5 16 38 / calc(var(--glass-alpha) + 0.15)) 100%
+      ) !important;
+  }
+
+  /* Specular cursor glint on glass buttons */
+  .btn-primary[data-glass-hover="true"],
+  .cta-primary[data-glass-hover="true"] {
+    background:
+      radial-gradient(
+        170px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        rgba(193, 232, 255, 0.34) 0%,
+        transparent 72%
+      ),
+      linear-gradient(135deg, rgba(10, 56, 124, 0.80) 0%, rgba(24, 102, 198, 0.72) 100%) !important;
+  }
+  [data-theme="dark"] .btn-primary[data-glass-hover="true"],
+  [data-theme="dark"] .cta-primary[data-glass-hover="true"],
+  .dark .btn-primary[data-glass-hover="true"],
+  .dark .cta-primary[data-glass-hover="true"] {
+    background:
+      radial-gradient(
+        170px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        rgba(193, 232, 255, 0.30) 0%,
+        transparent 72%
+      ),
+      linear-gradient(135deg, rgba(22, 92, 188, 0.64) 0%, rgba(56, 189, 248, 0.40) 100%) !important;
+  }
+  .btn-secondary[data-glass-hover="true"],
+  .cta-secondary[data-glass-hover="true"] {
+    background:
+      radial-gradient(
+        170px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        rgba(255, 255, 255, 0.65) 0%,
+        transparent 74%
+      ),
+      rgb(255 255 255 / calc(var(--glass-btn-alpha) + 0.14)) !important;
+  }
+  [data-theme="dark"] .btn-secondary[data-glass-hover="true"],
+  [data-theme="dark"] .cta-secondary[data-glass-hover="true"],
+  .dark .btn-secondary[data-glass-hover="true"],
+  .dark .cta-secondary[data-glass-hover="true"] {
+    background:
+      radial-gradient(
+        170px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        rgba(193, 232, 255, 0.24) 0%,
+        transparent 74%
+      ),
+      rgb(193 232 255 / calc(var(--glass-btn-alpha) + 0.10)) !important;
   }
 }
 
