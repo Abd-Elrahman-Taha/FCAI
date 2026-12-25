@@ -10,20 +10,20 @@
    - Higher value (e.g. 0.65) = less transparent / more frosted
    ========================================================= */
 :root {
-  --glass-alpha: 0.30;         /* Light Mode glass transparency (0.0 -> 1.0) */
+  --glass-alpha: 0.15;         /* Light Mode glass transparency (0.0 -> 1.0) */
   --glass-alpha-modal: 0.68;   /* Light Mode modals & popovers transparency  */
   --glass-btn-alpha: 0.42;     /* Light Mode glass buttons transparency      */
-  --glass-blur-px: 5px;       /* Glass cards blur radius (e.g. 16px - 36px) */
-  --bg-blur-px: 10px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
+  --glass-blur-px: 10px;       /* Glass cards blur radius (e.g. 16px - 36px) */
+  --bg-blur-px: 5px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
 }
 
 :root[data-theme="dark"],
 .dark {
-  --glass-alpha: 0.55;         /* Dark Mode glass transparency (0.0 -> 1.0)  */
+  --glass-alpha: 0.15;         /* Dark Mode glass transparency (0.0 -> 1.0)  */
   --glass-alpha-modal: 0.80;   /* Dark Mode modals & popovers transparency   */
   --glass-btn-alpha: 0.16;     /* Dark Mode glass buttons transparency       */
-  --glass-blur-px: 15px;       /* Glass cards blur radius (e.g. 16px - 36px) */
-  --bg-blur-px: 10px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
+  --glass-blur-px: 10px;       /* Glass cards blur radius (e.g. 16px - 36px) */
+  --bg-blur-px: 5px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
 }
 
 :root {
@@ -40,14 +40,14 @@
   --blue-100: #e3f3ff;
   --blue-50:  #f2f9ff;
 
-  /* Neutrals (cool-tinted) */
-  --gray-950: #0b1526;
-  --gray-900: #16233a;
-  --gray-800: #26354f;
-  --gray-700: #3b4a63;
-  --gray-600: #4f5f79;   /* body-muted, AA on white */
-  --gray-500: #6b7a92;
-  --gray-400: #9aa7ba;
+  /* Neutrals (cool-tinted, high-contrast ink for Light Mode glass) */
+  --gray-950: #020b1a;
+  --gray-900: #061830;
+  --gray-800: #0d223f;
+  --gray-700: #162f52;
+  --gray-600: #1b385e;   /* body-muted, AAA on light glass */
+  --gray-500: #26456e;
+  --gray-400: #3d5c85;
   --gray-300: #cdd6e3;
   --gray-200: #e2e8f1;
   --gray-150: #ebf0f6;
@@ -71,10 +71,10 @@
   --surface-sunk:  rgba(226, 238, 252, 0.42);
   --border:        rgba(255, 255, 255, 0.82);
   --border-strong: rgba(84, 131, 179, 0.34);
-  --text:          var(--navy-950);
-  --text-2:        #162c4d;
-  --text-muted:    #334b6e;
-  --text-faint:    #4f6789;
+  --text:          #020b1a;
+  --text-2:        #071b36;
+  --text-muted:    #132d50;
+  --text-faint:    #224068;
   --primary:       var(--navy-800);
   --primary-hover: var(--navy-700);
   --primary-press: var(--navy-900);

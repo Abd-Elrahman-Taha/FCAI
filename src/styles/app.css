@@ -6935,11 +6935,128 @@ select optgroup {
 }
 
 /* =========================================================================
-   12. HIGH-CONTRAST WHITE TEXT CLARITY OVER LIQUID GLASS & SCULPTURAL BG
-   Ensures all white & light typography pops crisply over translucent glass
-   panels and luminous background highlights in Dark Mode (and on dark glass
-   buttons/heroes in Light Mode).
+   12. HIGH-CONTRAST TEXT CLARITY OVER LIQUID GLASS & SCULPTURAL BG
+   - Light Mode: Deep midnight-navy ink + crisp ice halo on showcase surfaces
+     so dark text pops clearly over frosted glass and blue sculptural waves.
+   - Dark Mode: Pure crisp white + tight dark optical halo over glowing bg.
    ========================================================================= */
+
+/* --- Light Mode High-Contrast Deep Dark Ink --- */
+:root:not([data-theme="dark"]):not(.dark) body {
+  color: #020b1a;
+}
+
+:root:not([data-theme="dark"]):not(.dark) h1:not(.hero h1),
+:root:not([data-theme="dark"]):not(.dark) h2:not(.hero h2),
+:root:not([data-theme="dark"]):not(.dark) h3,
+:root:not([data-theme="dark"]):not(.dark) h4,
+:root:not([data-theme="dark"]):not(.dark) h5,
+:root:not([data-theme="dark"]):not(.dark) .kpi-value:not(.kpi.feature .kpi-value),
+:root:not([data-theme="dark"]):not(.dark) .portal-hero-title {
+  color: #020b1a !important;
+}
+
+/* Deepen all muted, secondary, table, label & sidebar text in Light Mode */
+:root:not([data-theme="dark"]):not(.dark) .muted,
+:root:not([data-theme="dark"]):not(.dark) .kpi-label:not(.kpi.feature .kpi-label),
+:root:not([data-theme="dark"]):not(.dark) .kpi-meta:not(.kpi.feature .kpi-meta),
+:root:not([data-theme="dark"]):not(.dark) .page-head p,
+:root:not([data-theme="dark"]):not(.dark) .card-head p,
+:root:not([data-theme="dark"]):not(.dark) .crumbs,
+:root:not([data-theme="dark"]):not(.dark) .crumbs a,
+:root:not([data-theme="dark"]):not(.dark) .user-chip span,
+:root:not([data-theme="dark"]):not(.dark) .sidebar .sb-role-sub,
+:root:not([data-theme="dark"]):not(.dark) .sidebar .sb-brand-text span,
+:root:not([data-theme="dark"]):not(.dark) .sidebar .sb-section,
+:root:not([data-theme="dark"]):not(.dark) .auth-art-copy,
+:root:not([data-theme="dark"]):not(.dark) .auth-art-brand-sub,
+:root:not([data-theme="dark"]):not(.dark) .auth-switch-banner-sub,
+:root:not([data-theme="dark"]):not(.dark) .edu-card-label {
+  color: #0d223f !important;
+}
+
+:root:not([data-theme="dark"]):not(.dark) .faint {
+  color: #19355c !important;
+}
+
+:root:not([data-theme="dark"]):not(.dark) .table td,
+:root:not([data-theme="dark"]):not(.dark) .table th,
+:root:not([data-theme="dark"]):not(.dark) .input,
+:root:not([data-theme="dark"]):not(.dark) .select,
+:root:not([data-theme="dark"]):not(.dark) .textarea,
+:root:not([data-theme="dark"]):not(.dark) .search input,
+:root:not([data-theme="dark"]):not(.dark) .sidebar .sb-link,
+:root:not([data-theme="dark"]):not(.dark) .mobile-nav-item {
+  color: #020b1a !important;
+}
+
+/* Deepen washed-out Tailwind slate / gray / light-cyan utilities in Light Mode */
+:root:not([data-theme="dark"]):not(.dark) .text-slate-700,
+:root:not([data-theme="dark"]):not(.dark) .text-slate-600,
+:root:not([data-theme="dark"]):not(.dark) .text-slate-800\/80 {
+  color: #071933 !important;
+}
+
+:root:not([data-theme="dark"]):not(.dark) .text-slate-500,
+:root:not([data-theme="dark"]):not(.dark) .text-slate-400 {
+  color: #142f54 !important;
+}
+
+:root:not([data-theme="dark"]):not(.dark) .text-cyan-600,
+:root:not([data-theme="dark"]):not(.dark) .text-sky-600,
+:root:not([data-theme="dark"]):not(.dark) .text-blue-600 {
+  color: #034e8c !important;
+}
+
+:root:not([data-theme="dark"]):not(.dark) ::placeholder {
+  color: rgba(7, 25, 51, 0.72) !important;
+  opacity: 1 !important;
+}
+
+/* Delicate light optical lift behind dark showcase text where the 3D blue ribbon crosses */
+:root:not([data-theme="dark"]):not(.dark) .fcai-app-stage[data-portal-surface="showcase"] h1,
+:root:not([data-theme="dark"]):not(.dark) .fcai-app-stage[data-portal-surface="showcase"] h2,
+:root:not([data-theme="dark"]):not(.dark) .fcai-app-stage[data-portal-surface="showcase"] p,
+:root:not([data-theme="dark"]):not(.dark) .fcai-app-stage[data-portal-surface="showcase"] label {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 10px rgba(243, 248, 255, 0.72);
+}
+
+/* Preserve pure white ink on dark-glass hero banners, feature KPIs, primary buttons & toasts in Light Mode */
+:root:not([data-theme="dark"]):not(.dark) .hero,
+:root:not([data-theme="dark"]):not(.dark) .hero h1,
+:root:not([data-theme="dark"]):not(.dark) .hero h2,
+:root:not([data-theme="dark"]):not(.dark) .hero p,
+:root:not([data-theme="dark"]):not(.dark) .hero .sub,
+:root:not([data-theme="dark"]):not(.dark) .kpi.feature,
+:root:not([data-theme="dark"]):not(.dark) .kpi.feature .kpi-value,
+:root:not([data-theme="dark"]):not(.dark) .kpi.feature .kpi-label,
+:root:not([data-theme="dark"]):not(.dark) .kpi.feature .kpi-meta,
+:root:not([data-theme="dark"]):not(.dark) .btn-primary,
+:root:not([data-theme="dark"]):not(.dark) .btn-primary *,
+:root:not([data-theme="dark"]):not(.dark) .cta-primary,
+:root:not([data-theme="dark"]):not(.dark) .cta-primary *,
+:root:not([data-theme="dark"]):not(.dark) .btn-danger,
+:root:not([data-theme="dark"]):not(.dark) .btn-danger *,
+:root:not([data-theme="dark"]):not(.dark) .btn-success,
+:root:not([data-theme="dark"]):not(.dark) .btn-success *,
+:root:not([data-theme="dark"]):not(.dark) .auth-mode-btn.active,
+:root:not([data-theme="dark"]):not(.dark) .auth-mode-btn.active *,
+:root:not([data-theme="dark"]):not(.dark) .auth-switch-banner-btn,
+:root:not([data-theme="dark"]):not(.dark) .auth-switch-banner-btn *,
+:root:not([data-theme="dark"]):not(.dark) .toast,
+:root:not([data-theme="dark"]):not(.dark) .toast * {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(1, 8, 22, 0.65) !important;
+}
+
+/* Never break gradient-clipped headlines in Light Mode */
+:root:not([data-theme="dark"]):not(.dark) .bg-clip-text,
+:root:not([data-theme="dark"]):not(.dark) .text-transparent {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* --- Dark Mode High-Contrast Pure White Ink --- */
 [data-theme="dark"] body,
 .dark body {
   color: #ffffff;
