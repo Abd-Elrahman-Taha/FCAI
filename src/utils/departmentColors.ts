@@ -132,11 +132,11 @@ export const DEPARTMENT_NEON_THEMES: Record<string, DepartmentColorTheme> = {
   },
   ADMIN: {
     key: 'ADMIN',
-    neon: '#6c63ff',
-    rgb: '108, 99, 255',
-    inkLight: '#4a40d4',
-    inkLightRgb: '74, 64, 212',
-    onNeon: '#ffffff',
+    neon: '#a78bfa',
+    rgb: '167, 139, 250',
+    inkLight: '#5b21b6',
+    inkLightRgb: '91, 33, 182',
+    onNeon: '#021024',
   },
 };
 
@@ -175,11 +175,11 @@ const FALLBACK_NEON_POOL: DepartmentColorTheme[] = [
   },
   {
     key: 'NEON_INDIGO',
-    neon: '#7c5cff',
-    rgb: '124, 92, 255',
-    inkLight: '#5134cc',
-    inkLightRgb: '81, 52, 204',
-    onNeon: '#ffffff',
+    neon: '#a78bfa',
+    rgb: '167, 139, 250',
+    inkLight: '#5b21b6',
+    inkLightRgb: '91, 33, 182',
+    onNeon: '#021024',
   },
   {
     key: 'NEON_CORAL',

@@ -190,7 +190,7 @@ export const DepartmentsPage: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="card p-5">
-                    <span className="text-xs uppercase tracking-wider text-slate-400 font-bold block mb-1">
+                    <span className="text-xs uppercase tracking-wider text-slate-600 dark:text-sky-200 font-bold block mb-1">
                       Head of Department
                     </span>
                     <div className="text-base font-bold text-slate-900 dark:text-white">
@@ -204,7 +204,7 @@ export const DepartmentsPage: React.FC = () => {
                   </div>
                   <div className="card p-5 flex flex-col justify-between">
                     <div>
-                      <span className="text-xs uppercase tracking-wider text-slate-400 font-bold block mb-1">
+                      <span className="text-xs uppercase tracking-wider text-slate-600 dark:text-sky-200 font-bold block mb-1">
                         Course Catalog
                       </span>
                       <p className="text-sm text-slate-600 dark:text-slate-300">

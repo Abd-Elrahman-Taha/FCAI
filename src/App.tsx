@@ -335,90 +335,104 @@ const RouterView: React.FC = () => {
     }
   }, [isAuthenticated, requiresPasswordChange, isPublic, isFirstLoginRoute, cleanPath, role, backendRole, setPendingRedirect, showToast]);
 
-  // Unauthenticated access to protected route -> render Login
-  if (!isAuthenticated && !isPublic) {
-    return <Login onLoginSuccess={handleLoginNavigation} />;
-  }
+  const showSculptureBg =
+    isPublic ||
+    isFirstLoginRoute ||
+    !isAuthenticated ||
+    (isAuthenticated && requiresPasswordChange);
 
-  // Standalone Public Landing & Feature Showcase Pages
-  if (cleanPath === '' || cleanPath === 'home' || cleanPath === 'landing' || cleanPath === 'welcome') {
-    return <HomePage />;
-  }
-  if (cleanPath === 'departments') {
-    return <DepartmentsPage />;
-  }
-  if (cleanPath === 'features' || cleanPath === 'smart-features') {
-    return <SmartFeaturesPage />;
-  }
-  if (cleanPath === 'assistant' || cleanPath === 'ai-assistant') {
-    return <AIAssistantLandingPage />;
-  }
-  if (cleanPath === 'metrics' || cleanPath === 'numbers' || cleanPath === 'platform-numbers') {
-    return <PlatformMetricsPage />;
-  }
-  if (cleanPath === 'faq' || cleanPath === 'help') {
-    return <FaqPage />;
-  }
+  const renderRouteView = () => {
+    // Unauthenticated access to protected route -> render Login
+    if (!isAuthenticated && !isPublic) {
+      return <Login onLoginSuccess={handleLoginNavigation} />;
+    }
 
-  // Standalone Authentication & Recovery screens
-  if (
-    cleanPath === 'login' || cleanPath === 'screen/1' ||
-    cleanPath === 'signup' || cleanPath === 'register' || cleanPath === 'enrollment'
-  ) {
-    const isSignupRoute = cleanPath === 'signup' || cleanPath === 'register' || cleanPath === 'enrollment';
-    return (
-      <Login
-        initialMode={isSignupRoute ? 'signup' : 'signin'}
-        onLoginSuccess={handleLoginNavigation}
-      />
-    );
-  }
-  if (cleanPath === 'forgot-password' || cleanPath === 'screen/3') {
-    return <ForgotPassword />;
-  }
-  if (cleanPath === 'reset-password' || cleanPath === 'screen/4') {
-    return <ResetPassword />;
-  }
+    // Standalone Public Landing & Feature Showcase Pages
+    if (cleanPath === '' || cleanPath === 'home' || cleanPath === 'landing' || cleanPath === 'welcome') {
+      return <HomePage />;
+    }
+    if (cleanPath === 'departments') {
+      return <DepartmentsPage />;
+    }
+    if (cleanPath === 'features' || cleanPath === 'smart-features') {
+      return <SmartFeaturesPage />;
+    }
+    if (cleanPath === 'assistant' || cleanPath === 'ai-assistant') {
+      return <AIAssistantLandingPage />;
+    }
+    if (cleanPath === 'metrics' || cleanPath === 'numbers' || cleanPath === 'platform-numbers') {
+      return <PlatformMetricsPage />;
+    }
+    if (cleanPath === 'faq' || cleanPath === 'help') {
+      return <FaqPage />;
+    }
 
-  // Mandatory Password Change Screen (enforced whenever requiresPasswordChange === true)
-  if (isFirstLoginRoute || (isAuthenticated && requiresPasswordChange)) {
-    return (
-      <FirstLogin
-        onComplete={() => {
-          window.location.hash = `#/${role}/dashboard`;
-        }}
-      />
-    );
-  }
+    // Standalone Authentication & Recovery screens
+    if (
+      cleanPath === 'login' || cleanPath === 'screen/1' ||
+      cleanPath === 'signup' || cleanPath === 'register' || cleanPath === 'enrollment'
+    ) {
+      const isSignupRoute = cleanPath === 'signup' || cleanPath === 'register' || cleanPath === 'enrollment';
+      return (
+        <Login
+          initialMode={isSignupRoute ? 'signup' : 'signin'}
+          onLoginSuccess={handleLoginNavigation}
+        />
+      );
+    }
+    if (cleanPath === 'forgot-password' || cleanPath === 'screen/3') {
+      return <ForgotPassword />;
+    }
+    if (cleanPath === 'reset-password' || cleanPath === 'screen/4') {
+      return <ResetPassword />;
+    }
 
-  // Role-based route enforcement before rendering any protected screen
-  const requiredRole = getRequiredRoleForRoute(cleanPath);
-  if (requiredRole !== null && requiredRole !== role) {
+    // Mandatory Password Change Screen (enforced whenever requiresPasswordChange === true)
+    if (isFirstLoginRoute || (isAuthenticated && requiresPasswordChange)) {
+      return (
+        <FirstLogin
+          onComplete={() => {
+            window.location.hash = `#/${role}/dashboard`;
+          }}
+        />
+      );
+    }
+
+    // Role-based route enforcement before rendering any protected screen
+    const requiredRole = getRequiredRoleForRoute(cleanPath);
+    if (requiredRole !== null && requiredRole !== role) {
+      return (
+        <AppShell currentPath={cleanPath}>
+          <div className="card card-pad state" style={{ maxWidth: '520px', margin: '48px auto' }}>
+            <div className="state-art danger">
+              <span style={{ fontSize: '26px', fontWeight: 800 }}>403</span>
+            </div>
+            <h3>Access Restricted</h3>
+            <p className="text-sm muted">
+              Your authenticated role (<b>{backendRole || role}</b>) does not have permission to open routes belonging to the <b>{requiredRole.toUpperCase()}</b> portal.
+            </p>
+            <a href={`#/${role}/dashboard`} className="btn btn-primary mt-3">
+              Return to My Dashboard
+            </a>
+          </div>
+        </AppShell>
+      );
+    }
+
+    if (cleanPath === 'student/exam-player' || cleanPath === 'screen/21') {
+      return (
+        <AppShell currentPath={cleanPath} isFullShell={false}>
+          <StudentExamPlayer />
+        </AppShell>
+      );
+    }
+
     return (
       <AppShell currentPath={cleanPath}>
-        <div className="card card-pad state" style={{ maxWidth: '520px', margin: '48px auto' }}>
-          <div className="state-art danger">
-            <span style={{ fontSize: '26px', fontWeight: 800 }}>403</span>
-          </div>
-          <h3>Access Restricted</h3>
-          <p className="text-sm muted">
-            Your authenticated role (<b>{backendRole || role}</b>) does not have permission to open routes belonging to the <b>{requiredRole.toUpperCase()}</b> portal.
-          </p>
-          <a href={`#/${role}/dashboard`} className="btn btn-primary mt-3">
-            Return to My Dashboard
-          </a>
-        </div>
+        {renderScreen()}
       </AppShell>
     );
-  }
-
-  if (cleanPath === 'student/exam-player' || cleanPath === 'screen/21') {
-    return (
-      <AppShell currentPath={cleanPath} isFullShell={false}>
-        <StudentExamPlayer />
-      </AppShell>
-    );
-  }
+  };
 
   // Master Switcher for All 106 Screens & Hubs
   const renderScreen = () => {
@@ -572,9 +586,15 @@ const RouterView: React.FC = () => {
   };
 
   return (
-    <AppShell currentPath={cleanPath}>
-      {renderScreen()}
-    </AppShell>
+    <>
+      {showSculptureBg && <AmbientMotionAura />}
+      <div
+        className="fcai-app-stage relative z-10 min-h-screen w-full"
+        data-portal-surface={showSculptureBg ? 'showcase' : 'portal'}
+      >
+        {renderRouteView()}
+      </div>
+    </>
   );
 };
 
@@ -585,11 +605,8 @@ export function App() {
       transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.75 }}
     >
       <AppProviders>
-        <AmbientMotionAura />
         <DesktopGlassSheen />
-        <div className="fcai-app-stage relative z-10 min-h-screen w-full">
-          <RouterView />
-        </div>
+        <RouterView />
       </AppProviders>
     </MotionConfig>
   );

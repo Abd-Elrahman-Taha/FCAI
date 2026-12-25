@@ -4534,14 +4534,14 @@ html[lang="ar"] body {
 
 [data-theme="dark"] .dept-neon-badge,
 .dark .dept-neon-badge {
-  background: rgba(var(--dept-rgb, 0, 191, 255), 0.14);
-  color: var(--dept-neon, #00bfff);
+  background: rgba(4, 12, 28, 0.80);
+  color: #ffffff;
   border-color: rgba(var(--dept-rgb, 0, 191, 255), 0.78);
   box-shadow:
-    0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.45),
-    0 0 28px rgba(var(--dept-rgb, 0, 191, 255), 0.18),
-    inset 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.14);
-  text-shadow: 0 0 8px rgba(var(--dept-rgb, 0, 191, 255), 0.65);
+    0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 10px rgba(var(--dept-rgb, 0, 191, 255), 0.16);
+  text-shadow: 0 1px 2px rgba(1, 6, 18, 0.9);
 }
 
 .dept-neon-sm {
@@ -4695,6 +4695,17 @@ html.dark,
 .dark .auth-sliding-form {
   background: transparent !important;
   background-color: transparent !important;
+}
+
+/* Clean, Distraction-Free Portal Surface (Dashboards & Authenticated Portal Pages — No Background Image) */
+.fcai-app-stage[data-portal-surface="portal"] {
+  background: linear-gradient(180deg, #eff6fd 0%, #e7f0fa 52%, #edf4fc 100%) !important;
+}
+[data-theme="dark"] .fcai-app-stage[data-portal-surface="portal"],
+.dark .fcai-app-stage[data-portal-surface="portal"] {
+  background:
+    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(14, 58, 122, 0.24) 0%, transparent 65%),
+    #040b18 !important;
 }
 
 /* 2. Crisp 3D Sculptural Liquid-Glass Ribbon Wallpaper (GSAP Animated, Zero-Delay GPU Layer) */
@@ -6191,14 +6202,13 @@ select optgroup {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -6px rgba(14, 116, 184, 0.40) !important;
 }
 
-/* Icon Buttons, Theme Toggle, Mobile Hamburger, User Chip & Department Buttons */
+/* Icon Buttons, Theme Toggle, Mobile Hamburger, User Chip & Assistant Prompts */
 .icon-btn,
 .theme-toggle-btn,
 .mobile-hamburger-btn,
 .mobile-close-btn,
 .user-chip,
-.assistant-prompt-btn,
-.dept-neon-btn {
+.assistant-prompt-btn {
   background: rgb(255 255 255 / calc(var(--glass-btn-alpha) * 0.92)) !important;
   -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
   backdrop-filter: blur(16px) saturate(185%) !important;
@@ -6219,14 +6229,12 @@ select optgroup {
 [data-theme="dark"] .mobile-close-btn,
 [data-theme="dark"] .user-chip,
 [data-theme="dark"] .assistant-prompt-btn,
-[data-theme="dark"] .dept-neon-btn,
 .dark .icon-btn,
 .dark .theme-toggle-btn,
 .dark .mobile-hamburger-btn,
 .dark .mobile-close-btn,
 .dark .user-chip,
-.dark .assistant-prompt-btn,
-.dark .dept-neon-btn {
+.dark .assistant-prompt-btn {
   background: rgb(193 232 255 / calc(var(--glass-btn-alpha) * 0.78)) !important;
   -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
   backdrop-filter: blur(16px) saturate(190%) !important;
@@ -6245,19 +6253,86 @@ select optgroup {
   border-color: rgba(193, 232, 255, 0.54) !important;
 }
 
-/* Preserve vibrant active neon glow on selected department button while staying glassy */
+/* High-Contrast Frosted Glass Department Selector Buttons (DepartmentsPage) */
+.dept-neon-btn {
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+  backdrop-filter: blur(16px) saturate(185%) !important;
+  color: #021024 !important;
+  border: 1.5px solid rgba(var(--dept-ink-light-rgb, 0, 119, 204), 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 6px 18px -6px rgba(5, 38, 89, 0.16) !important;
+  text-shadow: none !important;
+}
+.dept-neon-btn .icon,
+.dept-neon-btn svg {
+  color: var(--dept-ink-light, #0077cc) !important;
+}
+.dept-neon-btn:hover {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: var(--dept-ink-light, #0077cc) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 8px 22px -6px rgba(var(--dept-ink-light-rgb, 0, 119, 204), 0.34) !important;
+}
+
+[data-theme="dark"] .dept-neon-btn,
+.dark .dept-neon-btn {
+  background: rgba(4, 12, 28, 0.82) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
+  backdrop-filter: blur(18px) saturate(190%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(var(--dept-rgb, 0, 191, 255), 0.62) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 22px -6px rgba(0, 0, 0, 0.72),
+    0 0 14px rgba(var(--dept-rgb, 0, 191, 255), 0.24) !important;
+  text-shadow: 0 1px 2px rgba(1, 6, 18, 0.92) !important;
+}
+[data-theme="dark"] .dept-neon-btn .icon,
+[data-theme="dark"] .dept-neon-btn svg,
+.dark .dept-neon-btn .icon,
+.dark .dept-neon-btn svg {
+  color: var(--dept-neon, #00bfff) !important;
+}
+[data-theme="dark"] .dept-neon-btn:hover,
+.dark .dept-neon-btn:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(6, 18, 42, 0.88) 0%,
+    rgba(var(--dept-rgb, 0, 191, 255), 0.24) 100%
+  ) !important;
+  border-color: var(--dept-neon, #00bfff) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 10px 26px -6px rgba(0, 0, 0, 0.78),
+    0 0 22px rgba(var(--dept-rgb, 0, 191, 255), 0.45) !important;
+}
+
+/* Preserve vibrant active neon glow on selected department button with guaranteed contrast */
 .dept-neon-btn.is-active,
 [data-theme="dark"] .dept-neon-btn.is-active,
 .dark .dept-neon-btn.is-active {
-  background: rgba(var(--dept-rgb, 0, 191, 255), 0.78) !important;
+  background: rgba(var(--dept-rgb, 0, 191, 255), 0.90) !important;
   -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
   backdrop-filter: blur(16px) saturate(190%) !important;
   color: var(--dept-on-neon, #021024) !important;
-  border-color: var(--dept-neon, #00bfff) !important;
+  border: 1.5px solid var(--dept-neon, #00bfff) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
     0 0 20px rgba(var(--dept-rgb, 0, 191, 255), 0.72),
     0 0 40px rgba(var(--dept-rgb, 0, 191, 255), 0.35) !important;
+  text-shadow: none !important;
+}
+.dept-neon-btn.is-active .icon,
+.dept-neon-btn.is-active svg,
+[data-theme="dark"] .dept-neon-btn.is-active .icon,
+[data-theme="dark"] .dept-neon-btn.is-active svg,
+.dark .dept-neon-btn.is-active .icon,
+.dark .dept-neon-btn.is-active svg {
+  color: var(--dept-on-neon, #021024) !important;
 }
 
 /* Segmented & Tab Active Pills — Frosted Glass */
