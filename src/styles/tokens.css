@@ -15,6 +15,13 @@
   --glass-btn-alpha: 0.42;     /* Light Mode glass buttons transparency      */
   --glass-blur-px: 10px;       /* Glass cards blur radius (e.g. 16px - 36px) */
   --bg-blur-px: 5px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
+
+  /* Dashboard Corner Blurred Lights (تحكم في إضاءة زوايا لوحة التحكم من هنا) */
+  --dash-light-opacity: 0.62;          /* Corner lights brightness (0.0 = off, 1.0 = strongest) */
+  --dash-light-blur: 105px;            /* Corner lights blur softness (e.g. 60px -> 160px)      */
+  --dash-light-size: 560px;            /* Corner lights spread size (e.g. 360px -> 760px)       */
+  --dash-light-tl-color: #38bdf8;      /* Top-Left corner light color                           */
+  --dash-light-br-color: #2563eb;      /* Bottom-Right corner light color                       */
 }
 
 :root[data-theme="dark"],
@@ -24,6 +31,13 @@
   --glass-btn-alpha: 0.16;     /* Dark Mode glass buttons transparency       */
   --glass-blur-px: 10px;       /* Glass cards blur radius (e.g. 16px - 36px) */
   --bg-blur-px: 5px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
+
+  /* Dashboard Corner Blurred Lights (تحكم في إضاءة زوايا لوحة التحكم من هنا) */
+  --dash-light-opacity: 0.52;          /* Corner lights brightness (0.0 = off, 1.0 = strongest) */
+  --dash-light-blur: 115px;            /* Corner lights blur softness (e.g. 60px -> 160px)      */
+  --dash-light-size: 620px;            /* Corner lights spread size (e.g. 360px -> 760px)       */
+  --dash-light-tl-color: #38bdf8;      /* Top-Left corner light color                           */
+  --dash-light-br-color: #1d4ed8;      /* Bottom-Right corner light color                       */
 }
 
 :root {

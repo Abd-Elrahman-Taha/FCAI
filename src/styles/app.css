@@ -4697,15 +4697,93 @@ html.dark,
   background-color: transparent !important;
 }
 
-/* Clean, Distraction-Free Portal Surface (Dashboards & Authenticated Portal Pages — No Background Image) */
-.fcai-app-stage[data-portal-surface="portal"] {
-  background: linear-gradient(180deg, #eff6fd 0%, #e7f0fa 52%, #edf4fc 100%) !important;
-}
+/* Clean Dashboard / Portal Surface with Soft Volumetric Corner Lights (No Background Image) */
+.fcai-app-stage[data-portal-surface="portal"],
 [data-theme="dark"] .fcai-app-stage[data-portal-surface="portal"],
 .dark .fcai-app-stage[data-portal-surface="portal"] {
-  background:
-    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(14, 58, 122, 0.24) 0%, transparent 65%),
-    #040b18 !important;
+  background: transparent !important;
+}
+
+.fcai-portal-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
+  background: linear-gradient(155deg, #eef6ff 0%, #e6f0fb 50%, #edf5ff 100%);
+  transition: background-color 0.35s ease;
+}
+
+[data-theme="dark"] .fcai-portal-lights,
+.dark .fcai-portal-lights {
+  background: linear-gradient(155deg, #030916 0%, #040c1d 52%, #020713 100%);
+}
+
+.fcai-portal-light-tl,
+.fcai-portal-light-br {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(var(--dash-light-blur, 110px));
+  opacity: var(--dash-light-opacity, 0.55);
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* Top-Left Diagonal Luminous Glow Beam */
+.fcai-portal-light-tl {
+  top: calc(var(--dash-light-size, 560px) * -0.26);
+  left: calc(var(--dash-light-size, 560px) * -0.18);
+  width: calc(var(--dash-light-size, 560px) * 1.22);
+  height: calc(var(--dash-light-size, 560px) * 0.90);
+  transform: rotate(-28deg) translate3d(0, 0, 0);
+  background: radial-gradient(
+    ellipse 62% 58% at 46% 48%,
+    #e0f5ff 0%,
+    var(--dash-light-tl-color, #38bdf8) 38%,
+    rgba(37, 99, 235, 0.32) 68%,
+    transparent 100%
+  );
+}
+
+/* Bottom-Right Diagonal Luminous Glow Beam */
+.fcai-portal-light-br {
+  bottom: calc(var(--dash-light-size, 560px) * -0.26);
+  right: calc(var(--dash-light-size, 560px) * -0.16);
+  width: calc(var(--dash-light-size, 560px) * 1.28);
+  height: calc(var(--dash-light-size, 560px) * 0.94);
+  transform: rotate(-28deg) translate3d(0, 0, 0);
+  background: radial-gradient(
+    ellipse 62% 58% at 54% 52%,
+    #d8f2ff 0%,
+    var(--dash-light-tl-color, #38bdf8) 26%,
+    var(--dash-light-br-color, #2563eb) 58%,
+    transparent 100%
+  );
+}
+
+[data-theme="dark"] .fcai-portal-light-tl,
+.dark .fcai-portal-light-tl {
+  background: radial-gradient(
+    ellipse 62% 58% at 46% 48%,
+    rgba(193, 232, 255, 0.85) 0%,
+    var(--dash-light-tl-color, #38bdf8) 34%,
+    rgba(29, 78, 216, 0.42) 66%,
+    transparent 100%
+  );
+}
+
+[data-theme="dark"] .fcai-portal-light-br,
+.dark .fcai-portal-light-br {
+  background: radial-gradient(
+    ellipse 62% 58% at 54% 52%,
+    rgba(193, 232, 255, 0.78) 0%,
+    var(--dash-light-tl-color, #38bdf8) 24%,
+    var(--dash-light-br-color, #1d4ed8) 58%,
+    transparent 100%
+  );
 }
 
 /* 2. Crisp 3D Sculptural Liquid-Glass Ribbon Wallpaper (GSAP Animated, Zero-Delay GPU Layer) */
@@ -6503,6 +6581,12 @@ select optgroup {
   .fcai-sculpture-caustic {
     display: none !important;
   }
+  .fcai-portal-light-tl,
+  .fcai-portal-light-br {
+    width: min(calc(var(--dash-light-size, 560px) * 0.72), 360px) !important;
+    height: min(calc(var(--dash-light-size, 560px) * 0.56), 280px) !important;
+    filter: blur(min(var(--dash-light-blur, 110px), 74px)) !important;
+  }
 
   /* 2. Fast, crisp single-pass mobile glass blur (~9x cheaper than 24-38px blur on weak GPUs) */
   .card,
@@ -7204,7 +7288,8 @@ select optgroup {
 
 /* Clean Print Override — Remove Aurora & Glass Blur when Printing Official Sheets */
 @media print {
-  .fcai-aurora-bg {
+  .fcai-aurora-bg,
+  .fcai-portal-lights {
     display: none !important;
   }
   .card,

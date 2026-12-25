@@ -587,7 +587,14 @@ const RouterView: React.FC = () => {
 
   return (
     <>
-      {showSculptureBg && <AmbientMotionAura />}
+      {showSculptureBg ? (
+        <AmbientMotionAura />
+      ) : (
+        <div className="fcai-portal-lights" aria-hidden="true">
+          <span className="fcai-portal-light-tl" />
+          <span className="fcai-portal-light-br" />
+        </div>
+      )}
       <div
         className="fcai-app-stage relative z-10 min-h-screen w-full"
         data-portal-surface={showSculptureBg ? 'showcase' : 'portal'}
