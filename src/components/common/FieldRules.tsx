@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Icon } from '../icons/Icon';
 import { passwordRules, type ValidationRule } from '../../utils/validationRules';
+import type { ApiError } from '../../services/api';
 
 export interface FieldRulesProps {
   rules: ValidationRule[];
@@ -47,6 +48,7 @@ export const FieldRules: React.FC<FieldRulesProps> = ({ rules, compact = true, c
 export interface PasswordStrengthRulesProps {
   password: string;
   confirmPassword?: string;
+  currentPassword?: string;
   optional?: boolean;
   className?: string;
 }
@@ -60,6 +62,7 @@ export interface PasswordStrengthRulesProps {
 export const PasswordStrengthRules: React.FC<PasswordStrengthRulesProps> = ({
   password,
   confirmPassword,
+  currentPassword,
   optional = false,
   className = '',
 }) => {
@@ -67,6 +70,7 @@ export const PasswordStrengthRules: React.FC<PasswordStrengthRulesProps> = ({
   const isAr = language === 'ar';
   const rules = passwordRules(password, {
     confirmPassword,
+    currentPassword,
     isOptional: optional,
   });
 
@@ -135,5 +139,19 @@ export const PasswordStrengthRules: React.FC<PasswordStrengthRulesProps> = ({
         ))}
       </div>
     </div>
+  );
+};
+
+/** Renders every backend field-level validation message from an ApiError inside a form alert */
+export const ApiValidationList: React.FC<{ error: ApiError | null | undefined }> = ({ error }) => {
+  if (!error) return null;
+  const msgs = error.getAllValidationMessages();
+  if (msgs.length === 0) return null;
+  return (
+    <ul className="list-disc pl-5 mt-1 text-xs space-y-0.5">
+      {msgs.map((m, i) => (
+        <li key={i}>{m}</li>
+      ))}
+    </ul>
   );
 };

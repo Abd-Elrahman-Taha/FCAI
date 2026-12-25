@@ -278,8 +278,8 @@ export const CreateStudentAccount: React.FC = () => {
             <FieldRules rules={dateRequiredRules(dateOfBirth, { mustBePast: true, required: false })} />
           </div>
           <div>
-            <label className="label">Gender</label>
-            <select className="input" value={gender} onChange={e => setGender(e.target.value)}>
+            <label className="label">Gender *</label>
+            <select className="input" value={gender} onChange={e => setGender(e.target.value)} required>
               <option value="">Select gender...</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -329,14 +329,27 @@ export const CreateStudentAccount: React.FC = () => {
             <FieldRules rules={optionalTextRules(seatNumber, 30)} />
           </div>
           <div>
-            <label className="label">Secondary Score</label>
+            <label className="label">Secondary Score *</label>
             <input type="number" step="0.5" className="input" value={secondaryScore} onChange={e => setSecondaryScore(e.target.value)} required />
-            <FieldRules rules={numberRangeRules(secondaryScore, 50, 410, { required: true })} />
+            <FieldRules rules={numberRangeRules(secondaryScore, 0.5, 1000, { required: true })} />
           </div>
           <div>
-            <label className="label">Admission Year</label>
+            <label className="label">Admission Year *</label>
             <input type="number" className="input" value={admissionYear} onChange={e => setAdmissionYear(e.target.value)} required />
-            <FieldRules rules={yearRules(admissionYear, 2000, 2032, true)} />
+            <FieldRules
+              rules={[
+                ...yearRules(admissionYear, 2000, 2032, true),
+                ...(secondaryCertificateYear
+                  ? [
+                      {
+                        en: 'On or after secondary certificate year',
+                        ar: 'مساوٍ أو لاحق لسنة شهادة الثانوية',
+                        met: Boolean(admissionYear) && Number(admissionYear) >= Number(secondaryCertificateYear),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
 
           <div>

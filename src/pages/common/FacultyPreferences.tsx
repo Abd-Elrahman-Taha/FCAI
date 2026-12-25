@@ -24,7 +24,7 @@ import {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import { endTimeAfterStartRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateTimeLocalized } from '../../i18n/localize';
@@ -342,6 +342,7 @@ export const FacultyPreferences: React.FC = () => {
                       </div>
                     )}
                     <p className="text-sm">{clientError || saveApiError?.message}</p>
+                    <ApiValidationList error={saveApiError} />
                   </div>
                 </div>
               )}

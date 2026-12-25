@@ -32,7 +32,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import { endTimeAfterStartRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useAcademic } from '../../context/AcademicContext';
@@ -812,6 +812,7 @@ export const AdminPreferences: React.FC = () => {
                     </div>
                   )}
                   <p className="text-sm">{saveClientError || saveApiError?.message}</p>
+                  <ApiValidationList error={saveApiError} />
                 </div>
               </div>
             )}

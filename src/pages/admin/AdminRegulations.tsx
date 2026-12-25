@@ -33,7 +33,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import {
   dateRequiredRules,
   optionalTextRules,
@@ -108,6 +108,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
   const [pParams, setPParams] = useState<PolicyParametersDto>({ ...EMPTY_POLICY_PARAMS });
   const [savingPolicy, setSavingPolicy] = useState<boolean>(false);
   const [policyFormError, setPolicyFormError] = useState<string | null>(null);
+  const [policyFormApiError, setPolicyFormApiError] = useState<ApiError | null>(null);
 
   // Cohort range patch
   const [cohortToPatch, setCohortToPatch] = useState<string>('');
@@ -124,6 +125,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
   const [rulesNotice, setRulesNotice] = useState<string | null>(null);
   const [rulesError, setRulesError] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishApiError, setPublishApiError] = useState<ApiError | null>(null);
   const [publishingRules, setPublishingRules] = useState<boolean>(false);
 
   // ---- Tab 3: Secondary Track Requirements ----
@@ -132,6 +134,8 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
   const [allCourses, setAllCourses] = useState<CourseListItemDto[]>([]);
   const [loadingTracks, setLoadingTracks] = useState<boolean>(false);
   const [savingTracks, setSavingTracks] = useState<boolean>(false);
+  const [tracksError, setTracksError] = useState<string | null>(null);
+  const [tracksApiError, setTracksApiError] = useState<ApiError | null>(null);
   const [inspectTrack, setInspectTrack] = useState<SecondaryTrackRequirementDto | null>(null);
 
   const loadPolicies = useCallback(async (keepId?: number) => {
@@ -305,6 +309,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
     setPDecisionRef('');
     setPParams({ ...EMPTY_POLICY_PARAMS });
     setPolicyFormError(null);
+    setPolicyFormApiError(null);
   };
 
   const openPolicyEdit = () => {
@@ -316,11 +321,13 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
     setPDecisionRef(selectedPolicy.decisionReference ?? '');
     setPParams({ ...selectedPolicy.parameters });
     setPolicyFormError(null);
+    setPolicyFormApiError(null);
   };
 
   const handleSavePolicy = async (e: React.FormEvent) => {
     e.preventDefault();
     setPolicyFormError(null);
+    setPolicyFormApiError(null);
     if (!pName.trim() || !pCohortFrom) {
       setPolicyFormError('Policy name and effective cohort-from year are required.');
       return;
@@ -346,6 +353,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
         await loadPolicies(res.data.id);
       }
     } catch (err: unknown) {
+      setPolicyFormApiError(err instanceof ApiError ? err : null);
       setPolicyFormError(err instanceof ApiError || err instanceof Error ? err.message : 'Failed to save policy.');
     } finally {
       setSavingPolicy(false);
@@ -377,7 +385,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
       showToast('Cohort Range Updated', res.message, 'success');
       await loadPolicies(selectedPolicy.id);
     } catch (err: unknown) {
-      showToast('Update Failed', err instanceof Error ? err.message : 'Failed to update cohort range.', 'error');
+      showToast('Update Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to update cohort range.', 'error');
     } finally {
       setPatchingCohort(false);
     }
@@ -399,6 +407,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
 
   const handlePublishCreditRules = async () => {
     setPublishError(null);
+    setPublishApiError(null);
     if (!publishEffectiveFrom) {
       setPublishError('Please choose an Effective From date.');
       return;
@@ -436,7 +445,8 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
       setRulesNotice(null);
       showToast('Credit Load Rules Published', res.message, 'success');
     } catch (err: unknown) {
-      const msg = err instanceof ApiError || err instanceof Error ? err.message : 'Failed to publish credit load rules.';
+      setPublishApiError(err instanceof ApiError ? err : null);
+      const msg = err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to publish credit load rules.';
       setPublishError(msg);
       showToast('Publish Failed', msg, 'error');
     } finally {
@@ -463,6 +473,8 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
 
   const handleSaveTracks = async () => {
     setSavingTracks(true);
+    setTracksError(null);
+    setTracksApiError(null);
     try {
       const res = await api.policies.setSecondaryTrackRequirements({
         requirements: [
@@ -473,7 +485,10 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
       setTracks(res.data);
       showToast('Secondary Track Requirements Saved', res.message, 'success');
     } catch (err: unknown) {
-      showToast('Save Failed', err instanceof Error ? err.message : 'Failed to update secondary track requirements.', 'error');
+      setTracksApiError(err instanceof ApiError ? err : null);
+      const msg = err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to update secondary track requirements.';
+      setTracksError(msg);
+      showToast('Save Failed', msg, 'error');
     } finally {
       setSavingTracks(false);
     }
@@ -627,26 +642,43 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                     </div>
 
                     {/* Cohort Range Patch */}
-                    <div className="flex flex-wrap items-end gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
-                      <div>
-                        <label className="label text-xs">Update Effective Cohort To (blank = open)</label>
-                        <input
-                          type="number"
-                          className="input"
-                          style={{ width: '160px' }}
-                          value={cohortToPatch}
-                          onChange={e => setCohortToPatch(e.target.value)}
-                          placeholder="e.g. 2028"
-                        />
+                    <div className="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
+                      <div className="flex flex-wrap items-end gap-2">
+                        <div>
+                          <label className="label text-xs">Update Effective Cohort To (blank = open)</label>
+                          <input
+                            type="number"
+                            className="input"
+                            style={{ width: '160px' }}
+                            value={cohortToPatch}
+                            onChange={e => setCohortToPatch(e.target.value)}
+                            placeholder="e.g. 2028"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          disabled={patchingCohort}
+                          onClick={() => void handlePatchCohortRange()}
+                        >
+                          {patchingCohort ? 'Updating...' : 'Update Cohort Range'}
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        disabled={patchingCohort}
-                        onClick={() => void handlePatchCohortRange()}
-                      >
-                        {patchingCohort ? 'Updating...' : 'Update Cohort Range'}
-                      </button>
+                      <FieldRules
+                        rules={[
+                          ...yearRules(cohortToPatch, 2000, 2060, false),
+                          ...(cohortToPatch
+                            ? [
+                                {
+                                  en: `Must be ≥ Effective Cohort From (${selectedPolicy.effectiveCohortFrom})`,
+                                  ar: `يجب أن يكون أكبر من أو يساوي دفعة البداية (${selectedPolicy.effectiveCohortFrom})`,
+                                  met: Number(cohortToPatch) >= selectedPolicy.effectiveCohortFrom,
+                                },
+                              ]
+                            : []),
+                        ]}
+                        compact
+                      />
                     </div>
 
                     {/* Policy Parameters Grid */}
@@ -770,7 +802,10 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
           {publishError && (
             <div className="alert alert-danger text-sm">
               <Icon name="alert" size="sm" />
-              <span>{publishError}</span>
+              <div>
+                <div>{publishError}</div>
+                <ApiValidationList error={publishApiError} />
+              </div>
             </div>
           )}
 
@@ -813,6 +848,13 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                             (r.maxCgpaExclusive == null || (r.maxCgpaExclusive > 0 && r.maxCgpaExclusive <= 4.01)) &&
                             (r.minCgpa == null || r.maxCgpaExclusive == null || r.maxCgpaExclusive > r.minCgpa)
                         ),
+                    },
+                    {
+                      en: 'At most one Summer & one FirstRegularSemester rule',
+                      ar: 'قاعدة واحدة كحد أقصى للفصل الصيفي والفصل الأول',
+                      met:
+                        ruleItems.filter(r => r.ruleType === 'Summer').length <= 1 &&
+                        ruleItems.filter(r => r.ruleType === 'FirstRegularSemester').length <= 1,
                     },
                   ]}
                   compact
@@ -974,6 +1016,32 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
             </button>
           </div>
 
+          {tracksError && (
+            <div className="alert alert-danger text-sm">
+              <Icon name="alert" size="sm" />
+              <div>
+                <div>{tracksError}</div>
+                <ApiValidationList error={tracksApiError} />
+              </div>
+            </div>
+          )}
+
+          <div className="card card-pad">
+            <FieldRules
+              rules={[
+                {
+                  en: 'Only non-credit courses (IsCreditBearing = false, 0 credit hours) are allowed by the backend',
+                  ar: 'يُسمح فقط بالمقررات غير المعتمدة (0 ساعة معتمدة) كمتطلبات للشعبة الثانوية',
+                  met: [...(trackCourses.Science ?? []), ...(trackCourses.Math ?? [])].every(id => {
+                    const c = allCourses.find(x => x.id === id);
+                    return !c || (!c.isCreditBearing && c.creditHours === 0);
+                  }),
+                },
+              ]}
+              compact
+            />
+          </div>
+
           {loadingTracks ? (
             <CardSkeleton />
           ) : (
@@ -1018,7 +1086,9 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                               <span className="font-mono font-bold">{c.code}</span>
                               <span>{c.name}</span>
                             </div>
-                            <span className="muted">{c.creditHours} cr</span>
+                            <span className={!c.isCreditBearing && c.creditHours === 0 ? 'chip chip-primary text-[10px]' : 'muted'}>
+                              {!c.isCreditBearing && c.creditHours === 0 ? 'Non-Credit (0 cr)' : `${c.creditHours} cr`}
+                            </span>
                           </label>
                         ))
                       )}
@@ -1054,7 +1124,10 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
         {policyFormError && (
           <div className="alert alert-danger mb-4 text-sm">
             <Icon name="alert" size="sm" />
-            <span>{policyFormError}</span>
+            <div>
+              <div>{policyFormError}</div>
+              <ApiValidationList error={policyFormApiError} />
+            </div>
           </div>
         )}
         <form id="policy-version-form" onSubmit={handleSavePolicy} className="space-y-4">
@@ -1130,6 +1203,27 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                     en: 'Final Exam Weight % (1 – 100)',
                     ar: 'وزن الامتحان النهائي بين 1% و 100%',
                     met: pParams.finalExamWeight > 0 && pParams.finalExamWeight <= 100,
+                  },
+                  {
+                    en: 'Warning CGPA ≤ Min Graduation CGPA ≤ Honors CGPA ≤ 4.00',
+                    ar: 'معدل الإنذار ≤ معدل التخرج ≤ معدل مرتبة الشرف ≤ 4.00',
+                    met:
+                      pParams.warningCGPAThreshold >= 0 &&
+                      pParams.warningCGPAThreshold <= pParams.minGraduationCGPA &&
+                      (pParams.honorsMinCGPA === 0 ||
+                        (pParams.minGraduationCGPA <= pParams.honorsMinCGPA && pParams.honorsMinCGPA <= 4)),
+                  },
+                  {
+                    en: 'Final Exam Duration > 0 min & all % thresholds in 0–100',
+                    ar: 'مدة الامتحان النهائي > 0 دقيقة وجميع النسب بين 0% و 100%',
+                    met:
+                      pParams.finalExamDurationMinutes > 0 &&
+                      pParams.finalExamPassPercentage >= 0 &&
+                      pParams.finalExamPassPercentage <= 100 &&
+                      pParams.retakeCapPercentage >= 0 &&
+                      pParams.retakeCapPercentage <= 100 &&
+                      pParams.prerequisiteAttendancePercentage >= 0 &&
+                      pParams.prerequisiteAttendancePercentage <= 100,
                   },
                 ]}
                 compact

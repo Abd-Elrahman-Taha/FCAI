@@ -60,7 +60,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import {
   dateRequiredRules,
   endTimeAfterStartRules,
@@ -1855,6 +1855,7 @@ export const AdminExamManagement: React.FC = () => {
                   ))}
                 </div>
                 {formApiError?.message && <p>{formApiError.message}</p>}
+                <ApiValidationList error={formApiError} />
                 {formConflicts.map((c, idx) => (
                   <div key={idx} className="border-t border-red-200/50 dark:border-red-800/50 pt-1">
                     {c.code && <span className="badge badge-danger text-[10px] font-mono mr-1">{c.code}</span>}
@@ -2047,6 +2048,35 @@ export const AdminExamManagement: React.FC = () => {
                     met:
                       form.committees.length > 0 &&
                       form.committees.every(c => Number.isInteger(Number(c.maxCapacity)) && Number(c.maxCapacity) >= 1),
+                  },
+                  {
+                    en: 'Unique positive committee numbers (≥ 1)',
+                    ar: 'أرقام لجان صحيحة موجبة وغير مكررة (≥ 1)',
+                    met: (() => {
+                      if (form.committees.length === 0) return false;
+                      const nums = form.committees.map(c => Number(c.committeeNumber));
+                      return nums.every(n => Number.isInteger(n) && n >= 1) && new Set(nums).size === nums.length;
+                    })(),
+                  },
+                  {
+                    en: 'No duplicate Hall+Sector or Section Room within the exam',
+                    ar: 'عدم تكرار نفس المدرج والقطاع أو قاعة السكشن في نفس الامتحان',
+                    met: (() => {
+                      if (form.committees.length === 0) return false;
+                      const keys = form.committees.map(c =>
+                        c.roomKind === 'lectureHall'
+                          ? `H:${c.lectureHallId}:S:${c.sectorNumber}`
+                          : `R:${c.sectionRoomId}`
+                      );
+                      return new Set(keys).size === keys.length;
+                    })(),
+                  },
+                  {
+                    en: 'Valid start row letters (A–Z)',
+                    ar: 'حرف صف البداية صحيح (A–Z)',
+                    met:
+                      form.committees.length > 0 &&
+                      form.committees.every(c => /^[A-Z]{1,2}$/.test((c.startRowLetter || '').trim())),
                   },
                 ]}
                 compact
@@ -2390,6 +2420,7 @@ export const AdminExamManagement: React.FC = () => {
                   </strong>
                 )}
                 <p>{moveError.message}</p>
+                <ApiValidationList error={moveError} />
               </div>
             </div>
           )}
@@ -2412,7 +2443,23 @@ export const AdminExamManagement: React.FC = () => {
                   </option>
                 ))}
             </select>
-            <FieldRules rules={selectRequiredRules(moveTargetCommitteeId, 'Target Committee', 'اللجنة المستهدفة')} compact />
+            <FieldRules
+              rules={[
+                ...selectRequiredRules(moveTargetCommitteeId, 'Target Committee', 'اللجنة المستهدفة'),
+                ...(moveTargetCommitteeId
+                  ? [
+                      {
+                        en: 'Target committee has available seats (> 0 free)',
+                        ar: 'اللجنة المستهدفة بها مقاعد متاحة (> 0)',
+                        met: Boolean(
+                          (selectedExam?.committees ?? []).find(c => String(c.id) === moveTargetCommitteeId)?.freeSeats
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
+              compact
+            />
           </div>
 
           <div>

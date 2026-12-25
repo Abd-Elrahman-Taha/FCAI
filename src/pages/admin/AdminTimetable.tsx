@@ -59,7 +59,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import { endTimeAfterStartRules, selectRequiredRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useAcademic } from '../../context/AcademicContext';
@@ -1424,6 +1424,7 @@ export const AdminTimetable: React.FC = () => {
                   ))}
                 </div>
                 {saveApiError?.message && <p className="text-xs">{saveApiError.message}</p>}
+                <ApiValidationList error={saveApiError} />
                 {hardConflicts.length > 0 && (
                   <ul className="space-y-1.5 text-xs border-t border-red-200/60 dark:border-red-800/60 pt-2">
                     {hardConflicts.map((c, idx) => (

@@ -24,7 +24,7 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
 import {
   arabicNameRules,
   dateRequiredRules,
@@ -70,6 +70,7 @@ export const AdminDoctors: React.FC = () => {
   const [tempPassword, setTempPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [formApiError, setFormApiError] = useState<ApiError | null>(null);
 
   // Transfer Department modal
   const [transferTarget, setTransferTarget] = useState<DoctorListItemDto | null>(null);
@@ -155,11 +156,13 @@ export const AdminDoctors: React.FC = () => {
     setMaxProjects(0);
     setTempPassword('');
     setFormError(null);
+    setFormApiError(null);
   };
 
   const openEdit = async (id: number) => {
     setBusyId(id);
     setFormError(null);
+    setFormApiError(null);
     try {
       const fresh = await api.people.doctors.getById(id);
       setEditingId(fresh.id);
@@ -182,8 +185,9 @@ export const AdminDoctors: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    if (!fullNameEn.trim() || !email.trim() || !departmentId) {
-      setFormError('Full name, email, and department are required.');
+    setFormApiError(null);
+    if (!fullNameEn.trim() || !fullNameAr.trim() || !email.trim() || !departmentId) {
+      setFormError('English name, Arabic name, email, and department are required.');
       return;
     }
     setSubmitting(true);
@@ -218,6 +222,7 @@ export const AdminDoctors: React.FC = () => {
       setModalMode(null);
       await loadDoctors(pageIndex);
     } catch (err: unknown) {
+      setFormApiError(err instanceof ApiError ? err : null);
       setFormError(err instanceof ApiError || err instanceof Error ? err.message : 'Save failed.');
     } finally {
       setSubmitting(false);
@@ -248,7 +253,7 @@ export const AdminDoctors: React.FC = () => {
       setTransferTarget(null);
       await loadDoctors(pageIndex);
     } catch (err: unknown) {
-      showToast('Transfer Failed', err instanceof Error ? err.message : 'Failed to transfer doctor.', 'error');
+      showToast('Transfer Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to transfer doctor.', 'error');
     }
   };
 
@@ -263,7 +268,7 @@ export const AdminDoctors: React.FC = () => {
       setResetTarget(null);
       setResetTempPw('');
     } catch (err: unknown) {
-      showToast('Reset Failed', err instanceof Error ? err.message : 'Password reset failed.', 'error');
+      showToast('Reset Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Password reset failed.', 'error');
     }
   };
 
@@ -417,11 +422,16 @@ export const AdminDoctors: React.FC = () => {
               <h3 className="text-lg font-bold">{modalMode === 'create' ? 'Create Doctor Account' : 'Edit Doctor'}</h3>
               <button type="button" className="icon-btn" onClick={() => !submitting && setModalMode(null)}><Icon name="x" size="sm" /></button>
             </div>
-            {formError && <div className="alert alert-danger mb-3 text-sm">{formError}</div>}
+            {formError && (
+              <div className="alert alert-danger mb-3 text-sm">
+                <div>{formError}</div>
+                <ApiValidationList error={formApiError} />
+              </div>
+            )}
             <form onSubmit={handleSave} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /><FieldRules rules={englishNameRules(fullNameEn, true)} /></div>
-                <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /><FieldRules rules={arabicNameRules(fullNameAr, false)} /></div>
+                <div><label className="label">Full Name (EN) *</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /><FieldRules rules={englishNameRules(fullNameEn, true)} /></div>
+                <div><label className="label">Full Name (AR) *</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} required /><FieldRules rules={arabicNameRules(fullNameAr, true)} /></div>
                 <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required /><FieldRules rules={emailRules(email, true)} /></div>
                 <div><label className="label">Phone</label><input className="input" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} /><FieldRules rules={phoneRules(phoneNumber, false)} /></div>
                 <div>
@@ -462,9 +472,12 @@ export const AdminDoctors: React.FC = () => {
             </div>
             <p className="text-xs muted mb-3">Doctor: <b>{transferTarget.fullNameEn}</b></p>
             <form onSubmit={handleTransfer} className="space-y-3">
-              <select className="input" value={transferDeptId} onChange={e => setTransferDeptId(e.target.value)} required>
-                {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
-              </select>
+              <div>
+                <select className="input" value={transferDeptId} onChange={e => setTransferDeptId(e.target.value)} required>
+                  {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
+                </select>
+                <FieldRules rules={selectRequiredRules(transferDeptId, 'Department', 'القسم')} />
+              </div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setTransferTarget(null)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Transfer</button>

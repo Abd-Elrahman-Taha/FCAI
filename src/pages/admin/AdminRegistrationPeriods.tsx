@@ -31,7 +31,7 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
 import { Modal } from '../../components/common/Modal';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import {
   dateRequiredRules,
   endDateAfterStartRules,
@@ -108,6 +108,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
   const [windowEnd, setWindowEnd] = useState<string>('');
   const [savingWindow, setSavingWindow] = useState<boolean>(false);
   const [windowError, setWindowError] = useState<string | null>(null);
+  const [windowApiError, setWindowApiError] = useState<ApiError | null>(null);
 
   // Calculate levels modal
   const [calcModalSemester, setCalcModalSemester] = useState<SemesterDto | null>(null);
@@ -370,12 +371,14 @@ export const AdminRegistrationPeriods: React.FC = () => {
     setWindowStart(toDatetimeLocal(win?.start));
     setWindowEnd(toDatetimeLocal(win?.end));
     setWindowError(null);
+    setWindowApiError(null);
   };
 
   const handleSaveWindow = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!windowModal) return;
     setWindowError(null);
+    setWindowApiError(null);
     const { semester, key } = windowModal;
 
     if (key === 'drop') {
@@ -391,6 +394,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
         await fetchSemestersForSelection(selectedYearId, years);
         await refreshActiveSemester();
       } catch (err: unknown) {
+        setWindowApiError(err instanceof ApiError ? err : null);
         setWindowError(err instanceof Error ? err.message : 'Failed to update drop window.');
       } finally {
         setSavingWindow(false);
@@ -423,6 +427,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
       await fetchSemestersForSelection(selectedYearId, years);
       await refreshActiveSemester();
     } catch (err: unknown) {
+      setWindowApiError(err instanceof ApiError ? err : null);
       setWindowError(err instanceof Error ? err.message : 'Failed to update operational window.');
     } finally {
       setSavingWindow(false);
@@ -690,7 +695,10 @@ export const AdminRegistrationPeriods: React.FC = () => {
         {formError && (
           <div className="alert alert-danger mb-4 text-sm">
             <Icon name="alert" size="sm" />
-            <span>{formError}</span>
+            <div>
+              <div>{formError}</div>
+              <ApiValidationList error={formApiError} />
+            </div>
           </div>
         )}
 
@@ -861,7 +869,10 @@ export const AdminRegistrationPeriods: React.FC = () => {
         {windowError && (
           <div className="alert alert-danger mb-4 text-sm">
             <Icon name="alert" size="sm" />
-            <span>{windowError}</span>
+            <div>
+              <div>{windowError}</div>
+              <ApiValidationList error={windowApiError} />
+            </div>
           </div>
         )}
 
@@ -876,7 +887,24 @@ export const AdminRegistrationPeriods: React.FC = () => {
                 onChange={e => setWindowStart(e.target.value)}
                 required
               />
-              <FieldRules rules={dateRequiredRules(windowStart)} compact />
+              <FieldRules
+                rules={[
+                  ...dateRequiredRules(windowStart),
+                  ...(windowModal?.key === 'withdrawal' && windowModal.semester.windows?.drop?.end
+                    ? [
+                        {
+                          en: 'On or after Drop window end',
+                          ar: 'عند أو بعد نهاية فترة الحذف',
+                          met:
+                            Boolean(windowStart) &&
+                            new Date(toIsoUtc(windowStart)).getTime() >=
+                              new Date(windowModal.semester.windows.drop.end).getTime(),
+                        },
+                      ]
+                    : []),
+                ]}
+                compact
+              />
             </div>
           )}
           <div>
@@ -893,7 +921,21 @@ export const AdminRegistrationPeriods: React.FC = () => {
             <FieldRules
               rules={
                 windowModal?.key === 'drop'
-                  ? dateRequiredRules(windowEnd)
+                  ? [
+                      ...dateRequiredRules(windowEnd),
+                      ...(windowModal.semester.windows?.registration?.start
+                        ? [
+                            {
+                              en: 'Strictly after Registration window start',
+                              ar: 'بعد بداية فترة التسجيل',
+                              met:
+                                Boolean(windowEnd) &&
+                                new Date(toIsoUtc(windowEnd)).getTime() >
+                                  new Date(windowModal.semester.windows.registration.start).getTime(),
+                            },
+                          ]
+                        : []),
+                    ]
                   : endDateAfterStartRules(windowStart, windowEnd)
               }
               compact

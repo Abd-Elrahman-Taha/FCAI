@@ -934,6 +934,26 @@ export const AdminCourseOfferings: React.FC = () => {
                 </button>
               </div>
             ))}
+
+            {formTargets.length > 0 && (
+              <FieldRules
+                rules={[
+                  {
+                    en: 'Each target specifies a department and/or level',
+                    ar: 'تحديد قسم أو مستوى واحد على الأقل لكل فئة مستهدفة',
+                    met: formTargets.every(t => Boolean(t.departmentId || t.targetLevel)),
+                  },
+                  {
+                    en: 'No duplicate Department / Level target rows',
+                    ar: 'عدم تكرار نفس القسم والمستوى في الفئات المستهدفة',
+                    met:
+                      new Set(formTargets.map(t => `${t.departmentId}:${t.targetLevel}`)).size ===
+                      formTargets.length,
+                  },
+                ]}
+                compact
+              />
+            )}
           </div>
         </form>
       </Modal>

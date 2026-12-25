@@ -17,7 +17,7 @@ import type { AdminDetailDto, AdminListItemDto, PaginationMetadata } from '../..
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
 import {
   arabicNameRules,
   emailRules,
@@ -53,6 +53,7 @@ export const UserAccountManagement: React.FC = () => {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [formApiError, setFormApiError] = useState<ApiError | null>(null);
 
   // Reset Password modal
   const [resetTarget, setResetTarget] = useState<AdminListItemDto | null>(null);
@@ -127,11 +128,13 @@ export const UserAccountManagement: React.FC = () => {
     setPhoneNumber('');
     setPassword('');
     setFormError(null);
+    setFormApiError(null);
   };
 
   const openEdit = async (id: number) => {
     setBusyId(id);
     setFormError(null);
+    setFormApiError(null);
     try {
       const fresh = await api.people.admins.getById(id);
       setEditingId(fresh.id);
@@ -152,8 +155,9 @@ export const UserAccountManagement: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    if (!fullNameEn.trim() || !email.trim()) {
-      setFormError('English full name and email are required.');
+    setFormApiError(null);
+    if (!fullNameEn.trim() || !fullNameAr.trim() || !email.trim()) {
+      setFormError('English name, Arabic name, and email are required.');
       return;
     }
     setSubmitting(true);
@@ -181,6 +185,7 @@ export const UserAccountManagement: React.FC = () => {
       setModalMode(null);
       await loadAdmins(pageIndex);
     } catch (err: unknown) {
+      setFormApiError(err instanceof ApiError ? err : null);
       setFormError(err instanceof ApiError || err instanceof Error ? err.message : 'Save failed.');
     } finally {
       setSubmitting(false);
@@ -212,7 +217,7 @@ export const UserAccountManagement: React.FC = () => {
       setResetTarget(null);
       setNewPassword('');
     } catch (err: unknown) {
-      showToast('Reset Failed', err instanceof Error ? err.message : 'Password reset failed.', 'error');
+      showToast('Reset Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Password reset failed.', 'error');
     } finally {
       setResetting(false);
     }
@@ -352,10 +357,15 @@ export const UserAccountManagement: React.FC = () => {
               <h3 className="text-lg font-bold">{modalMode === 'create' ? 'Create Administrator' : 'Edit Administrator'}</h3>
               <button type="button" className="icon-btn" onClick={() => !submitting && setModalMode(null)}><Icon name="x" size="sm" /></button>
             </div>
-            {formError && <div className="alert alert-danger mb-3 text-sm">{formError}</div>}
+            {formError && (
+              <div className="alert alert-danger mb-3 text-sm">
+                <div>{formError}</div>
+                <ApiValidationList error={formApiError} />
+              </div>
+            )}
             <form onSubmit={handleSave} className="space-y-3">
-              <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /><FieldRules rules={englishNameRules(fullNameEn, true)} /></div>
-              <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /><FieldRules rules={arabicNameRules(fullNameAr, false)} /></div>
+              <div><label className="label">Full Name (EN) *</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /><FieldRules rules={englishNameRules(fullNameEn, true)} /></div>
+              <div><label className="label">Full Name (AR) *</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} required /><FieldRules rules={arabicNameRules(fullNameAr, true)} /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required /><FieldRules rules={emailRules(email, true)} /></div>
                 <div><label className="label">Username</label><input className="input" value={username} onChange={e => setUsername(e.target.value)} /><FieldRules rules={usernameRules(username, false)} /></div>

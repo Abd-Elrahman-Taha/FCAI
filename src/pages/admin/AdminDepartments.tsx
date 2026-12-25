@@ -24,7 +24,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import { arabicNameRules, codeRules, englishNameRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -60,6 +60,7 @@ export const AdminDepartments: React.FC = () => {
   const [headDoctorId, setHeadDoctorId] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [formApiError, setFormApiError] = useState<ApiError | null>(null);
 
   // Assign Head Doctor modal
   const [headModalDept, setHeadModalDept] = useState<DepartmentDetailDto | null>(null);
@@ -143,11 +144,13 @@ export const AdminDepartments: React.FC = () => {
     setDeptType('Academic');
     setHeadDoctorId('');
     setFormError(null);
+    setFormApiError(null);
   };
 
   const openEditModal = async (id: number) => {
     setBusyId(id);
     setFormError(null);
+    setFormApiError(null);
     try {
       const fresh = await api.departments.adminGetById(id);
       setEditingId(fresh.id);
@@ -192,6 +195,7 @@ export const AdminDepartments: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setFormApiError(null);
     if (!nameEn.trim() || !nameAr.trim() || !code.trim()) {
       setFormError('English name, Arabic name, and department code are required.');
       return;
@@ -219,6 +223,7 @@ export const AdminDepartments: React.FC = () => {
       setModalMode(null);
       await loadDepartments(pageIndex);
     } catch (err: unknown) {
+      setFormApiError(err instanceof ApiError ? err : null);
       setFormError(err instanceof ApiError || err instanceof Error ? err.message : 'Save failed.');
     } finally {
       setSubmitting(false);
@@ -252,7 +257,7 @@ export const AdminDepartments: React.FC = () => {
       setHeadModalDept(null);
       await loadDepartments(pageIndex);
     } catch (err: unknown) {
-      showToast('Update Failed', err instanceof Error ? err.message : 'Failed to assign head doctor.', 'error');
+      showToast('Update Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to assign head doctor.', 'error');
     } finally {
       setSavingHead(false);
     }
@@ -460,7 +465,10 @@ export const AdminDepartments: React.FC = () => {
         {formError && (
           <div className="alert alert-danger mb-4 text-sm">
             <Icon name="alert" size="sm" />
-            <span>{formError}</span>
+            <div>
+              <div>{formError}</div>
+              <ApiValidationList error={formApiError} />
+            </div>
           </div>
         )}
         <form id="department-form" onSubmit={handleSubmit} className="space-y-4">

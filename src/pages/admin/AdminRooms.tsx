@@ -31,12 +31,11 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import {
-  arabicNameRules,
-  englishNameRules,
   numberRangeRules,
   optionalTextRules,
+  requiredTextRules,
 } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -872,6 +871,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                   </div>
                 )}
                 <p className="text-sm">{formClientError || formApiError?.message}</p>
+                <ApiValidationList error={formApiError} />
               </div>
             </div>
           )}
@@ -887,7 +887,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 placeholder={activeTab === 'halls' ? 'e.g. Hall 1' : 'e.g. Lab 201'}
                 required
               />
-              <FieldRules rules={englishNameRules(form.name, true)} compact />
+              <FieldRules rules={requiredTextRules(form.name, 1, 100)} compact />
               {fieldErrors('name').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}
@@ -904,7 +904,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 placeholder={activeTab === 'halls' ? 'مثال: مدرج 1' : 'مثال: معمل 201'}
                 required
               />
-              <FieldRules rules={arabicNameRules(form.nameAr, true)} compact />
+              <FieldRules rules={requiredTextRules(form.nameAr, 1, 100)} compact />
               {fieldErrors('nameAr').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}

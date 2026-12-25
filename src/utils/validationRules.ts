@@ -27,7 +27,7 @@ const cleanStr = (v: string | number | null | undefined): string =>
 /** Strong Password Rules (ASP.NET Core Identity: 8+, A-Z, a-z, 0-9, special) */
 export function passwordRules(
   password: string,
-  options?: { confirmPassword?: string; isOptional?: boolean }
+  options?: { confirmPassword?: string; currentPassword?: string; isOptional?: boolean }
 ): ValidationRule[] {
   const pw = password || '';
   const rules: ValidationRule[] = [
@@ -57,6 +57,14 @@ export function passwordRules(
       met: SPECIAL_CHAR_REGEX.test(pw),
     },
   ];
+
+  if (options?.currentPassword !== undefined) {
+    rules.push({
+      en: 'Different from current password',
+      ar: 'مختلفة عن كلمة المرور الحالية',
+      met: pw.length > 0 && pw !== options.currentPassword,
+    });
+  }
 
   if (options?.confirmPassword !== undefined) {
     rules.push({
@@ -520,14 +528,14 @@ export function academicYearNameRules(value: string): ValidationRule[] {
   const s = cleanStr(value);
   return [
     {
-      en: 'Required name (e.g. 2025-2026)',
-      ar: 'الاسم مطلوب (مثال: 2025-2026)',
+      en: 'Required name (e.g. 2025/2026)',
+      ar: 'الاسم مطلوب (مثال: 2025/2026)',
       met: s.length >= 4,
     },
     {
-      en: 'Format YYYY-YYYY or YYYY/YYYY recommended',
-      ar: 'صيغة مثل 2025-2026 أو 2025/2026',
-      met: /^\d{4}[-/]\d{4}$/.test(s),
+      en: 'Format YYYY/YYYY or YYYY-YYYY (e.g. 2026/2027)',
+      ar: 'صيغة مثل 2026/2027 أو 2026-2027',
+      met: /^\d{4}\s*[-/]\s*\d{4}$/.test(s),
     },
   ];
 }

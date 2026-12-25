@@ -177,7 +177,7 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
                     autoComplete="new-password"
                     required
                   />
-                  <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} />
+                  <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} currentPassword={currentPassword} />
                   {fieldErrors('newPassword').map((msg, i) => (
                     <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                   ))}

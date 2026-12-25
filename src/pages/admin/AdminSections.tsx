@@ -869,12 +869,12 @@ export const AdminSections: React.FC = () => {
                 <input
                   type="text"
                   className="input"
-                  placeholder="e.g. Section 1"
+                  placeholder="e.g. Section 1 or A"
                   value={formName}
                   onChange={e => setFormName(e.target.value)}
                   required
                 />
-                <FieldRules rules={requiredTextRules(formName, 2, 80)} compact />
+                <FieldRules rules={requiredTextRules(formName, 1, 80)} compact />
               </div>
               <div className="field">
                 <label className="label">Max Capacity *</label>
@@ -1124,29 +1124,32 @@ export const AdminSections: React.FC = () => {
             {/* Add / Move Student Form */}
             <form
               onSubmit={handleAddStudentToSection}
-              className="flex flex-wrap gap-2 items-center p-3 rounded-xl border border-slate-200 dark:border-slate-700"
+              className="space-y-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700"
             >
-              <select
-                className="select flex-1 min-w-[240px]"
-                value={addEnrollmentId}
-                onChange={e => setAddEnrollmentId(e.target.value)}
-                disabled={rosterActionBusy}
-              >
-                <option value="">Add or move an enrolled student into {rosterSection.name}…</option>
-                {availableToAdd.map(st => (
-                  <option key={st.enrollmentId} value={st.enrollmentId}>
-                    {st.studentCode} · {pickLocalized(st.fullNameEn, st.fullNameAr, language)} (
-                    {st.sectionName ? `Currently: ${st.sectionName}` : 'Unassigned'})
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="btn btn-primary btn-sm"
-                disabled={rosterActionBusy || !addEnrollmentId}
-              >
-                <Icon name="plus" size="sm" /> Add to Section
-              </button>
+              <div className="flex flex-wrap gap-2 items-center">
+                <select
+                  className="select flex-1 min-w-[240px]"
+                  value={addEnrollmentId}
+                  onChange={e => setAddEnrollmentId(e.target.value)}
+                  disabled={rosterActionBusy}
+                >
+                  <option value="">Add or move an enrolled student into {rosterSection.name}…</option>
+                  {availableToAdd.map(st => (
+                    <option key={st.enrollmentId} value={st.enrollmentId}>
+                      {st.studentCode} · {pickLocalized(st.fullNameEn, st.fullNameAr, language)} (
+                      {st.sectionName ? `Currently: ${st.sectionName}` : 'Unassigned'})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-sm"
+                  disabled={rosterActionBusy || !addEnrollmentId}
+                >
+                  <Icon name="plus" size="sm" /> Add to Section
+                </button>
+              </div>
+              <FieldRules rules={selectRequiredRules(addEnrollmentId, 'Student', 'الطالب')} compact />
             </form>
 
             {/* Search bar */}
@@ -1360,6 +1363,15 @@ export const AdminSections: React.FC = () => {
                       en: 'Different student from First Student',
                       ar: 'يجب اختيار طالب مختلف عن الطالب الأول',
                       met: Boolean(swapSecondEnrollmentId) && swapSecondEnrollmentId !== swapFirstEnrollmentId,
+                    },
+                    {
+                      en: 'Students must belong to different sections',
+                      ar: 'يجب أن ينتمي الطالبان إلى سكشنين مختلفين',
+                      met: (() => {
+                        const first = swapCandidates.find(c => String(c.enrollmentId) === swapFirstEnrollmentId);
+                        const second = swapCandidates.find(c => String(c.enrollmentId) === swapSecondEnrollmentId);
+                        return Boolean(first && second && first.sectionId !== second.sectionId);
+                      })(),
                     },
                   ]}
                   compact

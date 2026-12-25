@@ -29,7 +29,7 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
 import {
   emailRules,
   numberRangeRules,
@@ -75,6 +75,8 @@ export const AdminStudents: React.FC = () => {
   const [eAdmissionYear, setEAdmissionYear] = useState(0);
   const [eCertYear, setECertYear] = useState(0);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [editApiError, setEditApiError] = useState<ApiError | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
 
   // Transfer Department Modal
   const [transferTarget, setTransferTarget] = useState<StudentListItemDto | null>(null);
@@ -182,6 +184,8 @@ export const AdminStudents: React.FC = () => {
 
   const openEdit = async (id: number) => {
     setBusyId(id);
+    setEditApiError(null);
+    setEditError(null);
     try {
       const fresh = await api.people.students.getById(id);
       setEditStudent(fresh);
@@ -206,6 +210,8 @@ export const AdminStudents: React.FC = () => {
     e.preventDefault();
     if (!editStudent) return;
     setSavingEdit(true);
+    setEditApiError(null);
+    setEditError(null);
     try {
       const res = await api.people.students.update(editStudent.id, {
         fullNameEn: eNameEn.trim(),
@@ -231,7 +237,12 @@ export const AdminStudents: React.FC = () => {
       setEditStudent(null);
       await loadStudents(pageIndex);
     } catch (err: unknown) {
-      showToast('Update Failed', err instanceof ApiError || err instanceof Error ? err.message : 'Update failed.', 'error');
+      setEditApiError(err instanceof ApiError ? err : null);
+      const msg = err instanceof ApiError
+        ? err.getAllValidationMessages().join(' · ') || err.message
+        : err instanceof Error ? err.message : 'Update failed.';
+      setEditError(msg);
+      showToast('Update Failed', msg, 'error');
     } finally {
       setSavingEdit(false);
     }
@@ -307,7 +318,7 @@ export const AdminStudents: React.FC = () => {
       showToast('Override Saved', res.message, 'success');
       setOverrideTarget(null);
     } catch (err: unknown) {
-      showToast('Override Failed', err instanceof Error ? err.message : 'Could not save override.', 'error');
+      showToast('Override Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Could not save override.', 'error');
     }
   };
 
@@ -518,6 +529,12 @@ export const AdminStudents: React.FC = () => {
               <h3 className="text-lg font-bold">Edit Student · {editStudent.studentCode}</h3>
               <button type="button" className="icon-btn" onClick={() => setEditStudent(null)}><Icon name="x" size="sm" /></button>
             </div>
+            {editError && (
+              <div className="alert alert-danger mb-3 text-sm">
+                <div>{editError}</div>
+                <ApiValidationList error={editApiError} />
+              </div>
+            )}
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div><label className="label">Full Name (EN) — Quadruple *</label><input className="input" value={eNameEn} onChange={e => setENameEn(e.target.value)} required /><FieldRules rules={quadrupleEnglishNameRules(eNameEn)} /></div>
@@ -548,8 +565,19 @@ export const AdminStudents: React.FC = () => {
                   </select>
                   <FieldRules rules={selectRequiredRules(eCurrId, 'Curriculum Version', 'الخطة الدراسية')} />
                 </div>
-                <div><label className="label">Secondary Score</label><input type="number" step="0.5" className="input" value={eScore} onChange={e => setEScore(Number(e.target.value))} /><FieldRules rules={numberRangeRules(eScore, 50, 410, { required: true })} /></div>
-                <div><label className="label">Admission Year</label><input type="number" className="input" value={eAdmissionYear} onChange={e => setEAdmissionYear(Number(e.target.value))} /><FieldRules rules={yearRules(eAdmissionYear, 2000, 2032, true)} /></div>
+                <div><label className="label">Secondary Score</label><input type="number" step="0.5" className="input" value={eScore} onChange={e => setEScore(Number(e.target.value))} /><FieldRules rules={numberRangeRules(eScore, 0.5, 1000, { required: true })} /></div>
+                <div>
+                  <label className="label">Admission Year</label>
+                  <input type="number" className="input" value={eAdmissionYear} onChange={e => setEAdmissionYear(Number(e.target.value))} />
+                  <FieldRules rules={[
+                    ...yearRules(eAdmissionYear, 2000, 2032, true),
+                    ...(Number(eCertYear) > 0 && Number(eAdmissionYear) > 0 ? [{
+                      en: 'Admission year ≥ Certificate year',
+                      ar: 'سنة الالتحاق ≥ سنة الشهادة',
+                      met: Number(eAdmissionYear) >= Number(eCertYear),
+                    }] : []),
+                  ]} />
+                </div>
                 <div><label className="label">Certificate Year</label><input type="number" className="input" value={eCertYear} onChange={e => setECertYear(Number(e.target.value))} /><FieldRules rules={yearRules(eCertYear, 1995, 2030, true)} /></div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
@@ -583,12 +611,12 @@ export const AdminStudents: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label">Min Credits (Optional)</label>
-                  <input type="number" className="input" value={ovMinCredits} onChange={e => setOvMinCredits(e.target.value)} />
+                  <input type="number" step="0.5" className="input" value={ovMinCredits} onChange={e => setOvMinCredits(e.target.value)} />
                   <FieldRules rules={numberRangeRules(ovMinCredits, 0, 30, { required: false })} />
                 </div>
                 <div>
                   <label className="label">Max Credits</label>
-                  <input type="number" className="input" value={ovMaxCredits} onChange={e => setOvMaxCredits(e.target.value)} required />
+                  <input type="number" step="0.5" className="input" value={ovMaxCredits} onChange={e => setOvMaxCredits(e.target.value)} required />
                   <FieldRules rules={[
                     ...numberRangeRules(ovMaxCredits, 1, 36, { required: true }),
                     ...(ovMinCredits !== '' ? [{
@@ -680,9 +708,12 @@ export const AdminStudents: React.FC = () => {
               <button type="button" className="icon-btn" onClick={() => setTransferTarget(null)}><Icon name="x" size="sm" /></button>
             </div>
             <form onSubmit={handleTransfer} className="space-y-3">
-              <select className="input" value={transferDeptId} onChange={e => setTransferDeptId(e.target.value)} required>
-                {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
-              </select>
+              <div>
+                <select className="input" value={transferDeptId} onChange={e => setTransferDeptId(e.target.value)} required>
+                  {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
+                </select>
+                <FieldRules rules={selectRequiredRules(transferDeptId, 'Department', 'القسم')} />
+              </div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setTransferTarget(null)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Transfer</button>

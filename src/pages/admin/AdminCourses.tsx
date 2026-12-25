@@ -34,7 +34,7 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import {
   arabicNameRules,
   codeRules,
@@ -87,6 +87,7 @@ export const AdminCourses: React.FC = () => {
   const [cSem, setCSem] = useState<string>('1');
   const [savingCourse, setSavingCourse] = useState<boolean>(false);
   const [courseFormError, setCourseFormError] = useState<string | null>(null);
+  const [courseFormApiError, setCourseFormApiError] = useState<ApiError | null>(null);
 
   // Prerequisites modal
   const [prereqCourse, setPrereqCourse] = useState<CourseListItemDto | null>(null);
@@ -249,10 +250,12 @@ export const AdminCourses: React.FC = () => {
     setCLevel('1');
     setCSem('1');
     setCourseFormError(null);
+    setCourseFormApiError(null);
   };
 
   const openEditCourse = async (id: number) => {
     setCourseFormError(null);
+    setCourseFormApiError(null);
     try {
       const fresh = await api.courses.adminGetById(id);
       setEditingCourseId(fresh.id);
@@ -278,6 +281,7 @@ export const AdminCourses: React.FC = () => {
   const handleSaveCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     setCourseFormError(null);
+    setCourseFormApiError(null);
     if (!cName.trim() || !cDeptId || !cGroupId) {
       setCourseFormError('Name, department, and requirement group are required.');
       return;
@@ -318,6 +322,7 @@ export const AdminCourses: React.FC = () => {
       setCourseModal(null);
       await loadCourses(page);
     } catch (err: unknown) {
+      setCourseFormApiError(err instanceof ApiError ? err : null);
       setCourseFormError(err instanceof ApiError || err instanceof Error ? err.message : 'Failed to save course.');
     } finally {
       setSavingCourse(false);
@@ -355,7 +360,7 @@ export const AdminCourses: React.FC = () => {
       showToast('Prerequisites Saved', res.message, 'success');
       setPrereqCourse(null);
     } catch (err: unknown) {
-      showToast('Save Failed', err instanceof Error ? err.message : 'Failed to save prerequisites.', 'error');
+      showToast('Save Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to save prerequisites.', 'error');
     } finally {
       setSavingPrereqs(false);
     }
@@ -388,7 +393,7 @@ export const AdminCourses: React.FC = () => {
         await loadCurriculumDetail(res.data.id);
       }
     } catch (err: unknown) {
-      showToast('Save Failed', err instanceof Error ? err.message : 'Failed to save curriculum version.', 'error');
+      showToast('Save Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to save curriculum version.', 'error');
     } finally {
       setSavingCurr(false);
     }
@@ -402,7 +407,7 @@ export const AdminCourses: React.FC = () => {
       setCurrValidation(res.data.validation ?? null);
       showToast('Curriculum Groups Updated', res.message, 'success');
     } catch (err: unknown) {
-      showToast('Update Failed', err instanceof Error ? err.message : 'Failed to save groups.', 'error');
+      showToast('Update Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to save groups.', 'error');
     }
   };
 
@@ -439,7 +444,7 @@ export const AdminCourses: React.FC = () => {
       showToast('Cohort Range Updated', res.message, 'success');
       await refreshReferences();
     } catch (err: unknown) {
-      showToast('Update Failed', err instanceof Error ? err.message : 'Failed to update cohort range.', 'error');
+      showToast('Update Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to update cohort range.', 'error');
     }
   };
 
@@ -458,7 +463,7 @@ export const AdminCourses: React.FC = () => {
       showToast('Course Placement Saved', res.message, 'success');
       await loadCurriculumDetail(selectedCurr.id);
     } catch (err: unknown) {
-      showToast('Placement Failed', err instanceof Error ? err.message : 'Failed to upsert placement.', 'error');
+      showToast('Placement Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to upsert placement.', 'error');
     }
   };
 
@@ -470,7 +475,7 @@ export const AdminCourses: React.FC = () => {
       setShowBulkModal(false);
       showToast('Placements Replaced', res.message, 'success');
     } catch (err: unknown) {
-      showToast('Replace Failed', err instanceof Error ? err.message : 'Failed to replace placements.', 'error');
+      showToast('Replace Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to replace placements.', 'error');
     }
   };
 
@@ -501,7 +506,7 @@ export const AdminCourses: React.FC = () => {
       setGroupModal(null);
       await refreshReferences();
     } catch (err: unknown) {
-      showToast('Save Failed', err instanceof Error ? err.message : 'Failed to save group.', 'error');
+      showToast('Save Failed', err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to save group.', 'error');
     } finally {
       setSavingGroup(false);
     }
@@ -798,20 +803,37 @@ export const AdminCourses: React.FC = () => {
                     </div>
 
                     {/* Cohort Range Patch */}
-                    <div className="flex flex-wrap items-end gap-2">
-                      <div>
-                        <label className="label text-xs">Cohort To (blank = open)</label>
-                        <input
-                          type="number"
-                          className="input"
-                          style={{ width: '140px' }}
-                          value={currCohortToPatch}
-                          onChange={e => setCurrCohortToPatch(e.target.value)}
-                        />
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-end gap-2">
+                        <div>
+                          <label className="label text-xs">Cohort To (blank = open)</label>
+                          <input
+                            type="number"
+                            className="input"
+                            style={{ width: '140px' }}
+                            value={currCohortToPatch}
+                            onChange={e => setCurrCohortToPatch(e.target.value)}
+                          />
+                        </div>
+                        <button type="button" className="btn btn-outline btn-xs" onClick={() => void handlePatchCurrCohort()}>
+                          Patch Cohort Range
+                        </button>
                       </div>
-                      <button type="button" className="btn btn-outline btn-xs" onClick={() => void handlePatchCurrCohort()}>
-                        Patch Cohort Range
-                      </button>
+                      <FieldRules
+                        rules={[
+                          ...yearRules(currCohortToPatch, 2000, 2060, false),
+                          ...(currCohortToPatch
+                            ? [
+                                {
+                                  en: `Must be ≥ Effective Cohort From (${selectedCurr.effectiveCohortFrom})`,
+                                  ar: `يجب أن يكون أكبر من أو يساوي دفعة البداية (${selectedCurr.effectiveCohortFrom})`,
+                                  met: Number(currCohortToPatch) >= selectedCurr.effectiveCohortFrom,
+                                },
+                              ]
+                            : []),
+                        ]}
+                        compact
+                      />
                     </div>
 
                     {currValidation && (
@@ -850,6 +872,45 @@ export const AdminCourses: React.FC = () => {
                         )}
                       </div>
                       <div className="space-y-2">
+                        {selectedCurr.isEditable && (
+                          <FieldRules
+                            rules={[
+                              {
+                                en: 'At least 1 requirement group allocation',
+                                ar: 'مجموعة متطلبات واحدة على الأقل',
+                                met: currGroupRows.length > 0,
+                              },
+                              {
+                                en: 'No duplicate requirement groups',
+                                ar: 'عدم تكرار نفس مجموعة المتطلبات',
+                                met:
+                                  currGroupRows.length === 0 ||
+                                  new Set(currGroupRows.map(r => r.requirementGroupId)).size === currGroupRows.length,
+                              },
+                              {
+                                en: 'Non-negative compulsory & elective credits',
+                                ar: 'الساعات الإجبارية والاختيارية غير سالبة (≥ 0)',
+                                met: currGroupRows.every(
+                                  r => r.compulsoryCredits >= 0 && (r.electiveCredits == null || r.electiveCredits >= 0)
+                                ),
+                              },
+                              ...(selectedCurr.policyTotalCredits > 0
+                                ? [
+                                    {
+                                      en: `Total group credits (${currGroupRows.reduce((acc, r) => acc + Number(r.compulsoryCredits || 0) + Number(r.electiveCredits || 0), 0)}) = Policy Total (${selectedCurr.policyTotalCredits})`,
+                                      ar: `مجموع ساعات المجموعات (${currGroupRows.reduce((acc, r) => acc + Number(r.compulsoryCredits || 0) + Number(r.electiveCredits || 0), 0)}) = إجمالي ساعات اللائحة (${selectedCurr.policyTotalCredits})`,
+                                      met:
+                                        currGroupRows.reduce(
+                                          (acc, r) => acc + Number(r.compulsoryCredits || 0) + Number(r.electiveCredits || 0),
+                                          0
+                                        ) === selectedCurr.policyTotalCredits,
+                                    },
+                                  ]
+                                : []),
+                            ]}
+                            compact
+                          />
+                        )}
                         {currGroupRows.map((row, idx) => (
                           <div key={idx} className="grid grid-cols-12 gap-2 items-center text-xs">
                             <select
@@ -947,6 +1008,17 @@ export const AdminCourses: React.FC = () => {
                             <input type="checkbox" checked={singleCompulsory} onChange={e => setSingleCompulsory(e.target.checked)} /> Compulsory
                           </label>
                           <button type="submit" className="btn btn-primary btn-xs">Upsert</button>
+                        </div>
+                        <div className="col-span-2 sm:col-span-6">
+                          <FieldRules
+                            rules={[
+                              ...selectRequiredRules(singleCourseId, 'Course', 'المقرر'),
+                              ...selectRequiredRules(singleGroupId, 'Requirement Group', 'مجموعة المتطلبات'),
+                              ...numberRangeRules(singleLevel, 1, 10, { required: false, integer: true }),
+                              ...numberRangeRules(singleSem, 1, 3, { required: false, integer: true }),
+                            ]}
+                            compact
+                          />
                         </div>
                       </form>
                     )}
@@ -1058,7 +1130,12 @@ export const AdminCourses: React.FC = () => {
                 <Icon name="x" size="sm" />
               </button>
             </div>
-            {courseFormError && <div className="alert alert-danger mb-3 text-sm">{courseFormError}</div>}
+            {courseFormError && (
+              <div className="alert alert-danger mb-3 text-sm">
+                <div>{courseFormError}</div>
+                <ApiValidationList error={courseFormApiError} />
+              </div>
+            )}
             <form onSubmit={handleSaveCourse} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {courseModal === 'create' && (
@@ -1090,8 +1167,24 @@ export const AdminCourses: React.FC = () => {
                 </div>
                 <div>
                   <label className="label">Credit Hours</label>
-                  <input type="number" className="input" value={cCredits} onChange={e => setCCredits(Number(e.target.value))} required />
-                  <FieldRules rules={numberRangeRules(cCredits, 0, 12, { integer: true })} compact />
+                  <input type="number" step="0.5" className="input" value={cCredits} onChange={e => setCCredits(Number(e.target.value))} required />
+                  <FieldRules
+                    rules={[
+                      ...numberRangeRules(cCredits, 0, 12, { required: true }),
+                      cCreditBearing
+                        ? {
+                            en: 'Credit-bearing course must have > 0 hours',
+                            ar: 'المقرر المعتمد يجب أن تكون ساعاته أكبر من 0',
+                            met: Number(cCredits) > 0,
+                          }
+                        : {
+                            en: 'Non-credit course must have 0 credit hours',
+                            ar: 'المقرر غير المعتمد يجب أن تكون ساعاته 0',
+                            met: Number(cCredits) === 0,
+                          },
+                    ]}
+                    compact
+                  />
                 </div>
                 <div className="flex items-end pb-2">
                   <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -1201,6 +1294,25 @@ export const AdminCourses: React.FC = () => {
               >
                 + Add Prerequisite
               </button>
+              {prereqRows.length > 0 && (
+                <FieldRules
+                  rules={[
+                    {
+                      en: 'Every row selects a prerequisite course',
+                      ar: 'اختيار مقرر متطلب سابق لكل صف',
+                      met: prereqRows.every(r => r.prerequisiteCourseId > 0),
+                    },
+                    {
+                      en: 'No duplicate prerequisite courses',
+                      ar: 'عدم تكرار نفس المتطلب السابق',
+                      met:
+                        new Set(prereqRows.filter(r => r.prerequisiteCourseId > 0).map(r => r.prerequisiteCourseId)).size ===
+                        prereqRows.filter(r => r.prerequisiteCourseId > 0).length,
+                    },
+                  ]}
+                  compact
+                />
+              )}
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" className="btn btn-outline" onClick={() => setPrereqCourse(null)}>Cancel</button>
@@ -1353,6 +1465,23 @@ export const AdminCourses: React.FC = () => {
               >
                 + Add Placement Row
               </button>
+              {bulkItems.length > 0 && (
+                <FieldRules
+                  rules={[
+                    {
+                      en: 'Every row selects a course & requirement group',
+                      ar: 'اختيار مقرر ومجموعة متطلبات لكل صف',
+                      met: bulkItems.every(it => it.courseId > 0 && it.requirementGroupId > 0),
+                    },
+                    {
+                      en: 'No duplicate courses in placement list',
+                      ar: 'عدم تكرار نفس المقرر في القائمة',
+                      met: new Set(bulkItems.map(it => it.courseId)).size === bulkItems.length,
+                    },
+                  ]}
+                  compact
+                />
+              )}
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" className="btn btn-outline" onClick={() => setShowBulkModal(false)}>Cancel</button>

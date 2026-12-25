@@ -12,7 +12,7 @@ import type { StudentProfileResponseDto } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import { emailRules, optionalTextRules, phoneRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
@@ -29,6 +29,7 @@ export const StudentProfile: React.FC = () => {
   const [governorate, setGovernorate] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveApiError, setSaveApiError] = useState<ApiError | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,6 +58,7 @@ export const StudentProfile: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveError(null);
+    setSaveApiError(null);
     setSaving(true);
     try {
       const res = await api.profile.student.updateContact({
@@ -68,7 +70,12 @@ export const StudentProfile: React.FC = () => {
       setProfile(res.data);
       showToast('Profile Updated', res.message, 'success');
     } catch (err: unknown) {
-      setSaveError(err instanceof ApiError || err instanceof Error ? err.message : 'Update failed.');
+      if (err instanceof ApiError) {
+        setSaveApiError(err);
+        setSaveError(err.message);
+      } else {
+        setSaveError(err instanceof Error ? err.message : 'Update failed.');
+      }
     } finally {
       setSaving(false);
     }
@@ -131,7 +138,10 @@ export const StudentProfile: React.FC = () => {
             {saveError && (
               <div className="alert alert-danger mb-3 text-sm">
                 <Icon name="alert" size="sm" />
-                <span>{saveError}</span>
+                <div>
+                  <span>{saveError}</span>
+                  <ApiValidationList error={saveApiError} />
+                </div>
               </div>
             )}
             <form onSubmit={handleSave} className="space-y-4">

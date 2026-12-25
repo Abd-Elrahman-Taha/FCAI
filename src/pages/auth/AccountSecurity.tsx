@@ -250,7 +250,7 @@ export const AccountSecurity: React.FC = () => {
                 autoComplete="new-password"
                 required
               />
-              <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} />
+              <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} currentPassword={currentPassword} />
               {fieldErrors('newPassword').map((msg, i) => (
                 <div key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</div>
               ))}

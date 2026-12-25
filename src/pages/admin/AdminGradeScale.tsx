@@ -20,7 +20,7 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
-import { FieldRules } from '../../components/common/FieldRules';
+import { ApiValidationList, FieldRules } from '../../components/common/FieldRules';
 import { dateRequiredRules, requiredTextRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
@@ -55,10 +55,13 @@ export const AdminGradeScale: React.FC = () => {
   const [useDefaultScale, setUseDefaultScale] = useState<boolean>(true);
   const [creating, setCreating] = useState<boolean>(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [createApiError, setCreateApiError] = useState<ApiError | null>(null);
 
   // Save & Activate states
   const [savingScales, setSavingScales] = useState<boolean>(false);
   const [activating, setActivating] = useState<boolean>(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveApiError, setSaveApiError] = useState<ApiError | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
 
   const loadVersionDetail = useCallback(async (id: number) => {
@@ -128,6 +131,7 @@ export const AdminGradeScale: React.FC = () => {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreateError(null);
+    setCreateApiError(null);
     if (!newName.trim() || !effectiveFrom) {
       setCreateError('Name and effective-from date are required.');
       return;
@@ -147,6 +151,7 @@ export const AdminGradeScale: React.FC = () => {
       setBaseVersionId('');
       await loadVersions(res.data.id);
     } catch (err: unknown) {
+      setCreateApiError(err instanceof ApiError ? err : null);
       setCreateError(err instanceof ApiError || err instanceof Error ? err.message : 'Failed to create version.');
     } finally {
       setCreating(false);
@@ -160,6 +165,8 @@ export const AdminGradeScale: React.FC = () => {
   const handleSaveScales = async () => {
     if (!selectedVersion) return;
     setSavingScales(true);
+    setSaveError(null);
+    setSaveApiError(null);
     try {
       const res = await api.policies.setGradeScales(selectedVersion.id, {
         scales: rows.map((r, i) => ({ ...r, sortOrder: r.sortOrder || i + 1 })),
@@ -169,7 +176,10 @@ export const AdminGradeScale: React.FC = () => {
       showToast('Grade Scale Saved', res.message, 'success');
       await loadVersions(selectedVersion.id);
     } catch (err: unknown) {
-      showToast('Save Failed', err instanceof Error ? err.message : 'Failed to save grade scale rows.', 'error');
+      setSaveApiError(err instanceof ApiError ? err : null);
+      const msg = err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to save grade scale rows.';
+      setSaveError(msg);
+      showToast('Save Failed', msg, 'error');
     } finally {
       setSavingScales(false);
     }
@@ -178,6 +188,8 @@ export const AdminGradeScale: React.FC = () => {
   const handleActivate = async () => {
     if (!selectedVersion) return;
     setActivating(true);
+    setSaveError(null);
+    setSaveApiError(null);
     setWarnings([]);
     try {
       const res = await api.policies.activateGradeScaleVersion(selectedVersion.id);
@@ -187,7 +199,10 @@ export const AdminGradeScale: React.FC = () => {
       showToast('Grade Scale Activated', res.message, 'success');
       await loadVersions(selectedVersion.id);
     } catch (err: unknown) {
-      showToast('Activation Failed', err instanceof Error ? err.message : 'Failed to activate version.', 'error');
+      setSaveApiError(err instanceof ApiError ? err : null);
+      const msg = err instanceof ApiError ? err.getAllValidationMessages().join(' · ') || err.message : err instanceof Error ? err.message : 'Failed to activate version.';
+      setSaveError(msg);
+      showToast('Activation Failed', msg, 'error');
     } finally {
       setActivating(false);
     }
@@ -317,6 +332,16 @@ export const AdminGradeScale: React.FC = () => {
                   </div>
                 </div>
 
+                {saveError && (
+                  <div className="alert alert-danger text-xs">
+                    <Icon name="alert" size="sm" />
+                    <div>
+                      <div>{saveError}</div>
+                      <ApiValidationList error={saveApiError} />
+                    </div>
+                  </div>
+                )}
+
                 {warnings.length > 0 && (
                   <div className="alert alert-warning text-xs space-y-1">
                     <div className="font-bold">Activation Warnings:</div>
@@ -359,6 +384,14 @@ export const AdminGradeScale: React.FC = () => {
                           rows.every(
                             r => r.gradePoints === null || (r.gradePoints >= 0 && r.gradePoints <= 4)
                           ),
+                      },
+                      {
+                        en: 'No duplicate grade symbols',
+                        ar: 'عدم تكرار رموز التقدير',
+                        met: (() => {
+                          const syms = rows.map(r => (r.symbol ?? '').trim().toUpperCase()).filter(Boolean);
+                          return syms.length === rows.length && new Set(syms).size === syms.length;
+                        })(),
                       },
                     ]}
                     compact
@@ -506,7 +539,10 @@ export const AdminGradeScale: React.FC = () => {
         {createError && (
           <div className="alert alert-danger mb-4 text-sm">
             <Icon name="alert" size="sm" />
-            <span>{createError}</span>
+            <div>
+              <div>{createError}</div>
+              <ApiValidationList error={createApiError} />
+            </div>
           </div>
         )}
         <form id="grade-scale-create-form" onSubmit={handleCreate} className="space-y-4">
