@@ -17,6 +17,7 @@ import type { PolicyVersionListItemDto } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
 import { useAuth } from '../../context/AuthContext';
 
 interface EditableLevelRow {
@@ -405,6 +406,46 @@ export const AdminLevels: React.FC = () => {
                 <p className="text-xs muted">
                   Ranges must start at 0, be contiguous, and end at exactly <b>{responseMeta.policyTotalCredits}</b> credits.
                 </p>
+                <div className="mt-2">
+                  <FieldRules
+                    rules={[
+                      {
+                        en: '2–10 academic levels',
+                        ar: 'من 2 إلى 10 مستويات دراسية',
+                        met: rows.length >= 2 && rows.length <= 10,
+                      },
+                      {
+                        en: 'Level 1 starts at 0 credits',
+                        ar: 'المستوى الأول يبدأ من 0 ساعة',
+                        met: rows.length > 0 && Number(rows[0].fromCredits) === 0,
+                      },
+                      {
+                        en: 'Ranges are strictly contiguous (no gaps/overlaps)',
+                        ar: 'النطاقات متصلة بدون فجوات أو تداخل',
+                        met:
+                          rows.length >= 2 &&
+                          rows.every((r, idx) => {
+                            const f = Number(r.fromCredits);
+                            const t = Number(r.toCredits);
+                            if (!Number.isFinite(f) || !Number.isFinite(t) || t <= f) return false;
+                            if (idx > 0) {
+                              const prevTo = Number(rows[idx - 1].toCredits);
+                              if (f !== prevTo) return false;
+                            }
+                            return true;
+                          }),
+                      },
+                      {
+                        en: `Final level ends at ${responseMeta.policyTotalCredits} credits`,
+                        ar: `آخر مستوى ينتهي عند ${responseMeta.policyTotalCredits} ساعة`,
+                        met:
+                          rows.length > 0 &&
+                          Number(rows[rows.length - 1].toCredits) === responseMeta.policyTotalCredits,
+                      },
+                    ]}
+                    compact
+                  />
+                </div>
               </div>
               <div className="row gap-2">
                 <button
@@ -443,6 +484,10 @@ export const AdminLevels: React.FC = () => {
                   {rows.map((row, index) => {
                     const fromErrors = getRowFieldErrors(index, 'fromCredits');
                     const toErrors = getRowFieldErrors(index, 'toCredits');
+                    const fromNum = Number(row.fromCredits);
+                    const toNum = Number(row.toCredits);
+                    const prevToNum = index > 0 ? Number(rows[index - 1].toCredits) : 0;
+                    const isLast = index === rows.length - 1;
 
                     return (
                       <tr key={row.id ?? `new-${index}`}>
@@ -461,6 +506,22 @@ export const AdminLevels: React.FC = () => {
                             aria-label={`Level ${row.levelNumber} fromCredits`}
                             required
                           />
+                          <FieldRules
+                            rules={[
+                              index === 0
+                                ? {
+                                    en: 'Must be 0',
+                                    ar: 'يجب أن يساوي 0',
+                                    met: row.fromCredits !== '' && fromNum === 0,
+                                  }
+                                : {
+                                    en: `Equals prev end (${prevToNum})`,
+                                    ar: `يساوي نهاية السابق (${prevToNum})`,
+                                    met: row.fromCredits !== '' && Number.isFinite(fromNum) && fromNum === prevToNum,
+                                  },
+                            ]}
+                            compact
+                          />
                           {fromErrors.map((msg, i) => (
                             <div key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</div>
                           ))}
@@ -476,6 +537,25 @@ export const AdminLevels: React.FC = () => {
                             onChange={e => handleRowChange(index, 'toCredits', e.target.value)}
                             aria-label={`Level ${row.levelNumber} toCredits`}
                             required
+                          />
+                          <FieldRules
+                            rules={[
+                              {
+                                en: '> From credits',
+                                ar: 'أكبر من البداية',
+                                met: row.toCredits !== '' && Number.isFinite(toNum) && Number.isFinite(fromNum) && toNum > fromNum,
+                              },
+                              ...(isLast
+                                ? [
+                                    {
+                                      en: `Must equal ${responseMeta.policyTotalCredits}`,
+                                      ar: `يجب أن يساوي ${responseMeta.policyTotalCredits}`,
+                                      met: row.toCredits !== '' && toNum === responseMeta.policyTotalCredits,
+                                    },
+                                  ]
+                                : []),
+                            ]}
+                            compact
                           />
                           {toErrors.map((msg, i) => (
                             <div key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</div>

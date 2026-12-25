@@ -10,6 +10,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { api, ApiError } from '../../services/api';
 import { Icon, FCAILogo } from '../../components/icons/Icon';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import { confirmPasswordRules, emailRules, isPasswordStrong, requiredTextRules } from '../../utils/validationRules';
 
 function extractResetParams(): { email: string; token: string } {
   const hashQueryIndex = window.location.hash.indexOf('?');
@@ -41,15 +43,7 @@ export const ResetPassword: React.FC = () => {
   const [apiError, setApiError] = useState<ApiError | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
 
-  const rules = [
-    { label: 'At least 8 characters', valid: newPassword.length >= 8 },
-    { label: 'One uppercase letter', valid: /[A-Z]/.test(newPassword) },
-    { label: 'One number', valid: /[0-9]/.test(newPassword) },
-    { label: 'One special character (!@#$%^&*)', valid: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword) },
-    { label: 'Passwords match', valid: newPassword !== '' && newPassword === confirmNewPassword }
-  ];
-
-  const allValid = rules.every(r => r.valid);
+  const allValid = isPasswordStrong(newPassword) && newPassword === confirmNewPassword;
   const fieldErrors = (field: string): string[] => apiError?.getFieldErrors(field) ?? [];
 
   const handleVerifyToken = async (e?: React.FormEvent) => {
@@ -228,6 +222,7 @@ export const ResetPassword: React.FC = () => {
                       onChange={e => setEmail(e.target.value)}
                       required
                     />
+                    <FieldRules rules={emailRules(email, true)} />
                     {fieldErrors('email').map((msg, i) => (
                       <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                     ))}
@@ -244,6 +239,7 @@ export const ResetPassword: React.FC = () => {
                       onChange={e => setToken(e.target.value)}
                       required
                     />
+                    <FieldRules rules={requiredTextRules(token, 4)} />
                     {fieldErrors('token').map((msg, i) => (
                       <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                     ))}
@@ -267,6 +263,7 @@ export const ResetPassword: React.FC = () => {
                       autoComplete="new-password"
                       required
                     />
+                    <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} />
                     {fieldErrors('newPassword').map((msg, i) => (
                       <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                     ))}
@@ -284,21 +281,10 @@ export const ResetPassword: React.FC = () => {
                       autoComplete="new-password"
                       required
                     />
+                    <FieldRules rules={confirmPasswordRules(newPassword, confirmNewPassword)} />
                     {fieldErrors('confirmNewPassword').map((msg, i) => (
                       <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                     ))}
-                  </div>
-
-                  <div className="info-tile">
-                    <small className="fw-6" style={{ color: 'var(--text)' }}>Password requirements:</small>
-                    <div className="pw-rules mt-2">
-                      {rules.map((rule, idx) => (
-                        <div key={idx} className={rule.valid ? 'ok' : ''}>
-                          <Icon name={rule.valid ? 'checkCircle' : 'alertCircle'} size="sm" />
-                          {rule.label}
-                        </div>
-                      ))}
-                    </div>
                   </div>
 
                   <button className="btn btn-primary btn-lg btn-block mt-2" type="submit" disabled={isLoading || !allValid}>

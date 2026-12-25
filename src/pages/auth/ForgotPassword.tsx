@@ -12,6 +12,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { api, ApiError } from '../../services/api';
 import { Icon, FCAILogo } from '../../components/icons/Icon';
+import { FieldRules } from '../../components/common/FieldRules';
+import { emailRules } from '../../utils/validationRules';
 
 export const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -152,6 +154,7 @@ export const ForgotPassword: React.FC = () => {
                       required
                     />
                   </div>
+                  <FieldRules rules={emailRules(email, true)} />
                   {fieldErrors('email').map((msg, i) => (
                     <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                   ))}

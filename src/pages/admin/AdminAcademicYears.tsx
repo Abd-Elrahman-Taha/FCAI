@@ -18,6 +18,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
+import { FieldRules } from '../../components/common/FieldRules';
+import { academicYearNameRules, dateRequiredRules, endDateAfterStartRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
 export const AdminAcademicYears: React.FC = () => {
@@ -386,6 +388,7 @@ export const AdminAcademicYears: React.FC = () => {
                     onChange={e => setName(e.target.value)}
                     required
                   />
+                  <FieldRules rules={academicYearNameRules(name)} compact />
                   {fieldErrors('name').map((msg, i) => (
                     <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                   ))}
@@ -402,6 +405,7 @@ export const AdminAcademicYears: React.FC = () => {
                       onChange={e => setStartDate(e.target.value)}
                       required
                     />
+                    <FieldRules rules={dateRequiredRules(startDate)} compact />
                     {fieldErrors('startDate').map((msg, i) => (
                       <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                     ))}
@@ -417,6 +421,7 @@ export const AdminAcademicYears: React.FC = () => {
                       onChange={e => setEndDate(e.target.value)}
                       required
                     />
+                    <FieldRules rules={endDateAfterStartRules(startDate, endDate)} compact />
                     {fieldErrors('endDate').map((msg, i) => (
                       <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                     ))}

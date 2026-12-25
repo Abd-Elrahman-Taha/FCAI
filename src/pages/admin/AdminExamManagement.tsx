@@ -60,6 +60,14 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import {
+  dateRequiredRules,
+  endTimeAfterStartRules,
+  numberRangeRules,
+  optionalTextRules,
+  selectRequiredRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useAcademic } from '../../context/AcademicContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -1880,6 +1888,7 @@ export const AdminExamManagement: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <FieldRules rules={selectRequiredRules(form.courseOfferingId, 'Course Offering', 'المقرر المطروح')} compact />
             </div>
 
             <div className="md:col-span-3">
@@ -1933,6 +1942,7 @@ export const AdminExamManagement: React.FC = () => {
                 value={form.examDate}
                 onChange={e => setForm(prev => ({ ...prev, examDate: e.target.value }))}
               />
+              <FieldRules rules={dateRequiredRules(form.examDate)} compact />
             </div>
 
             <div className="md:col-span-4">
@@ -1942,6 +1952,16 @@ export const AdminExamManagement: React.FC = () => {
                 className="input w-full"
                 value={form.startTime}
                 onChange={e => setForm(prev => ({ ...prev, startTime: e.target.value }))}
+              />
+              <FieldRules
+                rules={[
+                  {
+                    en: 'Start time is required',
+                    ar: 'وقت البداية مطلوب',
+                    met: form.startTime.trim().length >= 4,
+                  },
+                ]}
+                compact
               />
             </div>
 
@@ -1953,6 +1973,7 @@ export const AdminExamManagement: React.FC = () => {
                 value={form.endTime}
                 onChange={e => setForm(prev => ({ ...prev, endTime: e.target.value }))}
               />
+              <FieldRules rules={endTimeAfterStartRules(form.startTime, form.endTime)} compact />
             </div>
 
             <div className="md:col-span-12">
@@ -1964,6 +1985,7 @@ export const AdminExamManagement: React.FC = () => {
                 onChange={e => setForm(prev => ({ ...prev, notes: e.target.value }))}
                 placeholder={isAr ? 'تعليمات أو ملاحظات إضافية...' : 'Optional exam instructions or notes...'}
               />
+              <FieldRules rules={optionalTextRules(form.notes, 500)} compact />
             </div>
 
             {editorMode === 'edit' && form.deliveryMode === 'Offline' && (
@@ -2002,6 +2024,33 @@ export const AdminExamManagement: React.FC = () => {
                   <Icon name="plus" size="sm" /> {isAr ? 'إضافة لجنة' : 'Add Committee'}
                 </button>
               </div>
+
+              <FieldRules
+                rules={[
+                  {
+                    en: 'At least 1 committee configured',
+                    ar: 'تحديد لجنة امتحانية واحدة على الأقل',
+                    met: form.committees.length > 0,
+                  },
+                  {
+                    en: 'Every committee has a selected Hall or Section Room',
+                    ar: 'كل لجنة مرتبطة بمدرج أو قاعة سكشن',
+                    met:
+                      form.committees.length > 0 &&
+                      form.committees.every(c =>
+                        c.roomKind === 'lectureHall' ? Boolean(c.lectureHallId) : Boolean(c.sectionRoomId)
+                      ),
+                  },
+                  {
+                    en: 'Every committee has Max Capacity ≥ 1',
+                    ar: 'سعة كل لجنة تساوي 1 أو أكثر',
+                    met:
+                      form.committees.length > 0 &&
+                      form.committees.every(c => Number.isInteger(Number(c.maxCapacity)) && Number(c.maxCapacity) >= 1),
+                  },
+                ]}
+                compact
+              />
 
               <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
                 {form.committees.map((c, idx) => {
@@ -2067,81 +2116,91 @@ export const AdminExamManagement: React.FC = () => {
                                 {lectureHalls
                                   .filter(h => h.isActive || String(h.id) === c.lectureHallId)
                                   .map(h => (
-                                    <option key={h.id} value={String(h.id)}>
-                                      {pickLocalized(h.name, h.nameAr, language)} ({h.capacity} / {h.sectorsCount}s)
-                                    </option>
-                                  ))}
-                              </select>
-                            </>
-                          ) : (
-                            <>
-                              <label className="label text-[11px]">{isAr ? 'قاعة السكشن *' : 'Section Room *'}</label>
-                              <select
-                                className="select w-full text-xs"
-                                value={c.sectionRoomId}
-                                onChange={e => updateCommitteeRow(idx, { sectionRoomId: e.target.value })}
-                              >
-                                <option value="">{isAr ? '-- اختر --' : '-- Select --'}</option>
-                                {sectionRooms
-                                  .filter(r => r.isActive || String(r.id) === c.sectionRoomId)
-                                  .map(r => (
-                                    <option key={r.id} value={String(r.id)}>
-                                      {pickLocalized(r.name, r.nameAr, language)} ({r.capacity})
-                                    </option>
-                                  ))}
-                              </select>
-                            </>
-                          )}
-                        </div>
+                                      <option key={h.id} value={String(h.id)}>
+                                        {pickLocalized(h.name, h.nameAr, language)} ({h.capacity} / {h.sectorsCount}s)
+                                      </option>
+                                    ))}
+                                </select>
+                                <FieldRules rules={selectRequiredRules(c.lectureHallId, 'Hall', 'المدرج')} compact />
+                              </>
+                            ) : (
+                              <>
+                                <label className="label text-[11px]">{isAr ? 'قاعة السكشن *' : 'Section Room *'}</label>
+                                <select
+                                  className="select w-full text-xs"
+                                  value={c.sectionRoomId}
+                                  onChange={e => updateCommitteeRow(idx, { sectionRoomId: e.target.value })}
+                                >
+                                  <option value="">{isAr ? '-- اختر --' : '-- Select --'}</option>
+                                  {sectionRooms
+                                    .filter(r => r.isActive || String(r.id) === c.sectionRoomId)
+                                    .map(r => (
+                                      <option key={r.id} value={String(r.id)}>
+                                        {pickLocalized(r.name, r.nameAr, language)} ({r.capacity})
+                                      </option>
+                                    ))}
+                                </select>
+                                <FieldRules rules={selectRequiredRules(c.sectionRoomId, 'Room', 'القاعة')} compact />
+                              </>
+                            )}
+                          </div>
 
-                        <div className="sm:col-span-2">
-                          <label className="label text-[11px]">
-                            {isAr ? 'القطاع' : 'Sector'}
-                            {selectedHall ? ` (1-${selectedHall.sectorsCount})` : ''}
-                          </label>
-                          <input
-                            type="number"
-                            min={1}
-                            max={selectedHall?.sectorsCount || 10}
-                            disabled={c.roomKind === 'sectionRoom'}
-                            className="input w-full text-xs"
-                            value={c.roomKind === 'sectionRoom' ? '1' : c.sectorNumber}
-                            onChange={e => updateCommitteeRow(idx, { sectorNumber: e.target.value })}
-                          />
-                        </div>
+                          <div className="sm:col-span-2">
+                            <label className="label text-[11px]">
+                              {isAr ? 'القطاع' : 'Sector'}
+                              {selectedHall ? ` (1-${selectedHall.sectorsCount})` : ''}
+                            </label>
+                            <input
+                              type="number"
+                              min={1}
+                              max={selectedHall?.sectorsCount || 10}
+                              disabled={c.roomKind === 'sectionRoom'}
+                              className="input w-full text-xs"
+                              value={c.roomKind === 'sectionRoom' ? '1' : c.sectorNumber}
+                              onChange={e => updateCommitteeRow(idx, { sectorNumber: e.target.value })}
+                            />
+                            {c.roomKind === 'lectureHall' && (
+                              <FieldRules
+                                rules={numberRangeRules(c.sectorNumber, 1, selectedHall?.sectorsCount || 20, { integer: true })}
+                                compact
+                              />
+                            )}
+                          </div>
 
-                        <div className="sm:col-span-3">
-                          <label className="label text-[11px]">{isAr ? 'السعة القصوى *' : 'Max Capacity *'}</label>
-                          <input
-                            type="number"
-                            min={1}
-                            className="input w-full text-xs"
-                            value={c.maxCapacity}
-                            onChange={e => updateCommitteeRow(idx, { maxCapacity: e.target.value })}
-                          />
-                        </div>
+                          <div className="sm:col-span-3">
+                            <label className="label text-[11px]">{isAr ? 'السعة القصوى *' : 'Max Capacity *'}</label>
+                            <input
+                              type="number"
+                              min={1}
+                              className="input w-full text-xs"
+                              value={c.maxCapacity}
+                              onChange={e => updateCommitteeRow(idx, { maxCapacity: e.target.value })}
+                            />
+                            <FieldRules rules={numberRangeRules(c.maxCapacity, 1, 2000, { integer: true })} compact />
+                          </div>
 
-                        <div className="sm:col-span-3">
-                          <label className="label text-[11px]">{isAr ? 'حرف صف البداية' : 'Start Row Letter'}</label>
-                          <input
-                            type="text"
-                            maxLength={2}
-                            className="input w-full text-xs"
-                            value={c.startRowLetter}
-                            onChange={e => updateCommitteeRow(idx, { startRowLetter: e.target.value.toUpperCase() })}
-                          />
-                        </div>
+                          <div className="sm:col-span-3">
+                            <label className="label text-[11px]">{isAr ? 'حرف صف البداية' : 'Start Row Letter'}</label>
+                            <input
+                              type="text"
+                              maxLength={2}
+                              className="input w-full text-xs"
+                              value={c.startRowLetter}
+                              onChange={e => updateCommitteeRow(idx, { startRowLetter: e.target.value.toUpperCase() })}
+                            />
+                          </div>
 
-                        <div className="sm:col-span-3">
-                          <label className="label text-[11px]">{isAr ? 'مقاعد لكل صف' : 'Seats / Row'}</label>
-                          <input
-                            type="number"
-                            min={1}
-                            className="input w-full text-xs"
-                            value={c.seatsPerRow}
-                            onChange={e => updateCommitteeRow(idx, { seatsPerRow: e.target.value })}
-                          />
-                        </div>
+                          <div className="sm:col-span-3">
+                            <label className="label text-[11px]">{isAr ? 'مقاعد لكل صف' : 'Seats / Row'}</label>
+                            <input
+                              type="number"
+                              min={1}
+                              className="input w-full text-xs"
+                              value={c.seatsPerRow}
+                              onChange={e => updateCommitteeRow(idx, { seatsPerRow: e.target.value })}
+                            />
+                            <FieldRules rules={numberRangeRules(c.seatsPerRow, 1, 200, { integer: true })} compact />
+                          </div>
 
                         <div className="sm:col-span-3">
                           <label className="label text-[11px]">{isAr ? 'رقم لجنة المدرج (اختياري)' : 'Hall Comm. #'}</label>
@@ -2353,6 +2412,7 @@ export const AdminExamManagement: React.FC = () => {
                   </option>
                 ))}
             </select>
+            <FieldRules rules={selectRequiredRules(moveTargetCommitteeId, 'Target Committee', 'اللجنة المستهدفة')} compact />
           </div>
 
           <div>
@@ -2366,6 +2426,7 @@ export const AdminExamManagement: React.FC = () => {
               onChange={e => setMoveChairOverride(e.target.value)}
               placeholder={isAr ? 'مثال: B-04 أو اتركه فارغاً' : 'e.g. B-04 or leave blank'}
             />
+            <FieldRules rules={optionalTextRules(moveChairOverride, 20)} compact />
           </div>
         </form>
       </Modal>
@@ -2587,6 +2648,7 @@ export const AdminExamManagement: React.FC = () => {
                 </option>
               ))}
             </select>
+            <FieldRules rules={selectRequiredRules(publishSemesterId, 'Semester', 'الفصل الدراسي')} compact />
           </div>
 
           <div>

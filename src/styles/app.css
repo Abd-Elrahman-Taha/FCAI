@@ -7286,6 +7286,187 @@ select optgroup {
   text-shadow: 0 1px 2px rgba(1, 8, 22, 0.65);
 }
 
+/* =========================================================================
+   13. LIVE FIELD VALIDATION RULES (RED UNMET -> GLOWING GREEN MET)
+   Displays live backend validation constraints directly under every input.
+   ========================================================================= */
+.field-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.field-rules-list.is-compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.field-rule-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color 0.22s ease, text-shadow 0.22s ease, transform 0.22s ease;
+}
+.field-rule-item .field-rule-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.field-rule-item .field-rule-icon .icon,
+.field-rule-item .field-rule-icon svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+/* Unmet condition -> Crisp Red */
+.field-rule-item.is-unmet {
+  color: #dc2626 !important;
+  text-shadow: none !important;
+}
+.field-rule-item.is-unmet .icon,
+.field-rule-item.is-unmet svg {
+  color: #dc2626 !important;
+  stroke: #dc2626 !important;
+}
+[data-theme="dark"] .field-rule-item.is-unmet,
+.dark .field-rule-item.is-unmet {
+  color: #ff6b78 !important;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.35) !important;
+}
+[data-theme="dark"] .field-rule-item.is-unmet .icon,
+[data-theme="dark"] .field-rule-item.is-unmet svg,
+.dark .field-rule-item.is-unmet .icon,
+.dark .field-rule-item.is-unmet svg {
+  color: #ff6b78 !important;
+  stroke: #ff6b78 !important;
+}
+
+/* Satisfied condition -> Glowing Emerald Green */
+.field-rule-item.is-met {
+  color: #15803d !important;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.32) !important;
+}
+.field-rule-item.is-met .icon,
+.field-rule-item.is-met svg {
+  color: #16a34a !important;
+  stroke: #16a34a !important;
+  filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.65));
+}
+[data-theme="dark"] .field-rule-item.is-met,
+.dark .field-rule-item.is-met {
+  color: #4ade80 !important;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.72), 0 0 20px rgba(34, 197, 94, 0.38) !important;
+}
+[data-theme="dark"] .field-rule-item.is-met .icon,
+[data-theme="dark"] .field-rule-item.is-met svg,
+.dark .field-rule-item.is-met .icon,
+.dark .field-rule-item.is-met svg {
+  color: #4ade80 !important;
+  stroke: #4ade80 !important;
+  filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.9));
+}
+
+/* Password Strength & Live Checklist Container */
+.pw-rules-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, background-color 0.28s ease;
+}
+.pw-rules-box.is-all-met {
+  border-color: rgba(22, 163, 74, 0.55);
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+[data-theme="dark"] .pw-rules-box,
+.dark .pw-rules-box {
+  background: rgba(4, 14, 34, 0.62);
+  border-color: rgba(248, 113, 113, 0.32);
+}
+[data-theme="dark"] .pw-rules-box.is-all-met,
+.dark .pw-rules-box.is-all-met {
+  border-color: rgba(74, 222, 128, 0.62);
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.24), inset 0 1px 0 rgba(74, 222, 128, 0.22);
+}
+
+.pw-rules-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.pw-rules-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #071933;
+}
+[data-theme="dark"] .pw-rules-title,
+.dark .pw-rules-title {
+  color: #f1f7ff;
+}
+
+.pw-strength-badge {
+  font-size: 11px;
+  font-weight: 700;
+}
+.pw-strength-badge.is-weak { color: #dc2626 !important; }
+.pw-strength-badge.is-medium { color: #b45309 !important; }
+.pw-strength-badge.is-strong {
+  color: #15803d !important;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+.pw-strength-badge.is-neutral { color: #19355c !important; }
+[data-theme="dark"] .pw-strength-badge.is-weak,
+.dark .pw-strength-badge.is-weak { color: #ff6b78 !important; }
+[data-theme="dark"] .pw-strength-badge.is-medium,
+.dark .pw-strength-badge.is-medium { color: #fbbf24 !important; }
+[data-theme="dark"] .pw-strength-badge.is-strong,
+.dark .pw-strength-badge.is-strong {
+  color: #4ade80 !important;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.78);
+}
+[data-theme="dark"] .pw-strength-badge.is-neutral,
+.dark .pw-strength-badge.is-neutral { color: #cbd5e1 !important; }
+
+.pw-strength-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.22);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.pw-strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, box-shadow 0.28s ease;
+}
+.pw-strength-fill.is-weak {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+}
+.pw-strength-fill.is-medium {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+}
+.pw-strength-fill.is-strong {
+  background: #22c55e;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.85);
+}
+.pw-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 5px 10px;
+}
+
 /* Clean Print Override — Remove Aurora & Glass Blur when Printing Official Sheets */
 @media print {
   .fcai-aurora-bg,

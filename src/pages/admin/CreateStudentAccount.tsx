@@ -21,6 +21,20 @@ import type {
 } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import {
+  dateRequiredRules,
+  emailRules,
+  nationalIdRules,
+  numberRangeRules,
+  optionalTextRules,
+  phoneRules,
+  quadrupleArabicNameRules,
+  quadrupleEnglishNameRules,
+  requiredTextRules,
+  selectRequiredRules,
+  yearRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
 export const CreateStudentAccount: React.FC = () => {
@@ -61,6 +75,7 @@ export const CreateStudentAccount: React.FC = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<ApiError | null>(null);
   const [createdResult, setCreatedResult] = useState<
     CreateStudentResponseDto | CreateTransferredStudentResponseDto | null
   >(null);
@@ -94,9 +109,10 @@ export const CreateStudentAccount: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setApiError(null);
     setCreatedResult(null);
-    if (!fullNameEn.trim() || !nationalId.trim() || !departmentId) {
-      setError('Full name (EN), national ID, and department are required.');
+    if (!fullNameEn.trim() || !fullNameAr.trim() || !nationalId.trim() || !phone.trim() || !departmentId) {
+      setError('Full name (EN & AR quadruple names), national ID, phone, and department are required.');
       return;
     }
     if (mode === 'transferred' && !curriculumVersionId) {
@@ -159,7 +175,12 @@ export const CreateStudentAccount: React.FC = () => {
         showToast('Transferred Student Created', res.message, 'success');
       }
     } catch (err: unknown) {
-      setError(err instanceof ApiError || err instanceof Error ? err.message : 'Failed to create student.');
+      if (err instanceof ApiError) {
+        setApiError(err);
+        setError(err.message);
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to create student.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -211,18 +232,51 @@ export const CreateStudentAccount: React.FC = () => {
       {error && (
         <div className="alert alert-danger text-sm">
           <Icon name="alert" size="sm" />
-          <span>{error}</span>
+          <div className="space-y-1">
+            <div>{error}</div>
+            {apiError && apiError.getAllValidationMessages().length > 0 && (
+              <ul className="list-disc pl-5 text-xs space-y-0.5">
+                {apiError.getAllValidationMessages().map((msg, i) => (
+                  <li key={i}>{msg}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="card card-pad space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div><label className="label">National ID</label><input className="input" value={nationalId} onChange={e => setNationalId(e.target.value)} required /></div>
-          <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /></div>
-          <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /></div>
-          <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} /></div>
-          <div><label className="label">Phone</label><input className="input" value={phone} onChange={e => setPhone(e.target.value)} /></div>
-          <div><label className="label">Date of Birth</label><input type="date" className="input" value={dateOfBirth} onChange={e => setDateOfBirth(e.target.value)} /></div>
+          <div>
+            <label className="label">National ID *</label>
+            <input className="input" maxLength={14} inputMode="numeric" placeholder="30405122201456" value={nationalId} onChange={e => setNationalId(e.target.value)} required />
+            <FieldRules rules={nationalIdRules(nationalId)} />
+          </div>
+          <div>
+            <label className="label">Full Name (EN) — Quadruple *</label>
+            <input className="input" placeholder="Ahmed Mohamed Ali Hassan" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required />
+            <FieldRules rules={quadrupleEnglishNameRules(fullNameEn)} />
+          </div>
+          <div>
+            <label className="label">Full Name (AR) — رباعي *</label>
+            <input className="input" dir="rtl" placeholder="أحمد محمد علي حسن" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} required />
+            <FieldRules rules={quadrupleArabicNameRules(fullNameAr)} />
+          </div>
+          <div>
+            <label className="label">Email</label>
+            <input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} />
+            <FieldRules rules={emailRules(email, false)} />
+          </div>
+          <div>
+            <label className="label">Phone *</label>
+            <input className="input" placeholder="01012345678" value={phone} onChange={e => setPhone(e.target.value)} required />
+            <FieldRules rules={phoneRules(phone, true)} />
+          </div>
+          <div>
+            <label className="label">Date of Birth</label>
+            <input type="date" className="input" value={dateOfBirth} onChange={e => setDateOfBirth(e.target.value)} />
+            <FieldRules rules={dateRequiredRules(dateOfBirth, { mustBePast: true, required: false })} />
+          </div>
           <div>
             <label className="label">Gender</label>
             <select className="input" value={gender} onChange={e => setGender(e.target.value)}>
@@ -230,10 +284,23 @@ export const CreateStudentAccount: React.FC = () => {
               <option value="Male">Male</option>
               <option value="Female">Female</option>
             </select>
+            <FieldRules rules={selectRequiredRules(gender, 'Gender', 'النوع')} />
           </div>
-          <div><label className="label">Nationality</label><input className="input" value={nationality} onChange={e => setNationality(e.target.value)} /></div>
-          <div><label className="label">Governorate</label><input className="input" value={governorate} onChange={e => setGovernorate(e.target.value)} /></div>
-          <div className="sm:col-span-2 lg:col-span-3"><label className="label">Address</label><input className="input" value={address} onChange={e => setAddress(e.target.value)} /></div>
+          <div>
+            <label className="label">Nationality</label>
+            <input className="input" value={nationality} onChange={e => setNationality(e.target.value)} />
+            <FieldRules rules={optionalTextRules(nationality, 60)} />
+          </div>
+          <div>
+            <label className="label">Governorate</label>
+            <input className="input" value={governorate} onChange={e => setGovernorate(e.target.value)} />
+            <FieldRules rules={optionalTextRules(governorate, 80)} />
+          </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <label className="label">Address</label>
+            <input className="input" value={address} onChange={e => setAddress(e.target.value)} />
+            <FieldRules rules={optionalTextRules(address, 250)} />
+          </div>
 
           <div>
             <label className="label">Department</label>
@@ -241,6 +308,7 @@ export const CreateStudentAccount: React.FC = () => {
               <option value="">Select department...</option>
               {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
             </select>
+            <FieldRules rules={selectRequiredRules(departmentId, 'Department', 'القسم')} />
           </div>
           <div>
             <label className="label">Secondary Track</label>
@@ -248,11 +316,28 @@ export const CreateStudentAccount: React.FC = () => {
               <option value="Math">Math</option>
               <option value="Science">Science</option>
             </select>
+            <FieldRules rules={selectRequiredRules(secondaryTrack, 'Secondary Track', 'شعبة الثانوية')} />
           </div>
-          <div><label className="label">Secondary Certificate Year</label><input type="number" className="input" value={secondaryCertificateYear} onChange={e => setSecondaryCertificateYear(e.target.value)} required /></div>
-          <div><label className="label">Seat Number</label><input className="input" value={seatNumber} onChange={e => setSeatNumber(e.target.value)} /></div>
-          <div><label className="label">Secondary Score</label><input type="number" step="0.5" className="input" value={secondaryScore} onChange={e => setSecondaryScore(e.target.value)} required /></div>
-          <div><label className="label">Admission Year</label><input type="number" className="input" value={admissionYear} onChange={e => setAdmissionYear(e.target.value)} required /></div>
+          <div>
+            <label className="label">Secondary Certificate Year</label>
+            <input type="number" className="input" value={secondaryCertificateYear} onChange={e => setSecondaryCertificateYear(e.target.value)} required />
+            <FieldRules rules={yearRules(secondaryCertificateYear, 1995, 2030, true)} />
+          </div>
+          <div>
+            <label className="label">Seat Number</label>
+            <input className="input" value={seatNumber} onChange={e => setSeatNumber(e.target.value)} />
+            <FieldRules rules={optionalTextRules(seatNumber, 30)} />
+          </div>
+          <div>
+            <label className="label">Secondary Score</label>
+            <input type="number" step="0.5" className="input" value={secondaryScore} onChange={e => setSecondaryScore(e.target.value)} required />
+            <FieldRules rules={numberRangeRules(secondaryScore, 50, 410, { required: true })} />
+          </div>
+          <div>
+            <label className="label">Admission Year</label>
+            <input type="number" className="input" value={admissionYear} onChange={e => setAdmissionYear(e.target.value)} required />
+            <FieldRules rules={yearRules(admissionYear, 2000, 2032, true)} />
+          </div>
 
           <div>
             <label className="label">Curriculum Version {mode === 'transferred' ? '(Required)' : '(Optional)'}</label>
@@ -260,6 +345,9 @@ export const CreateStudentAccount: React.FC = () => {
               <option value="">Default Active</option>
               {curricula.map(cv => <option key={cv.id} value={String(cv.id)}>{cv.name} (v{cv.versionNumber})</option>)}
             </select>
+            {mode === 'transferred' && (
+              <FieldRules rules={selectRequiredRules(curriculumVersionId, 'Curriculum Version', 'الخطة الدراسية')} />
+            )}
           </div>
           <div>
             <label className="label">Academic Advisor (Optional)</label>
@@ -268,16 +356,32 @@ export const CreateStudentAccount: React.FC = () => {
               {doctors.map(d => <option key={d.id} value={String(d.id)}>{d.fullNameEn}</option>)}
             </select>
           </div>
-          <div><label className="label">Temporary Password (Optional)</label><input type="password" className="input" value={temporaryPassword} onChange={e => setTemporaryPassword(e.target.value)} /></div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <label className="label">Temporary Password (Optional)</label>
+            <input type="password" className="input" value={temporaryPassword} onChange={e => setTemporaryPassword(e.target.value)} />
+            <PasswordStrengthRules password={temporaryPassword} optional />
+          </div>
         </div>
 
         {mode === 'transferred' && (
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
             <h3 className="font-bold text-base">Transfer Details &amp; Equivalent Courses</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div><label className="label">Previous Institution</label><input className="input" value={previousInstitution} onChange={e => setPreviousInstitution(e.target.value)} required /></div>
-              <div><label className="label">Previous Faculty</label><input className="input" value={previousFacultyName} onChange={e => setPreviousFacultyName(e.target.value)} required /></div>
-              <div><label className="label">Transferred CGPA</label><input type="number" step="0.01" className="input" value={cgpa} onChange={e => setCgpa(e.target.value)} required /></div>
+              <div>
+                <label className="label">Previous Institution</label>
+                <input className="input" value={previousInstitution} onChange={e => setPreviousInstitution(e.target.value)} required />
+                <FieldRules rules={requiredTextRules(previousInstitution, 2, 150)} />
+              </div>
+              <div>
+                <label className="label">Previous Faculty</label>
+                <input className="input" value={previousFacultyName} onChange={e => setPreviousFacultyName(e.target.value)} required />
+                <FieldRules rules={requiredTextRules(previousFacultyName, 2, 150)} />
+              </div>
+              <div>
+                <label className="label">Transferred CGPA</label>
+                <input type="number" step="0.01" className="input" value={cgpa} onChange={e => setCgpa(e.target.value)} required />
+                <FieldRules rules={numberRangeRules(cgpa, 0, 4, { required: true })} />
+              </div>
             </div>
             <div>
               <label className="label">Completed Equivalent Courses ({completedCourseIds.length} selected)</label>

@@ -31,6 +31,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import { selectRequiredRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import { formatDateTimeLocalized, pickLocalized } from '../../i18n/localize';
@@ -823,6 +825,7 @@ export const AdminCourseOfferings: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <FieldRules rules={selectRequiredRules(formCourseId, 'Course', 'المقرر')} compact />
             </div>
             <div className="field">
               <label className="label">Semester *</label>
@@ -839,6 +842,7 @@ export const AdminCourseOfferings: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <FieldRules rules={selectRequiredRules(formSemesterId, 'Semester', 'الفصل الدراسي')} compact />
               {!loadingLookups && semesters.length === 0 && (
                 <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
                   No semesters found.{' '}
@@ -867,6 +871,7 @@ export const AdminCourseOfferings: React.FC = () => {
                 </option>
               ))}
             </select>
+            <FieldRules rules={selectRequiredRules(formDoctorId, 'Lead Doctor', 'أستاذ المادة')} compact />
           </div>
 
           <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700">
@@ -1085,6 +1090,7 @@ export const AdminCourseOfferings: React.FC = () => {
                 </option>
               ))}
             </select>
+            <FieldRules rules={selectRequiredRules(newDoctorId, 'Doctor', 'الدكتور')} compact />
           </div>
         </form>
       </Modal>

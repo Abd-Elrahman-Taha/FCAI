@@ -31,6 +31,13 @@ import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { ActiveSemesterCard } from '../../components/common/ActiveSemesterCard';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import {
+  dateRequiredRules,
+  endDateAfterStartRules,
+  requiredTextRules,
+  selectRequiredRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useAcademic } from '../../context/AcademicContext';
 
@@ -717,6 +724,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
                         </option>
                       ))}
                     </select>
+                    <FieldRules rules={selectRequiredRules(academicYearId, 'Academic Year', 'السنة الأكاديمية')} compact />
                     {selectedYearObj && (
                       <p className="text-xs muted mt-1.5">
                         Semester dates must fall inside <b>{selectedYearObj.startDate}</b> → <b>{selectedYearObj.endDate}</b>.
@@ -743,6 +751,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                <FieldRules rules={selectRequiredRules(semesterType, 'Semester Type', 'نوع الفصل الدراسي')} compact />
                 {formApiError?.getFieldErrors('semesterType').map((msg, i) => (
                   <p key={i} className="text-xs text-red-500 mt-1">{msg}</p>
                 ))}
@@ -759,6 +768,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
               placeholder="e.g. Fall 2026"
               required
             />
+            <FieldRules rules={requiredTextRules(name, 2, 100)} compact />
             {formApiError?.getFieldErrors('name').map((msg, i) => (
               <p key={i} className="text-xs text-red-500 mt-1">{msg}</p>
             ))}
@@ -774,6 +784,24 @@ export const AdminRegistrationPeriods: React.FC = () => {
                 onChange={e => setStartDate(e.target.value)}
                 required
               />
+              <FieldRules
+                rules={[
+                  ...dateRequiredRules(startDate),
+                  ...(selectedYearObj
+                    ? [
+                        {
+                          en: `Within academic year (${selectedYearObj.startDate} → ${selectedYearObj.endDate})`,
+                          ar: `ضمن نطاق السنة الأكاديمية (${selectedYearObj.startDate} → ${selectedYearObj.endDate})`,
+                          met:
+                            Boolean(startDate) &&
+                            startDate >= selectedYearObj.startDate &&
+                            startDate <= selectedYearObj.endDate,
+                        },
+                      ]
+                    : []),
+                ]}
+                compact
+              />
               {formApiError?.getFieldErrors('startDate').map((msg, i) => (
                 <p key={i} className="text-xs text-red-500 mt-1">{msg}</p>
               ))}
@@ -786,6 +814,21 @@ export const AdminRegistrationPeriods: React.FC = () => {
                 value={endDate}
                 onChange={e => setEndDate(e.target.value)}
                 required
+              />
+              <FieldRules
+                rules={[
+                  ...endDateAfterStartRules(startDate, endDate),
+                  ...(selectedYearObj
+                    ? [
+                        {
+                          en: `On or before ${selectedYearObj.endDate}`,
+                          ar: `في أو قبل ${selectedYearObj.endDate}`,
+                          met: Boolean(endDate) && endDate <= selectedYearObj.endDate,
+                        },
+                      ]
+                    : []),
+                ]}
+                compact
               />
               {formApiError?.getFieldErrors('endDate').map((msg, i) => (
                 <p key={i} className="text-xs text-red-500 mt-1">{msg}</p>
@@ -833,6 +876,7 @@ export const AdminRegistrationPeriods: React.FC = () => {
                 onChange={e => setWindowStart(e.target.value)}
                 required
               />
+              <FieldRules rules={dateRequiredRules(windowStart)} compact />
             </div>
           )}
           <div>
@@ -845,6 +889,14 @@ export const AdminRegistrationPeriods: React.FC = () => {
               value={windowEnd}
               onChange={e => setWindowEnd(e.target.value)}
               required
+            />
+            <FieldRules
+              rules={
+                windowModal?.key === 'drop'
+                  ? dateRequiredRules(windowEnd)
+                  : endDateAfterStartRules(windowStart, windowEnd)
+              }
+              compact
             />
           </div>
         </form>
@@ -887,6 +939,24 @@ export const AdminRegistrationPeriods: React.FC = () => {
               value={calcStudentIdsText}
               onChange={e => setCalcStudentIdsText(e.target.value)}
               placeholder="Leave blank to calculate for all students"
+            />
+            <FieldRules
+              rules={[
+                {
+                  en:
+                    calcStudentIdsText.trim().length === 0
+                      ? 'Optional — leave empty to process all students'
+                      : 'Comma-separated numeric IDs only (e.g. 12, 15, 22)',
+                  ar:
+                    calcStudentIdsText.trim().length === 0
+                      ? 'اختياري — اتركه فارغاً لحساب مستوى جميع الطلاب'
+                      : 'أرقام معرفات مفصولة بفاصلة فقط (مثال: 12, 15, 22)',
+                  met:
+                    calcStudentIdsText.trim().length === 0 ||
+                    /^\d+(\s*,\s*\d+)*$/.test(calcStudentIdsText.trim()),
+                },
+              ]}
+              compact
             />
           </div>
 

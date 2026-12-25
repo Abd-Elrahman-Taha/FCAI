@@ -24,6 +24,8 @@ import {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import { endTimeAfterStartRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateTimeLocalized } from '../../i18n/localize';
 
@@ -360,6 +362,23 @@ export const FacultyPreferences: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
+                  {prefs.canEdit && (
+                    <FieldRules
+                      rules={[
+                        {
+                          en: 'No duplicate days selected',
+                          ar: 'عدم تكرار نفس اليوم أكثر من مرة',
+                          met: new Set(rows.map(r => r.dayOfWeek)).size === rows.length,
+                        },
+                        {
+                          en: 'Every day has End Time after Start Time',
+                          ar: 'وقت النهاية بعد وقت البداية في كل يوم',
+                          met: rows.every(r => Boolean(r.startTime && r.endTime && r.endTime > r.startTime)),
+                        },
+                      ]}
+                      compact
+                    />
+                  )}
                   {rows.map((row, idx) => (
                     <div
                       key={`${row.dayOfWeek}-${idx}`}
@@ -406,6 +425,9 @@ export const FacultyPreferences: React.FC = () => {
                           onChange={e => handleUpdateRow(idx, { endTime: e.target.value })}
                           required
                         />
+                        {prefs.canEdit && (
+                          <FieldRules rules={endTimeAfterStartRules(row.startTime, row.endTime)} compact />
+                        )}
                       </div>
 
                       <div className="sm:col-span-2 flex justify-end">

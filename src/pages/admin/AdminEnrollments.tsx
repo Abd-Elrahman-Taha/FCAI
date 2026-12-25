@@ -24,6 +24,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import { selectRequiredRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import { formatDateTimeLocalized, pickLocalized } from '../../i18n/localize';
@@ -613,6 +615,7 @@ export const AdminEnrollments: React.FC = () => {
                 </option>
               ))}
             </select>
+            <FieldRules rules={selectRequiredRules(enrollStudentId, 'Student', 'الطالب')} compact />
           </div>
           <div className="field">
             <label className="label">Course Offering *</label>
@@ -629,6 +632,7 @@ export const AdminEnrollments: React.FC = () => {
                 </option>
               ))}
             </select>
+            <FieldRules rules={selectRequiredRules(enrollOfferingId, 'Course Offering', 'المقرر المطروح')} compact />
           </div>
         </form>
       </Modal>

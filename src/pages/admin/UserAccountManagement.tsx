@@ -17,6 +17,14 @@ import type { AdminDetailDto, AdminListItemDto, PaginationMetadata } from '../..
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import {
+  arabicNameRules,
+  emailRules,
+  englishNameRules,
+  phoneRules,
+  usernameRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 
@@ -346,15 +354,19 @@ export const UserAccountManagement: React.FC = () => {
             </div>
             {formError && <div className="alert alert-danger mb-3 text-sm">{formError}</div>}
             <form onSubmit={handleSave} className="space-y-3">
-              <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /></div>
-              <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /></div>
+              <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /><FieldRules rules={englishNameRules(fullNameEn, true)} /></div>
+              <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /><FieldRules rules={arabicNameRules(fullNameAr, false)} /></div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required /></div>
-                <div><label className="label">Username</label><input className="input" value={username} onChange={e => setUsername(e.target.value)} /></div>
+                <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required /><FieldRules rules={emailRules(email, true)} /></div>
+                <div><label className="label">Username</label><input className="input" value={username} onChange={e => setUsername(e.target.value)} /><FieldRules rules={usernameRules(username, false)} /></div>
               </div>
-              <div><label className="label">Phone Number</label><input className="input" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} /></div>
+              <div><label className="label">Phone Number</label><input className="input" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} /><FieldRules rules={phoneRules(phoneNumber, false)} /></div>
               {modalMode === 'create' && (
-                <div><label className="label">Initial Password</label><input type="password" className="input" value={password} onChange={e => setPassword(e.target.value)} required /></div>
+                <div>
+                  <label className="label">Initial Password</label>
+                  <input type="password" className="input" value={password} onChange={e => setPassword(e.target.value)} required />
+                  <PasswordStrengthRules password={password} />
+                </div>
               )}
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" className="btn btn-outline" onClick={() => setModalMode(null)} disabled={submitting}>Cancel</button>
@@ -378,6 +390,7 @@ export const UserAccountManagement: React.FC = () => {
               <div>
                 <label className="label">New Password</label>
                 <input type="password" className="input" value={newPassword} onChange={e => setNewPassword(e.target.value)} required />
+                <PasswordStrengthRules password={newPassword} />
               </div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setResetTarget(null)}>Cancel</button>

@@ -31,6 +31,13 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import {
+  arabicNameRules,
+  englishNameRules,
+  numberRangeRules,
+  optionalTextRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import { pickLocalized } from '../../i18n/localize';
@@ -880,6 +887,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 placeholder={activeTab === 'halls' ? 'e.g. Hall 1' : 'e.g. Lab 201'}
                 required
               />
+              <FieldRules rules={englishNameRules(form.name, true)} compact />
               {fieldErrors('name').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}
@@ -896,6 +904,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 placeholder={activeTab === 'halls' ? 'مثال: مدرج 1' : 'مثال: معمل 201'}
                 required
               />
+              <FieldRules rules={arabicNameRules(form.nameAr, true)} compact />
               {fieldErrors('nameAr').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}
@@ -912,6 +921,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 onChange={e => setForm(f => ({ ...f, floor: e.target.value }))}
                 placeholder="e.g. Ground Floor"
               />
+              <FieldRules rules={optionalTextRules(form.floor, 60)} compact />
               {fieldErrors('floor').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}
@@ -927,6 +937,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 onChange={e => setForm(f => ({ ...f, floorAr: e.target.value }))}
                 placeholder="مثال: الدور الأرضي"
               />
+              <FieldRules rules={optionalTextRules(form.floorAr, 60)} compact />
               {fieldErrors('floorAr').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}
@@ -944,6 +955,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                 onChange={e => setForm(f => ({ ...f, capacity: e.target.value }))}
                 required
               />
+              <FieldRules rules={numberRangeRules(form.capacity, 1, 2000, { integer: true })} compact />
               {fieldErrors('capacity').map((m, i) => (
                 <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
               ))}
@@ -961,6 +973,7 @@ export const AdminRooms: React.FC<{ initialTab?: RoomTab }> = ({ initialTab = 'h
                   onChange={e => setForm(f => ({ ...f, sectorsCount: e.target.value }))}
                   required
                 />
+                <FieldRules rules={numberRangeRules(form.sectorsCount, 1, 20, { integer: true })} compact />
                 {fieldErrors('sectorsCount').map((m, i) => (
                   <p key={i} className="text-xs text-red-600 mt-1">{m}</p>
                 ))}

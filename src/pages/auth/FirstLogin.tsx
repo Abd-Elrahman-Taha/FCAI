@@ -11,6 +11,8 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/api';
 import { Icon, FCAILogo } from '../../components/icons/Icon';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import { confirmPasswordRules, isPasswordStrong, nonEmptyPasswordRules } from '../../utils/validationRules';
 
 export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }) => {
   const { role, currentUser, completePasswordChange, logout, showToast } = useAuth();
@@ -22,15 +24,7 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
   const [apiError, setApiError] = useState<ApiError | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
 
-  const rules = [
-    { label: 'At least 8 characters', valid: newPassword.length >= 8 },
-    { label: 'One uppercase letter', valid: /[A-Z]/.test(newPassword) },
-    { label: 'One number', valid: /[0-9]/.test(newPassword) },
-    { label: 'One special character (!@#$%^&*)', valid: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword) },
-    { label: 'Passwords match', valid: newPassword !== '' && newPassword === confirmNewPassword }
-  ];
-
-  const allValid = rules.every(r => r.valid) && currentPassword.length > 0;
+  const allValid = isPasswordStrong(newPassword) && newPassword === confirmNewPassword && currentPassword.length > 0;
   const fieldErrors = (field: string): string[] => apiError?.getFieldErrors(field) ?? [];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -165,6 +159,7 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
                     autoComplete="current-password"
                     required
                   />
+                  <FieldRules rules={nonEmptyPasswordRules(currentPassword)} />
                   {fieldErrors('currentPassword').map((msg, i) => (
                     <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                   ))}
@@ -182,6 +177,7 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
                     autoComplete="new-password"
                     required
                   />
+                  <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} />
                   {fieldErrors('newPassword').map((msg, i) => (
                     <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                   ))}
@@ -199,21 +195,10 @@ export const FirstLogin: React.FC<{ onComplete?: () => void }> = ({ onComplete }
                     autoComplete="new-password"
                     required
                   />
+                  <FieldRules rules={confirmPasswordRules(newPassword, confirmNewPassword)} />
                   {fieldErrors('confirmNewPassword').map((msg, i) => (
                     <span key={i} className="text-xs text-red-600 dark:text-red-400">{msg}</span>
                   ))}
-                </div>
-
-                <div className="info-tile">
-                  <small className="fw-6" style={{ color: 'var(--text)' }}>Password Security Requirements:</small>
-                  <div className="pw-rules mt-2">
-                    {rules.map((rule, idx) => (
-                      <div key={idx} className={rule.valid ? 'ok' : ''}>
-                        <Icon name={rule.valid ? 'checkCircle' : 'alertCircle'} size="sm" />
-                        {rule.label}
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
                 <button

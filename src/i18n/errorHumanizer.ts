@@ -348,6 +348,20 @@ export function humanizeValidationMessage(
     return pick({ en: 'Please enter a valid email address.', ar: 'يرجى إدخال بريد إلكتروني صحيح.' }, lang);
   }
 
+  // Quadruple / multi-word name rule (e.g. "must contain at least 4 words" / "at least 4 parts (quadruple name)")
+  const wordsMatch = trimmed.match(/at\s*least\s*(\d+)\s*(words?|parts?)/i);
+  if (wordsMatch) {
+    const n = wordsMatch[1];
+    if (fieldLabel) {
+      return lang === 'ar'
+        ? `حقل "${fieldLabel}" يجب أن يكون رباعياً (${n} كلمات/مقاطع على الأقل).`
+        : `${fieldLabel} must contain at least ${n} parts (quadruple name).`;
+    }
+    return lang === 'ar'
+      ? `يجب أن يتكون الاسم من ${n} كلمات/مقاطع على الأقل (اسم رباعي).`
+      : `Must contain at least ${n} words/parts (quadruple name).`;
+  }
+
   // Min length
   const minLenMatch = trimmed.match(/(?:minimum\s*length|at\s*least)\s*(?:of\s*)?(\d+)/i);
   if (minLenMatch) {

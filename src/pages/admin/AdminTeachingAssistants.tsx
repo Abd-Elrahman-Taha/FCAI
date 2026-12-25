@@ -24,6 +24,17 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import {
+  arabicNameRules,
+  dateRequiredRules,
+  emailRules,
+  englishNameRules,
+  numberRangeRules,
+  optionalTextRules,
+  phoneRules,
+  selectRequiredRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 
@@ -406,23 +417,28 @@ export const AdminTeachingAssistants: React.FC = () => {
             {formError && <div className="alert alert-danger mb-3 text-sm">{formError}</div>}
             <form onSubmit={handleSave} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /></div>
-                <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /></div>
-                <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required /></div>
-                <div><label className="label">Phone</label><input className="input" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} /></div>
+                <div><label className="label">Full Name (EN)</label><input className="input" value={fullNameEn} onChange={e => setFullNameEn(e.target.value)} required /><FieldRules rules={englishNameRules(fullNameEn, true)} /></div>
+                <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={fullNameAr} onChange={e => setFullNameAr(e.target.value)} /><FieldRules rules={arabicNameRules(fullNameAr, false)} /></div>
+                <div><label className="label">Email</label><input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required /><FieldRules rules={emailRules(email, true)} /></div>
+                <div><label className="label">Phone</label><input className="input" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} /><FieldRules rules={phoneRules(phoneNumber, false)} /></div>
                 <div>
                   <label className="label">Department</label>
                   <select className="input" value={departmentId} onChange={e => setDepartmentId(e.target.value)} required>
                     <option value="">Select department...</option>
                     {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
                   </select>
+                  <FieldRules rules={selectRequiredRules(departmentId, 'Department', 'القسم')} />
                 </div>
-                <div><label className="label">Academic Degree</label><input className="input" value={academicDegree} onChange={e => setAcademicDegree(e.target.value)} /></div>
-                <div><label className="label">Hire Date</label><input type="date" className="input" value={hireDate} onChange={e => setHireDate(e.target.value)} required /></div>
-                <div><label className="label">Max Supervised Projects</label><input type="number" className="input" value={maxProjects} onChange={e => setMaxProjects(Number(e.target.value))} required /></div>
+                <div><label className="label">Academic Degree</label><input className="input" value={academicDegree} onChange={e => setAcademicDegree(e.target.value)} /><FieldRules rules={optionalTextRules(academicDegree, 80)} /></div>
+                <div><label className="label">Hire Date</label><input type="date" className="input" value={hireDate} onChange={e => setHireDate(e.target.value)} required /><FieldRules rules={dateRequiredRules(hireDate, { required: true })} /></div>
+                <div><label className="label">Max Supervised Projects</label><input type="number" className="input" value={maxProjects} onChange={e => setMaxProjects(Number(e.target.value))} required /><FieldRules rules={numberRangeRules(maxProjects, 0, 50, { required: true, integer: true })} /></div>
               </div>
               {modalMode === 'create' && (
-                <div><label className="label">Temporary Password (Optional)</label><input type="password" className="input" value={tempPassword} onChange={e => setTempPassword(e.target.value)} /></div>
+                <div>
+                  <label className="label">Temporary Password (Optional)</label>
+                  <input type="password" className="input" value={tempPassword} onChange={e => setTempPassword(e.target.value)} />
+                  <PasswordStrengthRules password={tempPassword} optional />
+                </div>
               )}
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" className="btn btn-outline" onClick={() => setModalMode(null)} disabled={submitting}>Cancel</button>
@@ -463,7 +479,11 @@ export const AdminTeachingAssistants: React.FC = () => {
               <button type="button" className="icon-btn" onClick={() => setResetTarget(null)}><Icon name="x" size="sm" /></button>
             </div>
             <form onSubmit={handleResetPassword} className="space-y-3">
-              <div><label className="label">New Temporary Password (Optional)</label><input type="password" className="input" value={resetTempPw} onChange={e => setResetTempPw(e.target.value)} /></div>
+              <div>
+                <label className="label">New Temporary Password (Optional)</label>
+                <input type="password" className="input" value={resetTempPw} onChange={e => setResetTempPw(e.target.value)} />
+                <PasswordStrengthRules password={resetTempPw} optional />
+              </div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setResetTarget(null)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Reset</button>

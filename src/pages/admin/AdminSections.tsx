@@ -32,6 +32,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import { numberRangeRules, requiredTextRules, selectRequiredRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import { formatDateTimeLocalized, pickLocalized } from '../../i18n/localize';
@@ -845,6 +847,7 @@ export const AdminSections: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                <FieldRules rules={selectRequiredRules(formOfferingId, 'Course Offering', 'المقرر المطروح')} compact />
                 {offeringsLookupError && (
                   <p className="text-xs text-red-600 dark:text-red-400 mt-1">{offeringsLookupError}</p>
                 )}
@@ -871,6 +874,7 @@ export const AdminSections: React.FC = () => {
                   onChange={e => setFormName(e.target.value)}
                   required
                 />
+                <FieldRules rules={requiredTextRules(formName, 2, 80)} compact />
               </div>
               <div className="field">
                 <label className="label">Max Capacity *</label>
@@ -882,6 +886,7 @@ export const AdminSections: React.FC = () => {
                   onChange={e => setFormMaxCapacity(e.target.value)}
                   required
                 />
+                <FieldRules rules={numberRangeRules(formMaxCapacity, 1, 500, { integer: true })} compact />
               </div>
             </div>
 
@@ -1307,6 +1312,7 @@ export const AdminSections: React.FC = () => {
                 </option>
               ))}
             </select>
+            <FieldRules rules={selectRequiredRules(swapOfferingId, 'Course Offering', 'المقرر المطروح')} compact />
           </div>
 
           {swapLoadingCandidates ? (
@@ -1330,6 +1336,7 @@ export const AdminSections: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                <FieldRules rules={selectRequiredRules(swapFirstEnrollmentId, 'First Student', 'الطالب الأول')} compact />
               </div>
               <div className="field">
                 <label className="label">Second Student *</label>
@@ -1346,6 +1353,17 @@ export const AdminSections: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                <FieldRules
+                  rules={[
+                    ...selectRequiredRules(swapSecondEnrollmentId, 'Second Student', 'الطالب الثاني'),
+                    {
+                      en: 'Different student from First Student',
+                      ar: 'يجب اختيار طالب مختلف عن الطالب الأول',
+                      met: Boolean(swapSecondEnrollmentId) && swapSecondEnrollmentId !== swapFirstEnrollmentId,
+                    },
+                  ]}
+                  compact
+                />
               </div>
             </>
           )}

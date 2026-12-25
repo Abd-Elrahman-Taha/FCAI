@@ -34,6 +34,17 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import {
+  arabicNameRules,
+  codeRules,
+  englishNameRules,
+  numberRangeRules,
+  optionalTextRules,
+  requiredTextRules,
+  selectRequiredRules,
+  yearRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 
@@ -1054,6 +1065,7 @@ export const AdminCourses: React.FC = () => {
                   <div>
                     <label className="label">Course Code</label>
                     <input className="input" value={cCode} onChange={e => setCCode(e.target.value)} placeholder="CS101" required />
+                    <FieldRules rules={codeRules(cCode, 2, 15)} compact />
                   </div>
                 )}
                 <div>
@@ -1064,18 +1076,22 @@ export const AdminCourses: React.FC = () => {
                       <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>
                     ))}
                   </select>
+                  <FieldRules rules={selectRequiredRules(cDeptId, 'Department', 'القسم')} compact />
                 </div>
                 <div>
                   <label className="label">English Name</label>
                   <input className="input" value={cName} onChange={e => setCName(e.target.value)} required />
+                  <FieldRules rules={englishNameRules(cName, true)} compact />
                 </div>
                 <div>
                   <label className="label">Arabic Name</label>
                   <input className="input" dir="rtl" value={cNameAr} onChange={e => setCNameAr(e.target.value)} />
+                  <FieldRules rules={arabicNameRules(cNameAr, false)} compact />
                 </div>
                 <div>
                   <label className="label">Credit Hours</label>
                   <input type="number" className="input" value={cCredits} onChange={e => setCCredits(Number(e.target.value))} required />
+                  <FieldRules rules={numberRangeRules(cCredits, 0, 12, { integer: true })} compact />
                 </div>
                 <div className="flex items-end pb-2">
                   <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -1087,6 +1103,7 @@ export const AdminCourses: React.FC = () => {
               <div>
                 <label className="label">Description</label>
                 <textarea className="input" rows={2} value={cDesc} onChange={e => setCDesc(e.target.value)} />
+                <FieldRules rules={optionalTextRules(cDesc, 1000)} compact />
               </div>
 
               <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
@@ -1109,14 +1126,17 @@ export const AdminCourses: React.FC = () => {
                         <option key={g.id} value={String(g.id)}>{g.code} · {g.name}</option>
                       ))}
                     </select>
+                    <FieldRules rules={selectRequiredRules(cGroupId, 'Requirement Group', 'مجموعة المتطلبات')} compact />
                   </div>
                   <div>
                     <label className="label text-xs">Level</label>
                     <input type="number" className="input" value={cLevel} onChange={e => setCLevel(e.target.value)} />
+                    <FieldRules rules={numberRangeRules(cLevel, 1, 10, { required: false, integer: true })} compact />
                   </div>
                   <div>
                     <label className="label text-xs">Suggested Semester</label>
                     <input type="number" className="input" value={cSem} onChange={e => setCSem(e.target.value)} />
+                    <FieldRules rules={numberRangeRules(cSem, 1, 3, { required: false, integer: true })} compact />
                   </div>
                 </div>
                 <label className="flex items-center gap-2 text-xs">
@@ -1238,6 +1258,7 @@ export const AdminCourses: React.FC = () => {
               <div>
                 <label className="label">Name</label>
                 <input className="input" value={cvName} onChange={e => setCvName(e.target.value)} required />
+                <FieldRules rules={requiredTextRules(cvName, 2, 120)} compact />
               </div>
               <div>
                 <label className="label">Academic Policy Version</label>
@@ -1247,20 +1268,38 @@ export const AdminCourses: React.FC = () => {
                     <option key={p.id} value={String(p.id)}>{p.name} (v{p.versionNumber})</option>
                   ))}
                 </select>
+                <FieldRules rules={selectRequiredRules(cvPolicyId, 'Policy Version', 'إصدار اللائحة')} compact />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label">Cohort From</label>
                   <input type="number" className="input" value={cvFrom} onChange={e => setCvFrom(e.target.value)} required />
+                  <FieldRules rules={yearRules(cvFrom, 2000, 2050, true)} compact />
                 </div>
                 <div>
                   <label className="label">Cohort To (Optional)</label>
                   <input type="number" className="input" value={cvTo} onChange={e => setCvTo(e.target.value)} />
+                  <FieldRules
+                    rules={[
+                      ...yearRules(cvTo, 2000, 2060, false),
+                      ...(cvTo
+                        ? [
+                            {
+                              en: 'Must be ≥ Cohort From',
+                              ar: 'يجب أن يكون أكبر من أو يساوي دفعة البداية',
+                              met: Number(cvTo) >= Number(cvFrom || 0),
+                            },
+                          ]
+                        : []),
+                    ]}
+                    compact
+                  />
                 </div>
               </div>
               <div>
                 <label className="label">Decision Reference</label>
                 <input className="input" value={cvRef} onChange={e => setCvRef(e.target.value)} />
+                <FieldRules rules={optionalTextRules(cvRef, 120)} compact />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" className="btn btn-outline" onClick={() => setCurrModal(null)}>Cancel</button>
@@ -1336,6 +1375,7 @@ export const AdminCourses: React.FC = () => {
                 <div>
                   <label className="label">Code</label>
                   <input className="input" value={gCode} onChange={e => setGCode(e.target.value)} placeholder="UNI_REQ" required />
+                  <FieldRules rules={codeRules(gCode, 2, 20)} compact />
                 </div>
                 <div>
                   <label className="label">Group Type</label>
@@ -1348,10 +1388,12 @@ export const AdminCourses: React.FC = () => {
               <div>
                 <label className="label">English Name</label>
                 <input className="input" value={gName} onChange={e => setGName(e.target.value)} required />
+                <FieldRules rules={englishNameRules(gName, true)} compact />
               </div>
               <div>
                 <label className="label">Arabic Name</label>
                 <input className="input" dir="rtl" value={gNameAr} onChange={e => setGNameAr(e.target.value)} />
+                <FieldRules rules={arabicNameRules(gNameAr, false)} compact />
               </div>
               {groupModal === 'edit' && (
                 <label className="flex items-center gap-2 text-sm">

@@ -29,6 +29,17 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import {
+  emailRules,
+  numberRangeRules,
+  optionalTextRules,
+  phoneRules,
+  quadrupleArabicNameRules,
+  quadrupleEnglishNameRules,
+  selectRequiredRules,
+  yearRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 
@@ -509,10 +520,10 @@ export const AdminStudents: React.FC = () => {
             </div>
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label className="label">Full Name (EN)</label><input className="input" value={eNameEn} onChange={e => setENameEn(e.target.value)} required /></div>
-                <div><label className="label">Full Name (AR)</label><input className="input" dir="rtl" value={eNameAr} onChange={e => setENameAr(e.target.value)} /></div>
-                <div><label className="label">Email</label><input type="email" className="input" value={eEmail} onChange={e => setEEmail(e.target.value)} /></div>
-                <div><label className="label">Phone</label><input className="input" value={ePhone} onChange={e => setEPhone(e.target.value)} /></div>
+                <div><label className="label">Full Name (EN) — Quadruple *</label><input className="input" value={eNameEn} onChange={e => setENameEn(e.target.value)} required /><FieldRules rules={quadrupleEnglishNameRules(eNameEn)} /></div>
+                <div><label className="label">Full Name (AR) — رباعي *</label><input className="input" dir="rtl" value={eNameAr} onChange={e => setENameAr(e.target.value)} required /><FieldRules rules={quadrupleArabicNameRules(eNameAr)} /></div>
+                <div><label className="label">Email</label><input type="email" className="input" value={eEmail} onChange={e => setEEmail(e.target.value)} /><FieldRules rules={emailRules(eEmail, false)} /></div>
+                <div><label className="label">Phone *</label><input className="input" value={ePhone} onChange={e => setEPhone(e.target.value)} required /><FieldRules rules={phoneRules(ePhone, true)} /></div>
                 <div>
                   <label className="label">Academic Status</label>
                   <select className="input" value={eStatus} onChange={e => setEStatus(e.target.value as AcademicStatus)}>
@@ -535,10 +546,11 @@ export const AdminStudents: React.FC = () => {
                   <select className="input" value={eCurrId} onChange={e => setECurrId(e.target.value)}>
                     {curricula.map(cv => <option key={cv.id} value={String(cv.id)}>{cv.name}</option>)}
                   </select>
+                  <FieldRules rules={selectRequiredRules(eCurrId, 'Curriculum Version', 'الخطة الدراسية')} />
                 </div>
-                <div><label className="label">Secondary Score</label><input type="number" step="0.5" className="input" value={eScore} onChange={e => setEScore(Number(e.target.value))} /></div>
-                <div><label className="label">Admission Year</label><input type="number" className="input" value={eAdmissionYear} onChange={e => setEAdmissionYear(Number(e.target.value))} /></div>
-                <div><label className="label">Certificate Year</label><input type="number" className="input" value={eCertYear} onChange={e => setECertYear(Number(e.target.value))} /></div>
+                <div><label className="label">Secondary Score</label><input type="number" step="0.5" className="input" value={eScore} onChange={e => setEScore(Number(e.target.value))} /><FieldRules rules={numberRangeRules(eScore, 50, 410, { required: true })} /></div>
+                <div><label className="label">Admission Year</label><input type="number" className="input" value={eAdmissionYear} onChange={e => setEAdmissionYear(Number(e.target.value))} /><FieldRules rules={yearRules(eAdmissionYear, 2000, 2032, true)} /></div>
+                <div><label className="label">Certificate Year</label><input type="number" className="input" value={eCertYear} onChange={e => setECertYear(Number(e.target.value))} /><FieldRules rules={yearRules(eCertYear, 1995, 2030, true)} /></div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" className="btn btn-outline" onClick={() => setEditStudent(null)}>Cancel</button>
@@ -566,12 +578,32 @@ export const AdminStudents: React.FC = () => {
                 <select className="input" value={ovSemesterId} onChange={e => setOvSemesterId(e.target.value)} required>
                   {semesters.map(sem => <option key={sem.id} value={String(sem.id)}>{sem.name} {sem.isActive ? '(Active)' : ''}</option>)}
                 </select>
+                <FieldRules rules={selectRequiredRules(ovSemesterId, 'Semester', 'الفصل الدراسي')} />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="label">Min Credits (Optional)</label><input type="number" className="input" value={ovMinCredits} onChange={e => setOvMinCredits(e.target.value)} /></div>
-                <div><label className="label">Max Credits</label><input type="number" className="input" value={ovMaxCredits} onChange={e => setOvMaxCredits(e.target.value)} required /></div>
+                <div>
+                  <label className="label">Min Credits (Optional)</label>
+                  <input type="number" className="input" value={ovMinCredits} onChange={e => setOvMinCredits(e.target.value)} />
+                  <FieldRules rules={numberRangeRules(ovMinCredits, 0, 30, { required: false })} />
+                </div>
+                <div>
+                  <label className="label">Max Credits</label>
+                  <input type="number" className="input" value={ovMaxCredits} onChange={e => setOvMaxCredits(e.target.value)} required />
+                  <FieldRules rules={[
+                    ...numberRangeRules(ovMaxCredits, 1, 36, { required: true }),
+                    ...(ovMinCredits !== '' ? [{
+                      en: 'Max ≥ Min credits',
+                      ar: 'الحد الأقصى ≥ الحد الأدنى',
+                      met: Number(ovMaxCredits) >= Number(ovMinCredits),
+                    }] : []),
+                  ]} />
+                </div>
               </div>
-              <div><label className="label">Reason</label><input className="input" value={ovReason} onChange={e => setOvReason(e.target.value)} placeholder="Graduating senior approval..." /></div>
+              <div>
+                <label className="label">Reason</label>
+                <input className="input" value={ovReason} onChange={e => setOvReason(e.target.value)} placeholder="Graduating senior approval..." />
+                <FieldRules rules={optionalTextRules(ovReason, 300)} />
+              </div>
               <div className="flex items-center justify-between pt-2">
                 <button type="button" className="btn btn-danger btn-xs" onClick={() => void handleRemoveOverride()}>Remove Override</button>
                 <div className="flex gap-2">
@@ -669,7 +701,11 @@ export const AdminStudents: React.FC = () => {
               <button type="button" className="icon-btn" onClick={() => setResetTarget(null)}><Icon name="x" size="sm" /></button>
             </div>
             <form onSubmit={handleResetPassword} className="space-y-3">
-              <div><label className="label">New Temporary Password (Optional)</label><input type="password" className="input" value={resetTempPw} onChange={e => setResetTempPw(e.target.value)} /></div>
+              <div>
+                <label className="label">New Temporary Password (Optional)</label>
+                <input type="password" className="input" value={resetTempPw} onChange={e => setResetTempPw(e.target.value)} />
+                <PasswordStrengthRules password={resetTempPw} optional />
+              </div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setResetTarget(null)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Reset</button>
@@ -695,8 +731,16 @@ export const AdminStudents: React.FC = () => {
                   {departments.map(d => <option key={d.id} value={String(d.id)}>{d.code} · {d.nameEn}</option>)}
                 </select>
               </div>
-              <div><label className="label">Admission Year (Optional)</label><input type="number" className="input" value={bulkAdmYear} onChange={e => setBulkAdmYear(e.target.value)} placeholder="e.g. 2025" /></div>
-              <div><label className="label">New Temporary Password (Optional)</label><input type="password" className="input" value={bulkTempPw} onChange={e => setBulkTempPw(e.target.value)} /></div>
+              <div>
+                <label className="label">Admission Year (Optional)</label>
+                <input type="number" className="input" value={bulkAdmYear} onChange={e => setBulkAdmYear(e.target.value)} placeholder="e.g. 2025" />
+                <FieldRules rules={yearRules(bulkAdmYear, 2000, 2032, false)} />
+              </div>
+              <div>
+                <label className="label">New Temporary Password (Optional)</label>
+                <input type="password" className="input" value={bulkTempPw} onChange={e => setBulkTempPw(e.target.value)} />
+                <PasswordStrengthRules password={bulkTempPw} optional />
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" className="btn btn-outline" onClick={() => setShowBulkReset(false)}>Cancel</button>
                 <button type="submit" className="btn btn-danger">Execute Bulk Reset</button>

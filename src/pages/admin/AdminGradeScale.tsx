@@ -20,6 +20,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import { dateRequiredRules, requiredTextRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
 const emptyRow = (sortOrder: number): GradeScaleRowDto => ({
@@ -322,6 +324,47 @@ export const AdminGradeScale: React.FC = () => {
                   </div>
                 )}
 
+                {selectedVersion.isEditable && (
+                  <FieldRules
+                    rules={[
+                      {
+                        en: 'At least 1 grade scale row',
+                        ar: 'صف واحد على الأقل في سلم التقديرات',
+                        met: rows.length > 0,
+                      },
+                      {
+                        en: 'Every row has a grade symbol (e.g. A+, B, F)',
+                        ar: 'كل صف يحتوي على رمز تقدير (مثل A+ أو B أو F)',
+                        met: rows.length > 0 && rows.every(r => Boolean(r.symbol && r.symbol.trim().length > 0)),
+                      },
+                      {
+                        en: 'Valid percentage range (0 ≤ Min % ≤ Max % ≤ 100)',
+                        ar: 'نطاق درجات صحيح (0 ≤ الحد الأدنى ≤ الحد الأقصى ≤ 100)',
+                        met:
+                          rows.length > 0 &&
+                          rows.every(
+                            r =>
+                              (r.minPercentage === null || (r.minPercentage >= 0 && r.minPercentage <= 100)) &&
+                              (r.maxPercentage === null || (r.maxPercentage >= 0 && r.maxPercentage <= 100)) &&
+                              (r.minPercentage === null ||
+                                r.maxPercentage === null ||
+                                r.minPercentage <= r.maxPercentage)
+                          ),
+                      },
+                      {
+                        en: 'Grade points between 0.00 and 4.00',
+                        ar: 'نقاط التقدير بين 0.00 و 4.00',
+                        met:
+                          rows.length > 0 &&
+                          rows.every(
+                            r => r.gradePoints === null || (r.gradePoints >= 0 && r.gradePoints <= 4)
+                          ),
+                      },
+                    ]}
+                    compact
+                  />
+                )}
+
                 <div className="overflow-x-auto">
                   <table className="table w-full text-xs">
                     <thead>
@@ -476,6 +519,7 @@ export const AdminGradeScale: React.FC = () => {
               placeholder="e.g. Bylaw 2026 Grade Scale"
               required
             />
+            <FieldRules rules={requiredTextRules(newName, 2, 100)} compact />
           </div>
           <div>
             <label className="label">Effective From</label>
@@ -486,6 +530,7 @@ export const AdminGradeScale: React.FC = () => {
               onChange={e => setEffectiveFrom(e.target.value)}
               required
             />
+            <FieldRules rules={dateRequiredRules(effectiveFrom)} compact />
           </div>
           <div>
             <label className="label">Clone From Base Version (Optional)</label>

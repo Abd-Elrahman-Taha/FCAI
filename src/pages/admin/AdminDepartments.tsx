@@ -24,6 +24,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import { arabicNameRules, codeRules, englishNameRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 
@@ -466,6 +468,7 @@ export const AdminDepartments: React.FC = () => {
             <div>
               <label className="label">Code</label>
               <input className="input" value={code} onChange={e => setCode(e.target.value)} placeholder="CS" required />
+              <FieldRules rules={codeRules(code, 2, 10)} compact />
             </div>
             <div>
               <label className="label">Type</label>
@@ -478,10 +481,12 @@ export const AdminDepartments: React.FC = () => {
           <div>
             <label className="label">English Name</label>
             <input className="input" value={nameEn} onChange={e => setNameEn(e.target.value)} placeholder="Computer Science" required />
+            <FieldRules rules={englishNameRules(nameEn, true)} compact />
           </div>
           <div>
             <label className="label">Arabic Name</label>
             <input className="input" dir="rtl" value={nameAr} onChange={e => setNameAr(e.target.value)} placeholder="علوم الحاسب" required />
+            <FieldRules rules={arabicNameRules(nameAr, true)} compact />
           </div>
           {modalMode === 'create' && (
             <div>

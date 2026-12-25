@@ -32,6 +32,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import { endTimeAfterStartRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useAcademic } from '../../context/AcademicContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -834,6 +836,21 @@ export const AdminPreferences: React.FC = () => {
               </p>
             ) : (
               <div className="space-y-2.5">
+                <FieldRules
+                  rules={[
+                    {
+                      en: 'No duplicate days selected',
+                      ar: 'عدم تكرار نفس اليوم أكثر من مرة',
+                      met: new Set(editRows.map(r => r.dayOfWeek)).size === editRows.length,
+                    },
+                    {
+                      en: 'Every day has End Time after Start Time',
+                      ar: 'وقت النهاية بعد وقت البداية في كل يوم',
+                      met: editRows.every(r => Boolean(r.startTime && r.endTime && r.endTime > r.startTime)),
+                    },
+                  ]}
+                  compact
+                />
                 {editRows.map((row, idx) => (
                   <div
                     key={`${row.dayOfWeek}-${idx}`}
@@ -890,6 +907,7 @@ export const AdminPreferences: React.FC = () => {
                         }
                         required
                       />
+                      <FieldRules rules={endTimeAfterStartRules(row.startTime, row.endTime)} compact />
                     </div>
                     <div className="sm:col-span-2 flex justify-end">
                       <button

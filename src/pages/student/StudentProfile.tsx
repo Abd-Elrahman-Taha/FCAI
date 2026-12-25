@@ -12,6 +12,8 @@ import type { StudentProfileResponseDto } from '../../types/api';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import { emailRules, optionalTextRules, phoneRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
 export const StudentProfile: React.FC = () => {
@@ -137,18 +139,22 @@ export const StudentProfile: React.FC = () => {
                 <div>
                   <label className="label">Email Address</label>
                   <input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} />
+                  <FieldRules rules={emailRules(email, false)} />
                 </div>
                 <div>
                   <label className="label">Phone Number</label>
                   <input className="input" value={phone} onChange={e => setPhone(e.target.value)} />
+                  <FieldRules rules={phoneRules(phone, false)} />
                 </div>
                 <div>
                   <label className="label">Governorate</label>
                   <input className="input" value={governorate} onChange={e => setGovernorate(e.target.value)} />
+                  <FieldRules rules={optionalTextRules(governorate, 80)} />
                 </div>
                 <div>
                   <label className="label">Address</label>
                   <input className="input" value={address} onChange={e => setAddress(e.target.value)} />
+                  <FieldRules rules={optionalTextRules(address, 250)} />
                 </div>
               </div>
               <div className="flex justify-end">

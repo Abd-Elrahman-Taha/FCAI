@@ -33,6 +33,13 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
+import { FieldRules } from '../../components/common/FieldRules';
+import {
+  dateRequiredRules,
+  optionalTextRules,
+  requiredTextRules,
+  yearRules,
+} from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
 export type RegulationsTab = 'policies' | 'credit-load' | 'tracks';
@@ -721,6 +728,7 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                   onChange={e => setPublishEffectiveFrom(e.target.value)}
                   required
                 />
+                <FieldRules rules={dateRequiredRules(publishEffectiveFrom)} compact />
               </div>
               <button
                 type="button"
@@ -775,6 +783,41 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                   Policy Version #{creditLoadData.policyVersionId} · Active Effective From: <b>{creditLoadData.effectiveFrom}</b> · {ruleItems.length} rule(s)
                 </div>
               )}
+              <div className="px-4 pt-3">
+                <FieldRules
+                  rules={[
+                    {
+                      en: 'At least 1 credit load rule',
+                      ar: 'قاعدة عبء دراسي واحدة على الأقل',
+                      met: ruleItems.length > 0,
+                    },
+                    {
+                      en: 'Every rule has Max Credits > 0 (and ≥ Min Credits)',
+                      ar: 'الحد الأقصى للساعات > 0 وأكبر من أو يساوي الحد الأدنى',
+                      met:
+                        ruleItems.length > 0 &&
+                        ruleItems.every(
+                          r =>
+                            Number(r.maxCredits) > 0 &&
+                            (r.minCredits === null || r.minCredits === undefined || Number(r.maxCredits) >= Number(r.minCredits))
+                        ),
+                    },
+                    {
+                      en: 'CgpaBand rows have valid CGPA bounds (0.00–4.01)',
+                      ar: 'شرائح المعدل التراكمي ضمن النطاق الصحيح (0.00–4.01)',
+                      met: ruleItems
+                        .filter(r => r.ruleType === 'CgpaBand')
+                        .every(
+                          r =>
+                            (r.minCgpa == null || (r.minCgpa >= 0 && r.minCgpa <= 4)) &&
+                            (r.maxCgpaExclusive == null || (r.maxCgpaExclusive > 0 && r.maxCgpaExclusive <= 4.01)) &&
+                            (r.minCgpa == null || r.maxCgpaExclusive == null || r.maxCgpaExclusive > r.minCgpa)
+                        ),
+                    },
+                  ]}
+                  compact
+                />
+              </div>
               {ruleItems.length === 0 ? (
                 <div className="p-8 text-center text-sm muted">
                   No rules in the editor. Click <b>+ Add Rule</b> above to configure credit limits, then click <b>Publish New Rule Set</b>.
@@ -1019,18 +1062,36 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
             <div>
               <label className="label">Policy Name</label>
               <input className="input" value={pName} onChange={e => setPName(e.target.value)} required />
+              <FieldRules rules={requiredTextRules(pName, 2, 120)} compact />
             </div>
             <div>
               <label className="label">Decision Reference</label>
               <input className="input" value={pDecisionRef} onChange={e => setPDecisionRef(e.target.value)} placeholder="Ministerial Decree #..." />
+              <FieldRules rules={optionalTextRules(pDecisionRef, 120)} compact />
             </div>
             <div>
               <label className="label">Effective Cohort From</label>
               <input type="number" className="input" value={pCohortFrom} onChange={e => setPCohortFrom(e.target.value)} required />
+              <FieldRules rules={yearRules(pCohortFrom, 2000, 2050, true)} compact />
             </div>
             <div>
               <label className="label">Effective Cohort To (optional)</label>
               <input type="number" className="input" value={pCohortTo} onChange={e => setPCohortTo(e.target.value)} />
+              <FieldRules
+                rules={[
+                  ...yearRules(pCohortTo, 2000, 2060, false),
+                  ...(pCohortTo
+                    ? [
+                        {
+                          en: 'Must be ≥ Effective Cohort From',
+                          ar: 'يجب أن يكون أكبر من أو يساوي دفعة البداية',
+                          met: Number(pCohortTo) >= Number(pCohortFrom || 0),
+                        },
+                      ]
+                    : []),
+                ]}
+                compact
+              />
             </div>
           </div>
 
@@ -1046,6 +1107,33 @@ export const AdminRegulations: React.FC<{ initialTab?: RegulationsTab }> = ({ in
                   Copy Parameters From &ldquo;{selectedPolicy.name}&rdquo;
                 </button>
               )}
+            </div>
+            <div className="mb-3">
+              <FieldRules
+                rules={[
+                  {
+                    en: 'Total Required Credits > 0',
+                    ar: 'إجمالي ساعات التخرج أكبر من 0',
+                    met: pParams.totalRequiredCredits > 0,
+                  },
+                  {
+                    en: 'Min Graduation CGPA (0.01 – 4.00)',
+                    ar: 'أدنى معدل للتخرج بين 0.01 و 4.00',
+                    met: pParams.minGraduationCGPA > 0 && pParams.minGraduationCGPA <= 4,
+                  },
+                  {
+                    en: 'Course Pass % (1 – 100)',
+                    ar: 'نسبة النجاح في المقرر بين 1% و 100%',
+                    met: pParams.coursePassPercentage > 0 && pParams.coursePassPercentage <= 100,
+                  },
+                  {
+                    en: 'Final Exam Weight % (1 – 100)',
+                    ar: 'وزن الامتحان النهائي بين 1% و 100%',
+                    met: pParams.finalExamWeight > 0 && pParams.finalExamWeight <= 100,
+                  },
+                ]}
+                compact
+              />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {PARAM_FIELDS.map(f => (

@@ -12,6 +12,8 @@ import React, { useEffect, useState } from 'react';
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules, PasswordStrengthRules } from '../../components/common/FieldRules';
+import { confirmPasswordRules, nonEmptyPasswordRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/api';
 
@@ -230,6 +232,7 @@ export const AccountSecurity: React.FC = () => {
                 autoComplete="current-password"
                 required
               />
+              <FieldRules rules={nonEmptyPasswordRules(currentPassword)} />
               {fieldErrors('currentPassword').map((msg, i) => (
                 <div key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</div>
               ))}
@@ -247,6 +250,7 @@ export const AccountSecurity: React.FC = () => {
                 autoComplete="new-password"
                 required
               />
+              <PasswordStrengthRules password={newPassword} confirmPassword={confirmNewPassword} />
               {fieldErrors('newPassword').map((msg, i) => (
                 <div key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</div>
               ))}
@@ -263,6 +267,7 @@ export const AccountSecurity: React.FC = () => {
                 autoComplete="new-password"
                 required
               />
+              <FieldRules rules={confirmPasswordRules(newPassword, confirmNewPassword)} />
               {fieldErrors('confirmNewPassword').map((msg, i) => (
                 <div key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</div>
               ))}

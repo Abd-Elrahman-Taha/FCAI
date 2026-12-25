@@ -139,9 +139,105 @@ function extractErrorMessage(payload: unknown, status: number): string {
     if (typeof payload.detail === 'string' && payload.detail.trim()) {
       return payload.detail.trim();
     }
+    if (typeof payload.error === 'string' && payload.error.trim()) {
+      return payload.error.trim();
+    }
+  }
+  if (typeof payload === 'string' && payload.trim()) {
+    return payload.trim();
   }
 
   return humanizeErrorMessage(undefined, status, false);
+}
+
+const SENSITIVE_KEY_PATTERN = /password|token|secret|authorization/i;
+
+function redactSensitive(value: unknown, depth = 0): unknown {
+  if (depth > 5 || value === null || value === undefined) return value;
+  if (Array.isArray(value)) return value.map(item => redactSensitive(item, depth + 1));
+  if (isRecord(value)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = SENSITIVE_KEY_PATTERN.test(k) ? '[REDACTED]' : redactSensitive(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
+
+function sanitizeBodyForLog(body: BodyInit | null | undefined): unknown {
+  if (body === undefined || body === null) return undefined;
+  if (typeof body === 'string') {
+    try {
+      return redactSensitive(JSON.parse(body));
+    } catch {
+      return body.length > 500 ? `${body.slice(0, 500)}…` : body;
+    }
+  }
+  if (typeof FormData !== 'undefined' && body instanceof FormData) {
+    const out: Record<string, unknown> = {};
+    body.forEach((val, key) => {
+      if (SENSITIVE_KEY_PATTERN.test(key)) {
+        out[key] = '[REDACTED]';
+      } else if (typeof Blob !== 'undefined' && val instanceof Blob) {
+        out[key] = `[File ${(val as File).name || ''} (${val.size} bytes)]`;
+      } else {
+        out[key] = val;
+      }
+    });
+    return out;
+  }
+  return '[Binary / Stream Body]';
+}
+
+function buildRealErrorSummary(error: ApiError, rawResponse: unknown): string {
+  const parts: string[] = [];
+  if (error.errorCode) parts.push(`[${error.errorCode}]`);
+  if (error.rawMessage) parts.push(error.rawMessage);
+
+  if (error.errors) {
+    const fieldLines = Object.entries(error.errors).map(
+      ([field, msgs]) => `${field}: ${msgs.join('; ')}`
+    );
+    if (fieldLines.length > 0) {
+      parts.push(fieldLines.join(' | '));
+    }
+  } else if (isRecord(rawResponse)) {
+    const detail =
+      typeof rawResponse.detail === 'string' && rawResponse.detail.trim() && rawResponse.detail.trim() !== error.rawMessage
+        ? rawResponse.detail.trim()
+        : null;
+    if (detail) parts.push(detail);
+  }
+
+  return parts.join(' | ') || 'Unknown backend error';
+}
+
+function logRealApiError(params: {
+  method: string;
+  url: string;
+  error: ApiError;
+  rawResponse: unknown;
+  requestBody?: BodyInit | null;
+  originalError?: unknown;
+}): void {
+  const { method, url, error, rawResponse, requestBody, originalError } = params;
+  const statusLabel = error.status > 0 ? `HTTP ${error.status}` : 'NETWORK ERROR';
+  const summary = buildRealErrorSummary(error, rawResponse);
+  const sanitizedPayload = sanitizeBodyForLog(requestBody);
+
+  console.error(`[API REAL ERROR] ${method} ${url} -> ${statusLabel} | ${summary}`, {
+    method,
+    url,
+    status: error.status,
+    errorCode: error.errorCode,
+    realMessage: error.rawMessage,
+    rawValidationErrors: error.errors,
+    rawResponse,
+    ...(sanitizedPayload !== undefined ? { requestPayload: sanitizedPayload } : {}),
+    uiMessage: error.message,
+    ...(originalError !== undefined ? { originalError } : {}),
+  });
 }
 
 function isApiEnvelope<T>(payload: unknown): payload is ApiResponse<T> {
@@ -243,11 +339,26 @@ export class ApiClient {
         clearTimeout(timeoutId);
 
         if (!response.ok) {
+          const refreshErrPayload: unknown = await response.json().catch(async () => response.text().catch(() => null));
+          const refreshErr = new ApiError(
+            extractErrorMessage(refreshErrPayload, response.status),
+            response.status,
+            extractValidationErrors(refreshErrPayload),
+            refreshErrPayload,
+            false
+          );
+          logRealApiError({
+            method: 'POST',
+            url,
+            error: refreshErr,
+            rawResponse: refreshErrPayload,
+          });
           return false;
         }
 
         const parsed: unknown = await response.json().catch(() => null);
         if (!isApiEnvelope<RefreshTokenResponse>(parsed) || !parsed.success || !parsed.data) {
+          console.error(`[API REAL ERROR] POST ${url} -> Invalid refresh envelope`, { rawResponse: parsed });
           return false;
         }
 
@@ -259,8 +370,9 @@ export class ApiClient {
         // Rotate BOTH tokens atomically in memory
         authSession.updateTokens({ token, refreshToken, expiresAt });
         return true;
-      } catch {
+      } catch (refreshErr: unknown) {
         clearTimeout(timeoutId);
+        console.error('[API REAL ERROR] POST /auth/refresh failed:', refreshErr);
         return false;
       } finally {
         this.refreshPromise = null;
@@ -384,7 +496,9 @@ export class ApiClient {
 
         const message = extractErrorMessage(parsed, 401);
         const validationErrors = extractValidationErrors(parsed);
-        throw new ApiError(message, 401, validationErrors, parsed, false);
+        const apiErr = new ApiError(message, 401, validationErrors, parsed, false);
+        logRealApiError({ method, url, error: apiErr, rawResponse: parsed, requestBody: fetchOptions.body });
+        throw apiErr;
       }
 
       // Centralized 403 Forbidden handling (do NOT clear session or redirect to login)
@@ -396,14 +510,18 @@ export class ApiClient {
             new CustomEvent('fcai:forbidden', { detail: { message } })
           );
         }
-        throw new ApiError(message, 403, validationErrors, parsed, false);
+        const apiErr = new ApiError(message, 403, validationErrors, parsed, false);
+        logRealApiError({ method, url, error: apiErr, rawResponse: parsed, requestBody: fetchOptions.body });
+        throw apiErr;
       }
 
       // Other non-2xx HTTP statuses (400, 404, 409, 422, 500, etc.)
       if (!response.ok) {
         const message = extractErrorMessage(parsed, response.status);
         const validationErrors = extractValidationErrors(parsed);
-        throw new ApiError(message, response.status, validationErrors, parsed, false);
+        const apiErr = new ApiError(message, response.status, validationErrors, parsed, false);
+        logRealApiError({ method, url, error: apiErr, rawResponse: parsed, requestBody: fetchOptions.body });
+        throw apiErr;
       }
 
       // Validate backend standard ApiResponse<T> envelope
@@ -411,7 +529,9 @@ export class ApiClient {
         if (!parsed.success) {
           const message = extractErrorMessage(parsed, response.status);
           const validationErrors = extractValidationErrors(parsed);
-          throw new ApiError(message, response.status, validationErrors, parsed, false);
+          const apiErr = new ApiError(message, response.status, validationErrors, parsed, false);
+          logRealApiError({ method, url, error: apiErr, rawResponse: parsed, requestBody: fetchOptions.body });
+          throw apiErr;
         }
         return parsed;
       }
@@ -432,13 +552,31 @@ export class ApiClient {
       }
 
       if (err instanceof Error && err.name === 'AbortError') {
-        throw new ApiError('Request timed out', 408, null, null, true);
+        const timeoutErr = new ApiError('Request timed out', 408, null, null, true);
+        logRealApiError({
+          method,
+          url,
+          error: timeoutErr,
+          rawResponse: null,
+          requestBody: fetchOptions.body,
+          originalError: err,
+        });
+        throw timeoutErr;
       }
 
       const rawNetworkMsg =
         err instanceof Error && err.message ? err.message : 'Unable to connect to server';
 
-      throw new ApiError(rawNetworkMsg, 0, null, null, true);
+      const netErr = new ApiError(rawNetworkMsg, 0, null, null, true);
+      logRealApiError({
+        method,
+        url,
+        error: netErr,
+        rawResponse: null,
+        requestBody: fetchOptions.body,
+        originalError: err,
+      });
+      throw netErr;
     }
   }
 

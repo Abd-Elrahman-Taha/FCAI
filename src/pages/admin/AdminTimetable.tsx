@@ -59,6 +59,8 @@ import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { Modal } from '../../components/common/Modal';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import { endTimeAfterStartRules, selectRequiredRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 import { useAcademic } from '../../context/AcademicContext';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -1562,6 +1564,7 @@ export const AdminTimetable: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <FieldRules rules={selectRequiredRules(form.courseOfferingId, 'Course Offering', 'المقرر المطروح')} compact />
             </div>
 
             <div className="md:col-span-4">
@@ -1646,6 +1649,21 @@ export const AdminTimetable: React.FC = () => {
                     : 'Note: Selected sections have different TAs — shared section sessions require the same assigned TA.'}
                 </p>
               )}
+              <FieldRules
+                rules={[
+                  {
+                    en: 'At least 1 section selected',
+                    ar: 'اختيار سكشن واحد على الأقل',
+                    met: form.sectionIds.length > 0,
+                  },
+                  {
+                    en: 'Shared sections belong to the same TA',
+                    ar: 'السكاشن المشتركة تتبع نفس المعيد',
+                    met: form.sectionIds.length > 0 && selectedDistinctTAs <= 1,
+                  },
+                ]}
+                compact
+              />
             </div>
           )}
 
@@ -1691,6 +1709,7 @@ export const AdminTimetable: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                  <FieldRules rules={selectRequiredRules(form.lectureHallId, 'Lecture Hall', 'مدرج المحاضرات')} compact />
                 </>
               ) : (
                 <>
@@ -1713,6 +1732,7 @@ export const AdminTimetable: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                  <FieldRules rules={selectRequiredRules(form.sectionRoomId, 'Section Room', 'قاعة السكشن')} compact />
                 </>
               )}
             </div>
@@ -1751,6 +1771,16 @@ export const AdminTimetable: React.FC = () => {
                   setForm(prev => ({ ...prev, startTime: e.target.value }));
                 }}
               />
+              <FieldRules
+                rules={[
+                  {
+                    en: 'Start time is required',
+                    ar: 'وقت البداية مطلوب',
+                    met: form.startTime.trim().length >= 4,
+                  },
+                ]}
+                compact
+              />
             </div>
 
             <div>
@@ -1765,6 +1795,7 @@ export const AdminTimetable: React.FC = () => {
                   setForm(prev => ({ ...prev, endTime: e.target.value }));
                 }}
               />
+              <FieldRules rules={endTimeAfterStartRules(form.startTime, form.endTime)} compact />
             </div>
           </div>
 

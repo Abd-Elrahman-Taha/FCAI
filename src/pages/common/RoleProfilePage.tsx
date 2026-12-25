@@ -17,6 +17,8 @@ import type {
 import { PageHead } from '../../components/layout/Breadcrumbs';
 import { Icon } from '../../components/icons/Icon';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { FieldRules } from '../../components/common/FieldRules';
+import { emailRules, phoneRules } from '../../utils/validationRules';
 import { useAuth } from '../../context/AuthContext';
 
 type StaffProfile =
@@ -167,10 +169,12 @@ export const RoleProfilePage: React.FC = () => {
                 <div>
                   <label className="label">Email Address</label>
                   <input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} />
+                  <FieldRules rules={emailRules(email, false)} />
                 </div>
                 <div>
                   <label className="label">Phone Number</label>
                   <input className="input" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} />
+                  <FieldRules rules={phoneRules(phoneNumber, false)} />
                 </div>
               </div>
               <div className="flex justify-end">

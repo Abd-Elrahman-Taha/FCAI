@@ -15,6 +15,8 @@ import { ApiError } from '../../services/api';
 import { Icon, FCAILogo } from '../../components/icons/Icon';
 import { LanguageDropdown } from '../../components/common/LanguageDropdown';
 import { EducationHeroIllustration } from '../../components/auth/EducationHeroIllustration';
+import { FieldRules } from '../../components/common/FieldRules';
+import { emailRules, nationalIdRules, nonEmptyPasswordRules, studentCodeRules } from '../../utils/validationRules';
 
 export interface LoginProps {
   onLoginSuccess?: (result: LoginResult) => void;
@@ -388,6 +390,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                             required
                           />
                         </div>
+                        <FieldRules rules={nationalIdRules(nationalId)} />
                         {fieldErrors('nationalId').map((msg, i) => (
                           <p key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</p>
                         ))}
@@ -411,6 +414,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                             required
                           />
                         </div>
+                        <FieldRules rules={studentCodeRules(studentCode)} />
                         {fieldErrors('studentCode').map((msg, i) => (
                           <p key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</p>
                         ))}
@@ -439,6 +443,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                           required
                         />
                       </div>
+                      <FieldRules rules={emailRules(email, true)} />
                       {fieldErrors('email').map((msg, i) => (
                         <p key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</p>
                       ))}
@@ -477,6 +482,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, initialMode }) => 
                         <Icon name={showPassword ? 'eyeOff' : 'eye'} size="sm" />
                       </button>
                     </div>
+                    <FieldRules rules={nonEmptyPasswordRules(password)} />
                     {fieldErrors('password').map((msg, i) => (
                       <p key={i} className="text-xs text-red-600 dark:text-red-400 mt-1">{msg}</p>
                     ))}
