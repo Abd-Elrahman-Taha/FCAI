@@ -4779,9 +4779,13 @@ html.dark,
   inset: 0;
   background: radial-gradient(ellipse 96% 94% at 50% 50%, transparent 62%, rgba(226, 238, 252, 0.42) 100%);
 }
+[data-theme="dark"] .fcai-sculpture-img,
+.dark .fcai-sculpture-img {
+  filter: blur(var(--bg-blur-px, 10px)) brightness(0.76) contrast(1.06);
+}
 [data-theme="dark"] .fcai-aurora-vignette,
 .dark .fcai-aurora-vignette {
-  background: radial-gradient(ellipse 84% 78% at 52% 50%, transparent 40%, rgba(2, 5, 13, 0.78) 100%);
+  background: radial-gradient(ellipse 84% 78% at 52% 50%, rgba(2, 6, 16, 0.24) 36%, rgba(2, 5, 13, 0.82) 100%);
 }
 
 /* 3. Universal Liquid / Frosted Glass Cards & Containers (Light Mode — Controlled via --glass-alpha & --glass-blur-px) */
@@ -6417,6 +6421,10 @@ select optgroup {
     mask-image: none !important;
     transition: none !important;
   }
+  [data-theme="dark"] .fcai-sculpture-img,
+  .dark .fcai-sculpture-img {
+    filter: blur(min(var(--bg-blur-px, 10px), 7px)) brightness(0.76) contrast(1.06) !important;
+  }
   .fcai-sculpture-caustic {
     display: none !important;
   }
@@ -6849,6 +6857,157 @@ select optgroup {
       ),
       rgb(193 232 255 / calc(var(--glass-btn-alpha) + 0.10)) !important;
   }
+}
+
+/* =========================================================================
+   12. HIGH-CONTRAST WHITE TEXT CLARITY OVER LIQUID GLASS & SCULPTURAL BG
+   Ensures all white & light typography pops crisply over translucent glass
+   panels and luminous background highlights in Dark Mode (and on dark glass
+   buttons/heroes in Light Mode).
+   ========================================================================= */
+[data-theme="dark"] body,
+.dark body {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(1, 6, 18, 0.88), 0 0 10px rgba(1, 6, 18, 0.45);
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] .kpi-value,
+[data-theme="dark"] .portal-hero-title,
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark .kpi-value,
+.dark .portal-hero-title {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(1, 6, 18, 0.95), 0 2px 16px rgba(1, 6, 18, 0.72);
+}
+
+/* Lift dim gray/slate utility & muted classes in Dark Mode into crisp luminous white */
+[data-theme="dark"] .muted,
+[data-theme="dark"] .kpi-label,
+[data-theme="dark"] .kpi-meta,
+[data-theme="dark"] .page-head p,
+[data-theme="dark"] .card-head p,
+[data-theme="dark"] .crumbs,
+[data-theme="dark"] .crumbs a,
+[data-theme="dark"] .user-chip span,
+.dark .muted,
+.dark .kpi-label,
+.dark .kpi-meta,
+.dark .page-head p,
+.dark .card-head p,
+.dark .crumbs,
+.dark .crumbs a,
+.dark .user-chip span {
+  color: #e4f0ff !important;
+}
+
+[data-theme="dark"] .faint,
+.dark .faint {
+  color: #cfe3fa !important;
+}
+
+[data-theme="dark"] .dark\:text-slate-100,
+[data-theme="dark"] .dark\:text-slate-200,
+.dark .dark\:text-slate-100,
+.dark .dark\:text-slate-200 {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .dark\:text-slate-300,
+[data-theme="dark"] .dark\:text-sky-100\/75,
+.dark .dark\:text-slate-300,
+.dark .dark\:text-sky-100\/75 {
+  color: #f2f7ff !important;
+}
+
+[data-theme="dark"] .dark\:text-slate-400,
+[data-theme="dark"] .dark\:text-slate-500,
+[data-theme="dark"] .dark\:text-slate-600,
+.dark .dark\:text-slate-400,
+.dark .dark\:text-slate-500,
+.dark .dark\:text-slate-600 {
+  color: #dcebff !important;
+}
+
+/* Crisp pure white text in Dark Mode tables, inputs, sidebar, topbar & placeholders */
+[data-theme="dark"] .table td,
+[data-theme="dark"] .table th,
+[data-theme="dark"] .input,
+[data-theme="dark"] .select,
+[data-theme="dark"] .textarea,
+[data-theme="dark"] .search input,
+[data-theme="dark"] .sidebar .sb-link,
+[data-theme="dark"] .mobile-nav-item,
+.dark .table td,
+.dark .table th,
+.dark .input,
+.dark .select,
+.dark .textarea,
+.dark .search input,
+.dark .sidebar .sb-link,
+.dark .mobile-nav-item {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .sidebar .sb-section,
+[data-theme="dark"] .sidebar .sb-brand-text span,
+[data-theme="dark"] .sidebar .sb-role-sub,
+[data-theme="dark"] .sidebar .sb-help,
+[data-theme="dark"] .auth-art-brand-sub,
+[data-theme="dark"] .auth-art-copy,
+[data-theme="dark"] .auth-switch-banner-sub,
+.dark .sidebar .sb-section,
+.dark .sidebar .sb-brand-text span,
+.dark .sidebar .sb-role-sub,
+.dark .sidebar .sb-help,
+.dark .auth-art-brand-sub,
+.dark .auth-art-copy,
+.dark .auth-switch-banner-sub {
+  color: #d6e9ff !important;
+}
+
+[data-theme="dark"] ::placeholder,
+.dark ::placeholder {
+  color: rgba(232, 244, 255, 0.82) !important;
+  opacity: 1 !important;
+}
+
+/* Never apply dark drop-shadow to gradient-clipped text or dark-ink-on-light badges */
+[data-theme="dark"] .bg-clip-text,
+[data-theme="dark"] .text-transparent,
+[data-theme="dark"] .b-ice,
+[data-theme="dark"] .badge-ice,
+[data-theme="dark"] .dept-neon-btn.is-active,
+.dark .bg-clip-text,
+.dark .text-transparent,
+.dark .b-ice,
+.dark .badge-ice,
+.dark .dept-neon-btn.is-active {
+  text-shadow: none !important;
+}
+
+/* Crisp white legibility on dark-glass primary buttons, heroes & toasts in BOTH modes */
+.btn-primary,
+.cta-primary,
+.btn-danger,
+.btn-success,
+.auth-mode-btn.active,
+.auth-switch-banner-btn,
+.hero,
+.hero h1,
+.hero h2,
+.hero p,
+.kpi.feature,
+.toast {
+  text-shadow: 0 1px 2px rgba(1, 8, 22, 0.65);
 }
 
 /* Clean Print Override — Remove Aurora & Glass Blur when Printing Official Sheets */

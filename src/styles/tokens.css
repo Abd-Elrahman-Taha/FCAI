@@ -19,10 +19,10 @@
 
 :root[data-theme="dark"],
 .dark {
-  --glass-alpha: 0.20;         /* Dark Mode glass transparency (0.0 -> 1.0)  */
-  --glass-alpha-modal: 0.54;   /* Dark Mode modals & popovers transparency   */
+  --glass-alpha: 0.55;         /* Dark Mode glass transparency (0.0 -> 1.0)  */
+  --glass-alpha-modal: 0.80;   /* Dark Mode modals & popovers transparency   */
   --glass-btn-alpha: 0.16;     /* Dark Mode glass buttons transparency       */
-  --glass-blur-px: 5px;       /* Glass cards blur radius (e.g. 16px - 36px) */
+  --glass-blur-px: 15px;       /* Glass cards blur radius (e.g. 16px - 36px) */
   --bg-blur-px: 10px;          /* Background shape blur degree (0px = sharp, 30px = very soft) */
 }
 
@@ -179,10 +179,10 @@
   --surface-sunk:  rgba(2, 8, 20, 0.52);
   --border:        rgba(193, 232, 255, 0.22);
   --border-strong: rgba(193, 232, 255, 0.40);
-  --text:          #f8fafc;
-  --text-2:        #e2ecf8;
-  --text-muted:    #b3cce6;
-  --text-faint:    #8aa8c9;
+  --text:          #ffffff;
+  --text-2:        #f4f9ff;
+  --text-muted:    #dcebff;
+  --text-faint:    #c6dff8;
   --primary:       #38bdf8;
   --primary-hover: #7dd3fc;
   --primary-press: #0284c7;
