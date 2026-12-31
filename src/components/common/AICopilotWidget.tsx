@@ -11,7 +11,7 @@ interface Message {
 }
 
 export const AICopilotWidget: React.FC = () => {
-  const { currentUser, role } = useAuth();
+  const { currentUser, role, isRtl } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -82,7 +82,7 @@ export const AICopilotWidget: React.FC = () => {
   return (
     <>
       {/* 1. Floating Launcher Button */}
-      <div className="fixed z-40 bottom-20 md:bottom-6 right-4 md:right-6">
+      <div className="fixed z-40 bottom-20 md:bottom-6 end-4 md:end-6">
         <button
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle FCAI AI Study Copilot"
@@ -116,11 +116,11 @@ export const AICopilotWidget: React.FC = () => {
             />
 
             <motion.div
-              initial={{ x: '100%', opacity: 0 }}
+              initial={{ x: isRtl ? '-100%' : '100%', opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '100%', opacity: 0 }}
+              exit={{ x: isRtl ? '-100%' : '100%', opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-              className="pointer-events-auto relative w-full sm:w-[440px] h-full sm:h-[calc(100vh-2rem)] sm:my-4 sm:mr-4 bg-[#020b17] border border-cyan-500/30 sm:rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-slate-100"
+              className="pointer-events-auto relative w-full sm:w-[440px] h-full sm:h-[calc(100vh-2rem)] sm:my-4 sm:me-4 bg-[#020b17] border border-cyan-500/30 sm:rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-slate-100"
             >
               {/* Flyout Header */}
               <div className="p-4 bg-[#052659] border-b border-cyan-500/20 flex items-center justify-between">

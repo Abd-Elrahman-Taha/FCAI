@@ -47,7 +47,7 @@ export const ScrollToTop: React.FC = () => {
       aria-label="Scroll back to top of page"
       title="Back to Top"
       className={`fixed z-[95] transition-all duration-300 ease-out hidden md:flex hide-m items-center justify-center cursor-pointer group
-        right-6 bottom-6 md:right-8 md:bottom-8
+        end-6 bottom-6 md:end-8 md:bottom-8
         w-12 h-12 rounded-2xl
         bg-[#021024]/85 backdrop-blur-xl border border-sky-400/35 hover:border-sky-400/60
         text-sky-300 hover:text-white

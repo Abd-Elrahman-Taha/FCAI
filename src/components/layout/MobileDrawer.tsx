@@ -35,6 +35,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
     theme,
     toggleTheme,
     language,
+    isRtl,
     showToast
   } = useAuth();
 
@@ -62,8 +63,9 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
   const closeDuration = Math.max(0.22, drawerDuration * 0.78);
 
   const rowStepSeconds = isLiteMode ? 0.028 : 0.036;
+  const rowSlideOffset = isRtl ? 24 : -24;
   const rowCascade = (rowIdx: number) => ({
-    initial: { opacity: 0, x: -24, y: 5 },
+    initial: { opacity: 0, x: rowSlideOffset, y: 5 },
     animate: { opacity: 1, x: 0, y: 0 },
     transition: {
       duration: 0.34,
@@ -73,7 +75,11 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
   });
 
   const handleDrawerDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (info.offset.x < -72 || info.velocity.x < -340) {
+    if (isRtl) {
+      if (info.offset.x > 72 || info.velocity.x > 340) {
+        closeMobileMenu();
+      }
+    } else if (info.offset.x < -72 || info.velocity.x < -340) {
       closeMobileMenu();
     }
   };
@@ -281,17 +287,17 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
             key="mobile-drawer-panel"
             className="mobile-drawer-content"
             onClick={e => e.stopPropagation()}
-            initial={{ x: '-100%' }}
+            initial={{ x: isRtl ? '100%' : '-100%' }}
             animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
+            exit={{ x: isRtl ? '100%' : '-100%' }}
             transition={{
               duration: drawerDuration,
               ease: [0.22, 1, 0.36, 1],
             }}
             drag="x"
             dragDirectionLock
-            dragConstraints={{ left: -360, right: 0 }}
-            dragElastic={{ left: 0.08, right: 0.03 }}
+            dragConstraints={isRtl ? { left: 0, right: 360 } : { left: -360, right: 0 }}
+            dragElastic={isRtl ? { left: 0.03, right: 0.08 } : { left: 0.08, right: 0.03 }}
             onDragEnd={handleDrawerDragEnd}
             style={{ touchAction: 'pan-y' }}
           >
@@ -495,7 +501,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                         {...rowCascade(secStart + 1 + iIdx)}
                       >
                         <Icon name={item.icon} size="md" />
-                        <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
+                        <span style={{ flex: 1, textAlign: 'start' }}>{item.label}</span>
                         {item.live && (
                           <span className="sb-live-tag" data-no-translate="true">
                             {liveLabel}
@@ -526,7 +532,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 1)}
               >
                 <Icon name="home" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>Home Landing Page</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>Home Landing Page</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </motion.button>
               <motion.button
@@ -536,7 +542,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 2)}
               >
                 <Icon name="layers" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>Academic Departments</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>Academic Departments</span>
                 <span className="sb-live-tag" data-no-translate="true">
                   {liveLabel}
                 </span>
@@ -549,7 +555,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 3)}
               >
                 <Icon name="sparkles" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>Smart Features</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>Smart Features</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </motion.button>
               <motion.button
@@ -559,7 +565,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 4)}
               >
                 <Icon name="sparkles" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>AI Study Assistant</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>AI Study Assistant</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </motion.button>
               <motion.button
@@ -569,7 +575,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 5)}
               >
                 <Icon name="barChart" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>Platform Numbers</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>Platform Numbers</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </motion.button>
               <motion.button
@@ -579,7 +585,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 6)}
               >
                 <Icon name="helpCircle" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>Help &amp; FAQ</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>Help &amp; FAQ</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </motion.button>
               <motion.button
@@ -589,7 +595,7 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 {...rowCascade(sectionStartIndices.publicStart + 7)}
               >
                 <Icon name="grid" size="md" />
-                <span style={{ flex: 1, textAlign: 'left' }}>All 106 Screens Directory</span>
+                <span style={{ flex: 1, textAlign: 'start' }}>All 106 Screens Directory</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
               </motion.button>
             </div>

@@ -8,7 +8,7 @@ import { pickLocalized } from '../../i18n/localize';
 
 interface PopoverCoords {
   top: number;
-  right: number;
+  left: number;
 }
 
 export const Topbar: React.FC = () => {
@@ -18,6 +18,7 @@ export const Topbar: React.FC = () => {
     isAuthenticated,
     role,
     language,
+    isRtl,
     logout,
     logoutAll,
     notifications,
@@ -34,28 +35,36 @@ export const Topbar: React.FC = () => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [notifCoords, setNotifCoords] = useState<PopoverCoords>({ top: 72, right: 24 });
-  const [userCoords, setUserCoords] = useState<PopoverCoords>({ top: 72, right: 24 });
+  const [notifCoords, setNotifCoords] = useState<PopoverCoords>({ top: 72, left: 24 });
+  const [userCoords, setUserCoords] = useState<PopoverCoords>({ top: 72, left: 24 });
 
   const notifTriggerRef = useRef<HTMLDivElement>(null);
   const notifPortalRef = useRef<HTMLDivElement>(null);
   const userTriggerRef = useRef<HTMLDivElement>(null);
   const userPortalRef = useRef<HTMLDivElement>(null);
 
-  const computeCoords = useCallback((el: HTMLElement | null): PopoverCoords => {
-    if (!el) return { top: 72, right: 16 };
-    const rect = el.getBoundingClientRect();
-    const right = Math.max(12, Math.round(window.innerWidth - rect.right));
-    const top = Math.round(rect.bottom + 8);
-    return { top, right };
-  }, []);
+  const computeCoords = useCallback(
+    (el: HTMLElement | null, maxWidth: number): PopoverCoords => {
+      const vw = window.innerWidth || 1280;
+      const panelWidth = Math.min(maxWidth, vw - 24);
+      if (!el) return { top: 72, left: Math.max(12, vw - panelWidth - 16) };
+      const rect = el.getBoundingClientRect();
+      const top = Math.round(rect.bottom + 8);
+      // In LTR align panel's right edge with trigger's right edge; in RTL align left edges.
+      // Always clamp cleanly within viewport bounds so popovers never clip off-screen.
+      const preferredLeft = isRtl ? rect.left : rect.right - panelWidth;
+      const clampedLeft = Math.round(Math.max(12, Math.min(preferredLeft, vw - panelWidth - 12)));
+      return { top, left: clampedLeft };
+    },
+    [isRtl]
+  );
 
   // Keep portaled popover anchored cleanly on resize or scroll
   useEffect(() => {
     if (!isNotifOpen && !isUserMenuOpen) return;
     const sync = () => {
-      if (isNotifOpen) setNotifCoords(computeCoords(notifTriggerRef.current));
-      if (isUserMenuOpen) setUserCoords(computeCoords(userTriggerRef.current));
+      if (isNotifOpen) setNotifCoords(computeCoords(notifTriggerRef.current, 388));
+      if (isUserMenuOpen) setUserCoords(computeCoords(userTriggerRef.current, 268));
     };
     sync();
     window.addEventListener('resize', sync);
@@ -103,6 +112,7 @@ export const Topbar: React.FC = () => {
       <SidebarToggleButton
         isCollapsed={isSidebarCollapsed}
         onToggle={toggleSidebar}
+        isRtl={isRtl}
         className="hidden md:inline-grid"
       />
 
@@ -148,7 +158,7 @@ export const Topbar: React.FC = () => {
         {/* Quick Home Landing Link */}
         <a
           href="#/home"
-          className="btn-secondary hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all mr-1"
+          className="btn-secondary hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all me-1"
           title="Return to Home Landing Page"
         >
           <Icon name="home" size="sm" />
@@ -178,7 +188,7 @@ export const Topbar: React.FC = () => {
             className="icon-btn"
             onClick={() => {
               setIsUserMenuOpen(false);
-              setNotifCoords(computeCoords(notifTriggerRef.current));
+              setNotifCoords(computeCoords(notifTriggerRef.current, 388));
               setIsNotifOpen(prev => !prev);
             }}
             aria-label="Notifications"
@@ -198,8 +208,8 @@ export const Topbar: React.FC = () => {
               style={{
                 position: 'fixed',
                 top: `${notifCoords.top}px`,
-                right: `${notifCoords.right}px`,
-                left: 'auto',
+                left: `${notifCoords.left}px`,
+                right: 'auto',
                 width: 'min(388px, calc(100vw - 24px))',
                 zIndex: 1250,
               }}
@@ -267,7 +277,7 @@ export const Topbar: React.FC = () => {
                 className="user-chip"
                 onClick={() => {
                   setIsNotifOpen(false);
-                  setUserCoords(computeCoords(userTriggerRef.current));
+                  setUserCoords(computeCoords(userTriggerRef.current, 268));
                   setIsUserMenuOpen(prev => !prev);
                 }}
                 aria-label="User account menu"
@@ -288,8 +298,8 @@ export const Topbar: React.FC = () => {
                   style={{
                     position: 'fixed',
                     top: `${userCoords.top}px`,
-                    right: `${userCoords.right}px`,
-                    left: 'auto',
+                    left: `${userCoords.left}px`,
+                    right: 'auto',
                     width: 'min(268px, calc(100vw - 24px))',
                     zIndex: 1250,
                   }}

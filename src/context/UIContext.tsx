@@ -112,22 +112,24 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     [applyThemeWithFlow]
   );
 
-  // Bilingual Language State ('en' | 'ar') — keeps layout sides fixed (LTR) in both languages
+  // Bilingual Language State ('en' | 'ar') — English uses LTR, Arabic uses full native RTL
   const language = useSyncExternalStore(languageStore.subscribe, languageStore.getLanguage);
-  const isRtl = false;
+  const isRtl = language === 'ar';
 
   useEffect(() => {
+    const dir = isRtl ? 'rtl' : 'ltr';
     document.documentElement.lang = language;
-    document.documentElement.dir = 'ltr';
+    document.documentElement.dir = dir;
     if (document.body) {
-      document.body.dir = 'ltr';
+      document.body.dir = dir;
     }
     document.documentElement.setAttribute('data-lang', language);
+    document.documentElement.setAttribute('data-dir', dir);
     document.title =
       language === 'ar'
         ? 'منصة كلية الحاسبات والذكاء الاصطناعي · جامعة بني سويف'
         : 'FCAI BSU Platform · Faculty of Computers & Artificial Intelligence · Beni Suef University';
-  }, [language]);
+  }, [language, isRtl]);
 
   const setLanguage = useCallback((lang: Language) => {
     languageStore.setLanguage(lang);

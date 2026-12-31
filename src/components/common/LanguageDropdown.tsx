@@ -21,7 +21,7 @@ export interface LanguageDropdownProps {
 }
 
 export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end' }) => {
-  const { language, setLanguage } = useAuth();
+  const { language, isRtl, setLanguage } = useAuth();
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const rootRef = useRef<HTMLDivElement>(null);
@@ -33,27 +33,21 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ align = 'end
     const el = rootRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth || 1280;
+    const menuWidth = 176;
     const top = Math.round(rect.bottom + 6);
-    if (align === 'start') {
-      setMenuStyle({
-        position: 'fixed',
-        top: `${top}px`,
-        left: `${Math.max(10, Math.round(rect.left))}px`,
-        right: 'auto',
-        width: '176px',
-        zIndex: 1350,
-      });
-    } else {
-      setMenuStyle({
-        position: 'fixed',
-        top: `${top}px`,
-        right: `${Math.max(10, Math.round(window.innerWidth - rect.right))}px`,
-        left: 'auto',
-        width: '176px',
-        zIndex: 1350,
-      });
-    }
-  }, [align]);
+    const alignLeftEdge = (align === 'start' && !isRtl) || (align === 'end' && isRtl);
+    const preferredLeft = alignLeftEdge ? rect.left : rect.right - menuWidth;
+    const clampedLeft = Math.round(Math.max(10, Math.min(preferredLeft, vw - menuWidth - 10)));
+    setMenuStyle({
+      position: 'fixed',
+      top: `${top}px`,
+      left: `${clampedLeft}px`,
+      right: 'auto',
+      width: `${menuWidth}px`,
+      zIndex: 1350,
+    });
+  }, [align, isRtl]);
 
   useEffect(() => {
     if (!open) return;

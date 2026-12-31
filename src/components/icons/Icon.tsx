@@ -134,8 +134,22 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
+const DIRECTIONAL_ICONS = new Set<string>([
+  'chevronRight',
+  'chevronLeft',
+  'arrowRight',
+  'arrowLeft',
+  'arrowUpRight',
+  'externalLink',
+  'logout',
+  'send',
+  'send2',
+  'sidebar',
+]);
+
 export const Icon: React.FC<IconProps> = ({ name, size = 'md', className = '', ...props }) => {
   const path = ICON_PATHS[name] || ICON_PATHS.info;
+  const directionalClass = DIRECTIONAL_ICONS.has(name) ? 'icon-directional' : '';
   const sizeClass =
     typeof size === 'string'
       ? size === 'sm'
@@ -154,7 +168,7 @@ export const Icon: React.FC<IconProps> = ({ name, size = 'md', className = '', .
 
   return (
     <svg
-      className={`icon ${sizeClass} ${className}`.trim()}
+      className={`icon ${sizeClass} ${directionalClass} ${className}`.trim()}
       style={customStyle}
       viewBox="0 0 24 24"
       fill="none"

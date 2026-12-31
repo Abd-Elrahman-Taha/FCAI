@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 interface SidebarToggleButtonProps {
   isCollapsed: boolean;
   onToggle: () => void;
+  isRtl?: boolean;
   className?: string;
 }
 
@@ -11,13 +12,21 @@ interface SidebarToggleButtonProps {
  * Frosted-glass animated sidebar toggle button for desktop & tablet screens.
  * Smoothly morphs the sidebar rail width and rotates the directional chevron
  * with spring physics whenever the sidebar expands or collapses.
+ * Automatically mirrors horizontally in Arabic RTL so the rail sits on the right.
  */
 export const SidebarToggleButton: React.FC<SidebarToggleButtonProps> = ({
   isCollapsed,
   onToggle,
+  isRtl = false,
   className = '',
 }) => {
-  const label = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const label = isRtl
+    ? isCollapsed
+      ? 'توسيع القائمة الجانبية'
+      : 'طي القائمة الجانبية'
+    : isCollapsed
+    ? 'Expand sidebar'
+    : 'Collapse sidebar';
 
   return (
     <motion.button
@@ -40,6 +49,7 @@ export const SidebarToggleButton: React.FC<SidebarToggleButtonProps> = ({
         strokeWidth="1.85"
         strokeLinecap="round"
         strokeLinejoin="round"
+        style={isRtl ? { transform: 'scaleX(-1)' } : undefined}
         aria-hidden="true"
       >
         {/* Outer frame */}
