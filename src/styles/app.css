@@ -4143,10 +4143,18 @@ html:not([data-theme="dark"]):not(.dark) {
   justify-content: center !important;
   padding: clamp(20px, 6vh, 64px) 16px 36px !important;
   overflow-y: auto !important;
-  background: rgba(2, 12, 27, 0.68) !important;
-  backdrop-filter: blur(8px) saturate(1.2) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(1.2) !important;
+  background: rgba(10, 24, 48, 0.44) !important;
+  backdrop-filter: blur(12px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.25) !important;
   animation: modalBackdropIn 0.18s ease-out !important;
+}
+[data-theme="dark"] .overlay,
+[data-theme="dark"] .modal-backdrop,
+.dark .overlay,
+.dark .modal-backdrop {
+  background: rgba(1, 6, 18, 0.72) !important;
+  backdrop-filter: blur(14px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
 }
 
 @keyframes modalBackdropIn {
@@ -5025,8 +5033,8 @@ html.dark,
 }
 
 /* 3. Universal Liquid / Frosted Glass Cards & Containers (Light Mode — Controlled via --glass-alpha & --glass-blur-px) */
-:root:not([data-theme="dark"]) .card,
-[data-theme="light"] .card,
+:root:not([data-theme="dark"]) .card:not(.modal):not(.modal-card),
+[data-theme="light"] .card:not(.modal):not(.modal-card),
 :root:not([data-theme="dark"]) .kpi,
 [data-theme="light"] .kpi,
 :root:not([data-theme="dark"]) .panel,
@@ -5061,8 +5069,8 @@ html.dark,
     0 4px 16px -4px rgba(14, 165, 233, 0.14) !important;
 }
 
-:root:not([data-theme="dark"]) .card:hover,
-[data-theme="light"] .card:hover,
+:root:not([data-theme="dark"]) .card:not(.modal):not(.modal-card):hover,
+[data-theme="light"] .card:not(.modal):not(.modal-card):hover,
 :root:not([data-theme="dark"]) .glass-panel:hover,
 [data-theme="light"] .glass-panel:hover,
 :root:not([data-theme="dark"]) .kpi:hover,
@@ -5081,8 +5089,8 @@ html.dark,
 }
 
 /* 4. Universal Liquid / Frosted Glass Cards & Containers (Dark Mode — Controlled via --glass-alpha & --glass-blur-px) */
-[data-theme="dark"] .card,
-.dark .card,
+[data-theme="dark"] .card:not(.modal):not(.modal-card),
+.dark .card:not(.modal):not(.modal-card),
 [data-theme="dark"] .kpi,
 .dark .kpi,
 [data-theme="dark"] .panel,
@@ -5123,8 +5131,8 @@ html.dark,
     0 0 22px rgba(56, 189, 248, 0.10) !important;
 }
 
-[data-theme="dark"] .card:hover,
-.dark .card:hover,
+[data-theme="dark"] .card:not(.modal):not(.modal-card):hover,
+.dark .card:not(.modal):not(.modal-card):hover,
 [data-theme="dark"] .glass-panel:hover,
 .dark .glass-panel:hover,
 [data-theme="dark"] .kpi:hover,
@@ -5925,31 +5933,46 @@ html.dark,
   }
 }
 
-/* 7. Deep Frosted Floating Modals, Drawers, Popovers, Dropdown Menus & Toasts (driven by --glass-alpha-modal) */
+/* 7. Deep Frosted High-Contrast Floating Modals, Drawers, Popovers, Dropdown Menus & Toasts */
+:root:not([data-theme="dark"]) .modal-backdrop > .modal,
+[data-theme="light"] .modal-backdrop > .modal,
+:root:not([data-theme="dark"]) .overlay > .modal,
+[data-theme="light"] .overlay > .modal,
+:root:not([data-theme="dark"]) .modal-backdrop > .modal-card,
+[data-theme="light"] .modal-backdrop > .modal-card,
+:root:not([data-theme="dark"]) .overlay > .modal-card,
+[data-theme="light"] .overlay > .modal-card,
 .modal-backdrop > .modal,
 .overlay > .modal,
+.modal-backdrop > .modal-card,
+.overlay > .modal-card,
 .drawer,
 .popover,
 .lang-dropdown-menu {
   background: linear-gradient(
-    145deg,
-    rgb(255 255 255 / calc(var(--glass-alpha-modal) + 0.06)) 0%,
-    rgb(235 246 255 / calc(var(--glass-alpha-modal) * 0.90)) 55%,
-    rgb(255 255 255 / var(--glass-alpha-modal)) 100%
+    155deg,
+    rgba(252, 254, 255, 0.94) 0%,
+    rgba(241, 248, 255, 0.92) 55%,
+    rgba(252, 254, 255, 0.96) 100%
   ) !important;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
-  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(195%) !important;
+  backdrop-filter: blur(34px) saturate(195%) !important;
+  color: #020b1a !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(84, 131, 179, 0.16),
-    0 28px 70px -16px rgba(5, 38, 89, 0.30) !important;
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(84, 131, 179, 0.18),
+    0 28px 72px -14px rgba(5, 38, 89, 0.34) !important;
 }
 
 [data-theme="dark"] .modal-backdrop > .modal,
 .dark .modal-backdrop > .modal,
 [data-theme="dark"] .overlay > .modal,
 .dark .overlay > .modal,
+[data-theme="dark"] .modal-backdrop > .modal-card,
+.dark .modal-backdrop > .modal-card,
+[data-theme="dark"] .overlay > .modal-card,
+.dark .overlay > .modal-card,
 [data-theme="dark"] .drawer,
 .dark .drawer,
 [data-theme="dark"] .popover,
@@ -5958,29 +5981,191 @@ html.dark,
 .dark .lang-dropdown-menu,
 .toast {
   background: linear-gradient(
-    145deg,
-    rgb(193 232 255 / calc(var(--glass-alpha-modal) * 0.30)) 0%,
-    rgb(14 42 86 / var(--glass-alpha-modal)) 48%,
-    rgb(6 22 52 / calc(var(--glass-alpha-modal) + 0.10)) 100%
+    155deg,
+    rgba(10, 28, 60, 0.92) 0%,
+    rgba(6, 19, 44, 0.94) 52%,
+    rgba(3, 12, 30, 0.96) 100%
   ) !important;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
-  backdrop-filter: blur(calc(var(--glass-blur-px, 24px) + 8px)) saturate(195%) !important;
-  border: 1px solid rgba(193, 232, 255, 0.34) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
+  backdrop-filter: blur(36px) saturate(195%) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(193, 232, 255, 0.36) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(56, 189, 248, 0.16),
-    0 28px 72px -14px rgba(1, 8, 22, 0.82),
+    0 28px 74px -14px rgba(1, 8, 22, 0.88),
     0 0 36px rgba(56, 189, 248, 0.18) !important;
 }
 
+/* Crisp High-Contrast Typography & Inputs Inside All Popup Modals (Light & Dark) */
+.modal h1,
+.modal h2,
+.modal h3,
+.modal h4,
+.modal .label,
+.modal label,
+.modal-card h1,
+.modal-card h2,
+.modal-card h3,
+.modal-card h4,
+.modal-card .label,
+.modal-card label {
+  color: #020b1a !important;
+}
+.modal p,
+.modal .muted,
+.modal-card p,
+.modal-card .muted {
+  color: #1e3a5f !important;
+}
+.modal .input,
+.modal .select,
+.modal .textarea,
+.modal-card .input,
+.modal-card .select,
+.modal-card .textarea {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.20) !important;
+  color: #020b1a !important;
+  box-shadow: inset 0 1px 2px rgba(2, 16, 36, 0.04) !important;
+}
+.modal .input:focus,
+.modal .select:focus,
+.modal .textarea:focus,
+.modal-card .input:focus,
+.modal-card .select:focus,
+.modal-card .textarea:focus {
+  background-color: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22) !important;
+}
+.modal .btn-ghost,
+.modal .btn-outline,
+.modal .btn-secondary,
+.modal-card .btn-ghost,
+.modal-card .btn-outline,
+.modal-card .btn-secondary {
+  background: rgba(226, 238, 252, 0.85) !important;
+  border: 1px solid rgba(15, 23, 42, 0.20) !important;
+  color: #020b1a !important;
+}
+.modal .btn-ghost:hover,
+.modal .btn-outline:hover,
+.modal .btn-secondary:hover,
+.modal-card .btn-ghost:hover,
+.modal-card .btn-outline:hover,
+.modal-card .btn-secondary:hover {
+  background: rgba(203, 226, 252, 0.96) !important;
+}
+
+[data-theme="dark"] .modal h1,
+[data-theme="dark"] .modal h2,
+[data-theme="dark"] .modal h3,
+[data-theme="dark"] .modal h4,
+[data-theme="dark"] .modal .label,
+[data-theme="dark"] .modal label,
+[data-theme="dark"] .modal-card h1,
+[data-theme="dark"] .modal-card h2,
+[data-theme="dark"] .modal-card h3,
+[data-theme="dark"] .modal-card h4,
+[data-theme="dark"] .modal-card .label,
+[data-theme="dark"] .modal-card label,
+.dark .modal h1,
+.dark .modal h2,
+.dark .modal h3,
+.dark .modal h4,
+.dark .modal .label,
+.dark .modal label,
+.dark .modal-card h1,
+.dark .modal-card h2,
+.dark .modal-card h3,
+.dark .modal-card h4,
+.dark .modal-card .label,
+.dark .modal-card label {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .modal p,
+[data-theme="dark"] .modal .muted,
+[data-theme="dark"] .modal-card p,
+[data-theme="dark"] .modal-card .muted,
+.dark .modal p,
+.dark .modal .muted,
+.dark .modal-card p,
+.dark .modal-card .muted {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .modal .input,
+[data-theme="dark"] .modal .select,
+[data-theme="dark"] .modal .textarea,
+[data-theme="dark"] .modal-card .input,
+[data-theme="dark"] .modal-card .select,
+[data-theme="dark"] .modal-card .textarea,
+.dark .modal .input,
+.dark .modal .select,
+.dark .modal .textarea,
+.dark .modal-card .input,
+.dark .modal-card .select,
+.dark .modal-card .textarea {
+  background-color: rgba(10, 28, 60, 0.88) !important;
+  border: 1.5px solid rgba(148, 197, 248, 0.36) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .modal .input:focus,
+[data-theme="dark"] .modal .select:focus,
+[data-theme="dark"] .modal .textarea:focus,
+[data-theme="dark"] .modal-card .input:focus,
+[data-theme="dark"] .modal-card .select:focus,
+[data-theme="dark"] .modal-card .textarea:focus,
+.dark .modal .input:focus,
+.dark .modal .select:focus,
+.dark .modal .textarea:focus,
+.dark .modal-card .input:focus,
+.dark .modal-card .select:focus,
+.dark .modal-card .textarea:focus {
+  background-color: rgba(12, 36, 76, 0.96) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28) !important;
+}
+[data-theme="dark"] .modal .btn-ghost,
+[data-theme="dark"] .modal .btn-outline,
+[data-theme="dark"] .modal .btn-secondary,
+[data-theme="dark"] .modal-card .btn-ghost,
+[data-theme="dark"] .modal-card .btn-outline,
+[data-theme="dark"] .modal-card .btn-secondary,
+.dark .modal .btn-ghost,
+.dark .modal .btn-outline,
+.dark .modal .btn-secondary,
+.dark .modal-card .btn-ghost,
+.dark .modal-card .btn-outline,
+.dark .modal-card .btn-secondary {
+  background: rgba(193, 232, 255, 0.14) !important;
+  border: 1px solid rgba(193, 232, 255, 0.30) !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .modal .btn-ghost:hover,
+[data-theme="dark"] .modal .btn-outline:hover,
+[data-theme="dark"] .modal .btn-secondary:hover,
+[data-theme="dark"] .modal-card .btn-ghost:hover,
+[data-theme="dark"] .modal-card .btn-outline:hover,
+[data-theme="dark"] .modal-card .btn-secondary:hover,
+.dark .modal .btn-ghost:hover,
+.dark .modal .btn-outline:hover,
+.dark .modal .btn-secondary:hover,
+.dark .modal-card .btn-ghost:hover,
+.dark .modal-card .btn-outline:hover,
+.dark .modal-card .btn-secondary:hover {
+  background: rgba(56, 189, 248, 0.24) !important;
+}
+
 .modal-foot-bar {
-  background: rgba(255, 255, 255, 0.34) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.55) !important;
+  background: rgba(241, 248, 255, 0.92) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
 }
 [data-theme="dark"] .modal-foot-bar,
 .dark .modal-foot-bar {
-  background: rgba(4, 16, 38, 0.38) !important;
-  border-top: 1px solid rgba(193, 232, 255, 0.18) !important;
+  background: rgba(4, 16, 38, 0.92) !important;
+  border-top: 1px solid rgba(193, 232, 255, 0.22) !important;
 }
 
 /* 8. Glass-Inside-Glass Controls (Inputs, Selects, Search, Buttons, Switches, Tables) */
@@ -7007,7 +7192,7 @@ select optgroup {
   }
 
   /* Tactile liquid-glass lift & press micro-physics */
-  .card:hover,
+  .card:not(.modal):not(.modal-card):hover,
   .glass-panel:hover,
   .kpi:hover {
     transform: translate3d(0, -2px, 0);
@@ -7069,10 +7254,10 @@ select optgroup {
   }
 }
 
-/* Cursor-Reactive Specular Light Reflection Across Desktop Glass Surfaces */
+/* Cursor-Reactive Specular Light Reflection Across Desktop Glass Surfaces (never overrides floating modals) */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  :root:not([data-theme="dark"]) .card[data-glass-hover="true"],
-  [data-theme="light"] .card[data-glass-hover="true"],
+  :root:not([data-theme="dark"]) .card:not(.modal):not(.modal-card)[data-glass-hover="true"],
+  [data-theme="light"] .card:not(.modal):not(.modal-card)[data-glass-hover="true"],
   :root:not([data-theme="dark"]) .kpi[data-glass-hover="true"],
   [data-theme="light"] .kpi[data-glass-hover="true"],
   :root:not([data-theme="dark"]) .glass-panel[data-glass-hover="true"],
@@ -7098,8 +7283,8 @@ select optgroup {
       ) !important;
   }
 
-  [data-theme="dark"] .card[data-glass-hover="true"],
-  .dark .card[data-glass-hover="true"],
+  [data-theme="dark"] .card:not(.modal):not(.modal-card)[data-glass-hover="true"],
+  .dark .card:not(.modal):not(.modal-card)[data-glass-hover="true"],
   [data-theme="dark"] .kpi[data-glass-hover="true"],
   .dark .kpi[data-glass-hover="true"],
   [data-theme="dark"] .glass-panel[data-glass-hover="true"],
@@ -7477,9 +7662,32 @@ select optgroup {
   height: 13px !important;
 }
 
-/* Unmet condition -> Crisp Red */
+/* Smooth On-Demand Reveal for Per-Input Validation Checklists */
+.field-rules-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.field-rules-collapse.is-visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.field-rules-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Unmet condition -> High-Contrast Crisp Red */
 .field-rule-item.is-unmet {
-  color: #dc2626 !important;
+  color: #b91c1c !important;
   text-shadow: none !important;
 }
 .field-rule-item.is-unmet .icon,
@@ -7500,16 +7708,16 @@ select optgroup {
   stroke: #ff6b78 !important;
 }
 
-/* Satisfied condition -> Glowing Emerald Green */
+/* Satisfied condition -> High-Contrast Emerald Green */
 .field-rule-item.is-met {
-  color: #15803d !important;
-  text-shadow: 0 0 8px rgba(34, 197, 94, 0.32) !important;
+  color: #047857 !important;
+  text-shadow: none !important;
 }
 .field-rule-item.is-met .icon,
 .field-rule-item.is-met svg {
-  color: #16a34a !important;
-  stroke: #16a34a !important;
-  filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.65));
+  color: #059669 !important;
+  stroke: #059669 !important;
+  filter: none;
 }
 [data-theme="dark"] .field-rule-item.is-met,
 .dark .field-rule-item.is-met {
