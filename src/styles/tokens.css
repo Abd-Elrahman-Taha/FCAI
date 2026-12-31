@@ -22,6 +22,9 @@
   --dash-light-size: 700px;            /* Corner lights spread size (e.g. 360px -> 760px)       */
   --dash-light-tl-color: #38bdf8;      /* Top-Left corner light color                           */
   --dash-light-br-color: #2563eb;      /* Bottom-Right corner light color                       */
+
+  /* Theme Flow Transition Speed (تحكم في سرعة انتقال الثيم من هنا) */
+  --theme-flow-duration: 1450ms;       /* Light <-> Dark flow time (e.g. 700ms = fast, 1350ms = slow, 2000ms = very slow) */
 }
 
 :root[data-theme="dark"],

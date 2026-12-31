@@ -9,7 +9,34 @@ export type ThemeTransitionEvent =
   | undefined;
 
 const WAVE_BOX_SIZE = 240;
-const FLOW_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const FLOW_EASING = 'cubic-bezier(0.32, 0.82, 0.22, 1)';
+const DEFAULT_THEME_FLOW_DURATION_MS = 1350;
+
+function readThemeFlowDurationMs(): number {
+  try {
+    const raw = window
+      .getComputedStyle(document.documentElement)
+      .getPropertyValue('--theme-flow-duration')
+      .trim()
+      .toLowerCase();
+
+    if (!raw) return DEFAULT_THEME_FLOW_DURATION_MS;
+
+    if (raw.endsWith('ms')) {
+      const parsed = Number.parseFloat(raw.slice(0, -2));
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    } else if (raw.endsWith('s')) {
+      const parsed = Number.parseFloat(raw.slice(0, -1));
+      if (Number.isFinite(parsed) && parsed > 0) return parsed * 1000;
+    } else {
+      const parsed = Number.parseFloat(raw);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+  } catch {
+    // Fallback to default duration if computed styles are unavailable
+  }
+  return DEFAULT_THEME_FLOW_DURATION_MS;
+}
 
 let activeTransition: ViewTransition | null = null;
 let activeWaveEl: HTMLDivElement | null = null;
@@ -185,7 +212,7 @@ export function runThemeFlowTransition(
     ) + 16;
 
   const isLite = shouldUseMobileLiteMode();
-  const duration = isLite ? 540 : 760;
+  const duration = readThemeFlowDurationMs();
 
   const startViewTransition =
     typeof document.startViewTransition === 'function'
