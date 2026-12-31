@@ -317,8 +317,8 @@ export const Topbar: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      toggleTheme();
+                    onClick={e => {
+                      toggleTheme(e);
                       setIsUserMenuOpen(false);
                     }}
                   >

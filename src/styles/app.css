@@ -7483,6 +7483,153 @@ select optgroup {
   }
 }
 
+/* ==========================================================================
+   LIQUID RADIAL FLOW THEME TRANSITION (LIGHT <-> DARK)
+   Expands outward from the clicked theme toggle button across the full page.
+   ========================================================================== */
+
+/* Disable default crossfade & keep new theme layer on top while clipping outward */
+::view-transition {
+  pointer-events: none;
+}
+
+html.theme-flow-active::view-transition-old(root),
+html.theme-flow-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  display: block;
+}
+
+html.theme-flow-active::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-flow-active::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Freeze intermediate CSS color/bg transitions during snapshot capture so frame 0 is crisp */
+html.theme-flow-no-transition *,
+html.theme-flow-no-transition *::before,
+html.theme-flow-no-transition *::after {
+  transition: none !important;
+}
+
+/* Luminous liquid-glass wavefront halo riding the leading edge of the circular theme wave */
+.theme-flow-wave {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 9999px;
+  view-transition-name: theme-flow-wave;
+  z-index: 99999;
+  will-change: transform, opacity;
+}
+
+.theme-flow-wave--dark {
+  background: radial-gradient(
+    circle,
+    rgba(2, 16, 36, 0) 76%,
+    rgba(14, 165, 233, 0.24) 87%,
+    rgba(56, 189, 248, 0.72) 94%,
+    rgba(125, 211, 252, 0.42) 97%,
+    rgba(56, 189, 248, 0) 100%
+  );
+}
+
+.theme-flow-wave--light {
+  background: radial-gradient(
+    circle,
+    rgba(240, 249, 255, 0) 76%,
+    rgba(125, 211, 252, 0.34) 87%,
+    rgba(255, 255, 255, 0.9) 94%,
+    rgba(186, 230, 253, 0.48) 97%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+html.theme-flow-active::view-transition-group(theme-flow-wave) {
+  animation: none;
+  overflow: visible;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+html.theme-flow-active::view-transition-image-pair(theme-flow-wave) {
+  isolation: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+html.theme-flow-active::view-transition-old(theme-flow-wave),
+html.theme-flow-active::view-transition-new(theme-flow-wave) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: center center;
+  pointer-events: none;
+}
+
+/* Graceful radial liquid wash fallback for browsers without View Transitions API */
+.theme-flow-fallback {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+}
+
+.theme-flow-fallback--dark {
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.35), rgba(2, 16, 36, 0.88));
+}
+
+.theme-flow-fallback--light {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.9), rgba(186, 230, 253, 0.72));
+}
+
+/* Tactile micro-burst & icon spin on the clicked theme button as the flow erupts */
+@keyframes themeToggleBurst {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65);
+  }
+  45% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 12px rgba(56, 189, 248, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+@keyframes themeIconSwirl {
+  0% {
+    transform: rotate(-95deg) scale(0.7);
+    opacity: 0.45;
+  }
+  60% {
+    transform: rotate(16deg) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.theme-toggle-btn.is-theme-flowing {
+  animation: themeToggleBurst 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle-btn.is-theme-flowing svg {
+  animation: themeIconSwirl 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-btn.is-theme-flowing,
+  .theme-toggle-btn.is-theme-flowing svg {
+    animation: none !important;
+  }
+}
+
 
 
 

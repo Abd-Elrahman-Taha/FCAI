@@ -8,13 +8,14 @@
  * - Global toast notification queue
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { languageStore, type Language } from '../i18n/languageStore';
 import { humanizeErrorMessage } from '../i18n/errorHumanizer';
 import { translateTextToArabic } from '../i18n/arDictionary';
+import { runThemeFlowTransition, type ThemeMode, type ThemeTransitionEvent } from '../utils/themeTransition';
 
-export type ThemeMode = 'light' | 'dark';
-export type { Language };
+export type { ThemeMode, ThemeTransitionEvent, Language };
 
 export interface ToastItem {
   id: string;
@@ -25,8 +26,8 @@ export interface ToastItem {
 
 export interface UIContextType {
   theme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
-  toggleTheme: () => void;
+  setTheme: (theme: ThemeMode, event?: ThemeTransitionEvent) => void;
+  toggleTheme: (event?: ThemeTransitionEvent) => void;
   language: Language;
   isRtl: boolean;
   setLanguage: (lang: Language) => void;
@@ -58,27 +59,58 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     return 'light';
   });
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    if (theme === 'dark') {
+  const themeRef = useRef<ThemeMode>(theme);
+
+  const syncThemeToDom = useCallback((next: ThemeMode) => {
+    themeRef.current = next;
+    document.documentElement.setAttribute('data-theme', next);
+    if (next === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
     try {
-      window.localStorage.setItem('fcai_theme', theme);
+      window.localStorage.setItem('fcai_theme', next);
     } catch {
       // Ignore storage access errors
     }
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setThemeState(prev => (prev === 'light' ? 'dark' : 'light'));
   }, []);
 
-  const setTheme = useCallback((t: ThemeMode) => {
-    setThemeState(t);
-  }, []);
+  useEffect(() => {
+    syncThemeToDom(theme);
+  }, [theme, syncThemeToDom]);
+
+  const applyThemeWithFlow = useCallback(
+    (next: ThemeMode, event?: ThemeTransitionEvent) => {
+      if (next === themeRef.current) return;
+      runThemeFlowTransition(
+        next,
+        () => {
+          syncThemeToDom(next);
+          flushSync(() => {
+            setThemeState(next);
+          });
+        },
+        event
+      );
+    },
+    [syncThemeToDom]
+  );
+
+  const toggleTheme = useCallback(
+    (event?: ThemeTransitionEvent) => {
+      const next: ThemeMode = themeRef.current === 'light' ? 'dark' : 'light';
+      applyThemeWithFlow(next, event);
+    },
+    [applyThemeWithFlow]
+  );
+
+  const setTheme = useCallback(
+    (t: ThemeMode, event?: ThemeTransitionEvent) => {
+      applyThemeWithFlow(t, event);
+    },
+    [applyThemeWithFlow]
+  );
 
   // Bilingual Language State ('en' | 'ar') — keeps layout sides fixed (LTR) in both languages
   const language = useSyncExternalStore(languageStore.subscribe, languageStore.getLanguage);

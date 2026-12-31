@@ -22,7 +22,7 @@ import type {
 } from '../types/api/auth.types';
 import { mapBackendRoleToRouteRole } from '../types/api/auth.types';
 import { api, ApiError, authSession } from '../services/api';
-import { useUI, type Language, type ThemeMode, type ToastItem } from './UIContext';
+import { useUI, type Language, type ThemeMode, type ThemeTransitionEvent, type ToastItem } from './UIContext';
 
 export type { Language, ThemeMode, ToastItem };
 
@@ -69,8 +69,8 @@ export interface AuthContextType {
   toggleMobileMenu: () => void;
   closeMobileMenu: () => void;
   theme: ThemeMode;
-  setTheme: (t: ThemeMode) => void;
-  toggleTheme: () => void;
+  setTheme: (t: ThemeMode, event?: ThemeTransitionEvent) => void;
+  toggleTheme: (event?: ThemeTransitionEvent) => void;
   language: Language;
   isRtl: boolean;
   setLanguage: (lang: Language) => void;
