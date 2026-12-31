@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Icon } from '../icons/Icon';
+import { MobileMenuMorphIcon } from './SidebarToggleButton';
 import type { Role } from '../../types';
 
 interface BottomNavItem {
@@ -100,14 +101,15 @@ export const BottomNav: React.FC<{ activePath: string }> = ({ activePath }) => {
         );
       })}
 
-      {/* 5th Tab: Menu Drawer Trigger */}
+      {/* 5th Tab: Menu Drawer Trigger with silky 3-bar <-> X morph icon */}
       <button
         type="button"
         className={`bottom-nav-btn ${isMobileMenuOpen ? 'active' : ''}`}
         onClick={toggleMobileMenu}
-        aria-label="Open full mobile menu"
+        aria-label={isMobileMenuOpen ? 'Close mobile menu' : 'Open full mobile menu'}
+        aria-expanded={isMobileMenuOpen}
       >
-        <Icon name="menu" size="md" />
+        <MobileMenuMorphIcon isOpen={isMobileMenuOpen} />
         <span>Menu</span>
       </button>
     </nav>

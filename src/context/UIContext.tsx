@@ -139,10 +139,13 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem('fcai_sidebar_collapsed') === '1';
+      const saved = window.localStorage.getItem('fcai_sidebar_collapsed');
+      if (saved === '1') return true;
+      if (saved === '0') return false;
     } catch {
-      return false;
+      // Ignore storage access errors
     }
+    return typeof window !== 'undefined' && window.innerWidth < 1100;
   });
 
   const toggleSidebar = useCallback(() => {

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
 import { LanguageDropdown } from '../common/LanguageDropdown';
+import { SidebarToggleButton } from './SidebarToggleButton';
 import { pickLocalized } from '../../i18n/localize';
 
 interface PopoverCoords {
@@ -98,16 +99,12 @@ export const Topbar: React.FC = () => {
 
   return (
     <header className="topbar">
-      {/* Desktop sidebar toggle - Big screens only */}
-      <button
-        type="button"
-        className="icon-btn hidden lg:inline-grid hover:border-cyan-400/50 transition-all text-decoration-none group cursor-pointer"
-        onClick={toggleSidebar}
-        aria-label="Toggle sidebar"
-        title="Toggle sidebar"
-      >
-        <Icon name="sidebar" />
-      </button>
+      {/* Desktop & Tablet animated sidebar toggle (hidden on phones <= 767px where BottomNav Menu opens MobileDrawer) */}
+      <SidebarToggleButton
+        isCollapsed={isSidebarCollapsed}
+        onToggle={toggleSidebar}
+        className="hidden md:inline-grid"
+      />
 
       {/* Brand Identity in Topbar:
           - Small screens (< 1024px): Shows Logo + "FCAI BSU"

@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
+import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { Icon, FCAILogo } from '../icons/Icon';
 import { LanguageDropdown } from '../common/LanguageDropdown';
+import { readSidebarAnimDurationSeconds } from '../../utils/sidebarMotion';
+import { shouldUseMobileLiteMode } from '../../utils/devicePerformance';
 import { pickLocalized } from '../../i18n/localize';
 import type { Role } from '../../types';
 
@@ -53,9 +56,27 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
     };
   }, [isMobileMenuOpen, closeMobileMenu]);
 
-  if (!isMobileMenuOpen) return null;
-
   const liveLabel = language === 'ar' ? 'يعمل' : 'Working';
+  const isLiteMode = shouldUseMobileLiteMode();
+  const drawerDuration = readSidebarAnimDurationSeconds();
+  const closeDuration = Math.max(0.22, drawerDuration * 0.78);
+
+  const rowStepSeconds = isLiteMode ? 0.028 : 0.036;
+  const rowCascade = (rowIdx: number) => ({
+    initial: { opacity: 0, x: -24, y: 5 },
+    animate: { opacity: 1, x: 0, y: 0 },
+    transition: {
+      duration: 0.34,
+      delay: 0.04 + Math.min(rowIdx, 14) * rowStepSeconds,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  });
+
+  const handleDrawerDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x < -72 || info.velocity.x < -340) {
+      closeMobileMenu();
+    }
+  };
 
   const navConfig: Record<Role, NavSection[]> = {
     student: [
@@ -211,6 +232,15 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
   };
 
   const sections = navConfig[role] || navConfig.student;
+  const sectionStartIndices = React.useMemo(() => {
+    const starts: number[] = [];
+    let cursor = 4; // 0 = header, 1 = user card, 2 = theme row, 3 = language row
+    for (const sec of sections) {
+      starts.push(cursor);
+      cursor += 1 + sec.items.length;
+    }
+    return { starts, publicStart: cursor };
+  }, [sections]);
 
   const handleItemClick = (path: string) => {
     if (!isAuthenticated) {
@@ -233,10 +263,40 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
   const currentSub = clean.split('/')[1] || clean.split('/')[0] || 'dashboard';
 
   return (
-    <div className="mobile-drawer-overlay" onClick={closeMobileMenu} role="dialog" aria-modal="true" aria-label="Mobile Navigation">
-      <div className="mobile-drawer-content" onClick={e => e.stopPropagation()}>
+    <AnimatePresence>
+      {isMobileMenuOpen && (
+        <motion.div
+          key="mobile-drawer-overlay"
+          className="mobile-drawer-overlay"
+          onClick={closeMobileMenu}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: closeDuration, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <motion.aside
+            key="mobile-drawer-panel"
+            className="mobile-drawer-content"
+            onClick={e => e.stopPropagation()}
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{
+              duration: drawerDuration,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            drag="x"
+            dragDirectionLock
+            dragConstraints={{ left: -360, right: 0 }}
+            dragElastic={{ left: 0.08, right: 0.03 }}
+            onDragEnd={handleDrawerDragEnd}
+            style={{ touchAction: 'pan-y' }}
+          >
         {/* Drawer Header */}
-        <div className="mobile-drawer-head">
+        <motion.div className="mobile-drawer-head" {...rowCascade(0)}>
           <a href="#/home" onClick={closeMobileMenu} className="row gap-3 cursor-pointer" style={{ textDecoration: 'none' }} title="Go to FCAI BSU Home">
             <FCAILogo size={38} />
             <div>
@@ -244,19 +304,22 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
               <span className="mobile-drawer-brand-sub" style={{ fontSize: '11px' }}>Faculty of Computers &amp; AI</span>
             </div>
           </a>
-          <button
+          <motion.button
             type="button"
             className="mobile-close-btn"
             onClick={closeMobileMenu}
             aria-label="Close menu"
+            whileHover={isLiteMode ? undefined : { rotate: 90, scale: 1.04 }}
+            whileTap={{ scale: 0.88 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
           >
             <Icon name="x" size="lg" />
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
 
         {/* User Profile Card or Guest Visitor Banner */}
         {isAuthenticated ? (
-          <div className="mobile-user-card">
+          <motion.div className="mobile-user-card" {...rowCascade(1)}>
             {/* User Profile Information Row */}
             <div className="row align-center gap-3" style={{ minWidth: 0 }}>
               <div
@@ -367,9 +430,9 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 <span>Sign Out</span>
               </button>
             </div>
-          </div>
+          </motion.div>
         ) : (
-          <div className="mobile-user-card">
+          <motion.div className="mobile-user-card" {...rowCascade(1)}>
             <div className="row-between align-center gap-3">
               <div>
                 <b className="mobile-drawer-brand-title" style={{ fontSize: '13.5px', display: 'block' }}>Guest Visitor</b>
@@ -383,11 +446,11 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                 Sign In
               </a>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* Dark / Light Mode Switcher */}
-        <div className="mobile-theme-row">
+        <motion.div className="mobile-theme-row" {...rowCascade(2)}>
           <div className="flex items-center gap-2">
             <Icon name={theme === 'dark' ? 'moon' : 'sun'} size="sm" />
             <span style={{ fontSize: '13px', fontWeight: 600 }}>
@@ -400,67 +463,77 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
             onClick={toggleTheme}
             aria-label="Toggle dark mode"
           />
-        </div>
+        </motion.div>
 
         {/* Language Dropdown Row */}
-        <div className="mobile-lang-row relative z-30 flex items-center justify-between px-4 py-3">
+        <motion.div className="mobile-lang-row relative z-40 flex items-center justify-between px-4 py-3" {...rowCascade(3)}>
           <span className="mobile-drawer-brand-title text-xs font-bold" data-no-translate="true">
             {language === 'ar' ? 'اللغة' : 'Language'}
           </span>
           <LanguageDropdown />
-        </div>
+        </motion.div>
 
         {/* Main Navigation Sections */}
 
-        <div className="mobile-nav-scroll">
-          {sections.map(section => (
-            <div key={section.section} className="mobile-nav-group">
-              <div className="mobile-group-title">{section.section}</div>
-              <div className="col gap-1">
-                {section.items.map(item => {
-                  const isActive = currentSub === item.path || clean === `${role}/${item.path}`;
-                  return (
-                    <button
-                      key={item.path}
-                      type="button"
-                      className={`mobile-nav-item ${isActive ? 'active' : ''}`}
-                      onClick={() => handleItemClick(item.path)}
-                    >
-                      <Icon name={item.icon} size="md" />
-                      <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
-                      {item.live && (
-                        <span className="sb-live-tag" data-no-translate="true">
-                          {liveLabel}
-                        </span>
-                      )}
-                      {item.count !== undefined && item.count > 0 && (
-                        <span className="count">{item.count}</span>
-                      )}
-                      <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-                    </button>
-                  );
-                })}
+        <div className="mobile-nav-scroll relative z-10">
+          {sections.map((section, sIdx) => {
+            const secStart = sectionStartIndices.starts[sIdx] ?? 4;
+            return (
+              <div key={section.section} className="mobile-nav-group">
+                <motion.div className="mobile-group-title" {...rowCascade(secStart)}>
+                  {section.section}
+                </motion.div>
+                <div className="col gap-1">
+                  {section.items.map((item, iIdx) => {
+                    const isActive = currentSub === item.path || clean === `${role}/${item.path}`;
+                    return (
+                      <motion.button
+                        key={item.path}
+                        type="button"
+                        className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => handleItemClick(item.path)}
+                        {...rowCascade(secStart + 1 + iIdx)}
+                      >
+                        <Icon name={item.icon} size="md" />
+                        <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
+                        {item.live && (
+                          <span className="sb-live-tag" data-no-translate="true">
+                            {liveLabel}
+                          </span>
+                        )}
+                        {item.count !== undefined && item.count > 0 && (
+                          <span className="count">{item.count}</span>
+                        )}
+                        <Icon name="chevronRight" size="sm" className="mobile-chevron" />
+                      </motion.button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* Public Pages & Quick Hub Links */}
           <div className="mobile-nav-group">
-            <div className="mobile-group-title">CAMPUS SHOWCASE PAGES</div>
+            <motion.div className="mobile-group-title" {...rowCascade(sectionStartIndices.publicStart)}>
+              CAMPUS SHOWCASE PAGES
+            </motion.div>
             <div className="col gap-1">
-              <button
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'home' || clean === '' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/home'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 1)}
               >
                 <Icon name="home" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>Home Landing Page</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'departments' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/departments'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 2)}
               >
                 <Icon name="layers" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>Academic Departments</span>
@@ -468,52 +541,57 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
                   {liveLabel}
                 </span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'features' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/features'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 3)}
               >
                 <Icon name="sparkles" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>Smart Features</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'assistant' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/assistant'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 4)}
               >
                 <Icon name="sparkles" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>AI Study Assistant</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'metrics' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/metrics'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 5)}
               >
                 <Icon name="barChart" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>Platform Numbers</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'faq' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/faq'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 6)}
               >
                 <Icon name="helpCircle" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>Help &amp; FAQ</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 className={`mobile-nav-item ${clean === 'screens' ? 'active' : ''}`}
                 onClick={() => { window.location.hash = '#/screens'; closeMobileMenu(); }}
+                {...rowCascade(sectionStartIndices.publicStart + 7)}
               >
                 <Icon name="grid" size="md" />
                 <span style={{ flex: 1, textAlign: 'left' }}>All 106 Screens Directory</span>
                 <Icon name="chevronRight" size="sm" className="mobile-chevron" />
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -521,7 +599,12 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
         </div>
 
         {/* Drawer Footer with Prominent Button */}
-        <div className="mobile-drawer-foot">
+        <motion.div
+          className="mobile-drawer-foot"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        >
           {isAuthenticated ? (
             <button
               type="button"
@@ -552,8 +635,10 @@ export const MobileDrawer: React.FC<{ activePath: string }> = ({ activePath }) =
               <span>Sign In / Login to Portal</span>
             </a>
           )}
-        </div>
-      </div>
-    </div>
+        </motion.div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

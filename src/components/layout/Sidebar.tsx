@@ -288,76 +288,108 @@ export const Sidebar: React.FC<{ activePath: string }> = ({ activePath }) => {
     return false;
   };
 
+  const sectionStartIndices = React.useMemo(() => {
+    const starts: number[] = [];
+    let cursor = 2; // 0 = brand text, 1 = role card
+    for (const sec of sections) {
+      starts.push(cursor);
+      cursor += 1 + sec.items.length; // 1 for section header + each link row
+    }
+    return { starts, total: cursor };
+  }, [sections]);
+
+  const rowStyle = (idx: number): React.CSSProperties =>
+    ({ '--sb-row-idx': Math.min(idx, 15) } as React.CSSProperties);
+
   return (
-    <aside className="sidebar" aria-label="Main navigation">
+    <aside
+      className={`sidebar ${isSidebarCollapsed ? 'is-collapsed' : 'is-expanded'}`}
+      data-collapsed={isSidebarCollapsed ? 'true' : 'false'}
+      aria-label="Main navigation"
+    >
       <a className="sb-brand cursor-pointer" href="#/home" title="Go to FCAI BSU Home">
         <FCAILogo size={40} />
-        {!isSidebarCollapsed && (
-          <div className="sb-brand-text">
-            <b>FCAI BSU</b>
-            <span>Computers &amp; AI · Beni Suef</span>
-          </div>
-        )}
+        <div className="sb-brand-text" style={rowStyle(0)} aria-hidden={isSidebarCollapsed}>
+          <b>FCAI BSU</b>
+          <span>Computers &amp; AI · Beni Suef</span>
+        </div>
       </a>
 
-      {!isSidebarCollapsed && (
-        <div className="sb-role">
-          <span className="dot"></span>
-          <div>
-            <b>{roleLabelMap[role]}</b>
-            <div className="sb-role-sub">
-              {isLoadingSemester
-                ? 'Loading active semester…'
-                : activeSemester
-                ? `${activeSemester.name} · ${activeSemester.academicYearName}`
-                : noActiveSemester
-                ? 'No Active Semester'
-                : 'Authenticated Session'}
+      <div className="sb-role-wrap" style={rowStyle(1)} aria-hidden={isSidebarCollapsed}>
+        <div className="sb-role-inner">
+          <div className="sb-role">
+            <span className="dot"></span>
+            <div style={{ minWidth: 0 }}>
+              <b>{roleLabelMap[role]}</b>
+              <div className="sb-role-sub">
+                {isLoadingSemester
+                  ? 'Loading active semester…'
+                  : activeSemester
+                  ? `${activeSemester.name} · ${activeSemester.academicYearName}`
+                  : noActiveSemester
+                  ? 'No Active Semester'
+                  : 'Authenticated Session'}
+              </div>
             </div>
           </div>
         </div>
-      )}
+      </div>
 
       <nav className="sb-nav">
-        {sections.map(section => (
-          <div key={section.section}>
-            {!isSidebarCollapsed && <div className="sb-section">{section.section}</div>}
-            {section.items.map(item => {
-              const fullPath = `#/${role}/${item.path}`;
-              const isActive = checkIsActive(item.path);
-              return (
-                <a
-                  key={item.path}
-                  href={fullPath}
-                  className={`sb-link ${isActive ? 'active' : ''}`}
-                  title={item.label}
-                >
-                  <Icon name={item.icon} />
-                  {!isSidebarCollapsed && <span className="sb-link-label">{item.label}</span>}
-                  {!isSidebarCollapsed && item.live && (
-                    <span className="sb-live-tag" data-no-translate="true">
-                      {liveLabel}
+        {sections.map((section, sIdx) => {
+          const baseIdx = sectionStartIndices.starts[sIdx] ?? 2;
+          return (
+            <div key={section.section} className="sb-nav-group">
+              <div className="sb-section" style={rowStyle(baseIdx)} aria-hidden={isSidebarCollapsed}>
+                <span>{section.section}</span>
+              </div>
+              {section.items.map((item, iIdx) => {
+                const fullPath = `#/${role}/${item.path}`;
+                const isActive = checkIsActive(item.path);
+                return (
+                  <a
+                    key={item.path}
+                    href={fullPath}
+                    className={`sb-link ${isActive ? 'active' : ''}`}
+                    style={rowStyle(baseIdx + 1 + iIdx)}
+                    title={item.label}
+                  >
+                    <Icon name={item.icon} />
+                    <span className="sb-link-label" aria-hidden={isSidebarCollapsed}>
+                      {item.label}
                     </span>
-                  )}
-                  {!isSidebarCollapsed && item.count !== undefined && (
-                    <span className="count">{item.count}</span>
-                  )}
-                </a>
-              );
-            })}
-          </div>
-        ))}
+                    {item.live && (
+                      <span className="sb-live-tag" data-no-translate="true" aria-hidden={isSidebarCollapsed}>
+                        {liveLabel}
+                      </span>
+                    )}
+                    {item.count !== undefined && (
+                      <span className="count" aria-hidden={isSidebarCollapsed}>
+                        {item.count}
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          );
+        })}
       </nav>
 
       <div className="sb-foot">
-        <a className="sb-help" href="#/account-security" title="Account Security & Password">
+        <a
+          className="sb-help"
+          href="#/account-security"
+          style={rowStyle(sectionStartIndices.total)}
+          title="Account Security & Password"
+        >
           <Icon name="shield" />
-          {!isSidebarCollapsed && <span className="sb-link-label">Account security</span>}
-          {!isSidebarCollapsed && (
-            <span className="sb-live-tag" data-no-translate="true">
-              {liveLabel}
-            </span>
-          )}
+          <span className="sb-link-label" aria-hidden={isSidebarCollapsed}>
+            Account security
+          </span>
+          <span className="sb-live-tag" data-no-translate="true" aria-hidden={isSidebarCollapsed}>
+            {liveLabel}
+          </span>
         </a>
       </div>
     </aside>

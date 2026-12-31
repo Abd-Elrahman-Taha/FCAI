@@ -25,6 +25,10 @@
 
   /* Theme Flow Transition Speed (تحكم في سرعة انتقال الثيم من هنا) */
   --theme-flow-duration: 1450ms;       /* Light <-> Dark flow time (e.g. 700ms = fast, 1350ms = slow, 2000ms = very slow) */
+
+  /* Sidebar Open/Close Speed & Blur (تحكم في سرعة وبلور القائمة الجانبية من هنا) */
+  --sidebar-anim-duration: 380ms;      /* Sidebar expand/collapse time (e.g. 260ms = snappy, 380ms = smooth, 550ms = slow) */
+  --sidebar-blur-px: 32px;             /* Sidebar & Mobile Drawer frosted glass blur (e.g. 20px - 44px) */
 }
 
 :root[data-theme="dark"],
